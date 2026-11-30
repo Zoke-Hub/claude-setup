@@ -1,7 +1,7 @@
 {
- "version": "2026-11-30.133518",
- "build": "2026-11-30.133518",
- "made": "2026-11-30 13:35",
+ "version": "2026-11-30.140908",
+ "build": "2026-11-30.140908",
+ "made": "2026-11-30 14:09",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -62,7 +62,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "82935682128e9f12758b8ea8e0ff6ae62272df18",
+   "commit": "8a0295a4f0bedae7469fd4afd57fa4428cdd6265",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -7583,10 +7583,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796024218,
-  "hyperframes-cli": 1796024218,
-  "hyperframes-registry": 1796024218,
-  "media-use": 1796024218,
+  "hyperframes": 1796026007,
+  "hyperframes-cli": 1796026007,
+  "hyperframes-registry": 1796026007,
+  "media-use": 1796026007,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,

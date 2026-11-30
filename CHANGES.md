@@ -3,7 +3,13 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
-## Build 2026-11-30.132244 · version 2026-11-30.132244
+## Build 2026-11-30.140908 · version 2026-11-30.140908
+
+- **Setup uses less of your plan's limit.** The setup chat stays small: it asks your questions and writes the report,
+  and hands the long install, its clean-up list and the tests to a background agent on a smaller model (Sonnet). Long
+  commands run in the background and only their summary lines are read, so the chat no longer re-reads whole logs.
+
+## Build 2026-11-30.133518 · version 2026-11-30.133518
 
 - **Only the general setup comes to your computer.** The setup builder (`make_pack.py`, its prompt, changelog and
   templates) and the pack owner's own notes about building and locking setup files are no longer part of the general

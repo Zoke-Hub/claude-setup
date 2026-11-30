@@ -3,6 +3,25 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-11-30.132244 · version 2026-11-30.132244
+
+- **Only the general setup comes to your computer.** The setup builder (`make_pack.py`, its prompt, changelog and
+  templates) and the pack owner's own notes about building and locking setup files are no longer part of the general
+  pack. An update moves the copies an older setup file left here to the backup folder, and the owner's old notes too,
+  including ones an older update kept in `~/.claude/house-private/`. A file you changed is listed for you to decide.
+  Your install records stay in `~/.claude/setup-pack/`.
+- **One UI / UX skill.** The 13 separate UI / UX skills are now one, `ui-ux-design`, which opens only the part a job
+  needs: design and layout, interaction, usability and accessibility audits, worst-case data, and motion. An update
+  moves the 13 old ones to the backup folder.
+- **PulseWise as it is on GitHub today:** follow-ups to an agent get through in auto mode, a finished job closes all its
+  steps, a sub-task list sent again replaces the old one, an agent doing several points gets one progress job per point,
+  and a beat an agent's job reports shows the whole job's %.
+
+## Build 2026-11-27.205541 · version 2026-11-27.205541
+
+- **This setup file carries the changes above** (build 2026-11-27.184752): the new note-the-edit-cuts house rule, Folio
+  starting new chats on the settings picked last, and PulseWise's bug-hunt parts, one-thing beats and real-unit counts.
+
 ## Build 2026-11-27.184752 · version 2026-11-27.184752
 
 - **A new house rule: note the edit's cuts.** When voiceover pieces are cut out of an edit, the edit's picture cuts around

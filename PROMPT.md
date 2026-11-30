@@ -95,7 +95,6 @@ In `~/.claude/skills`: abilities Claude loads when a task needs them.
 - **Whisper large-v3** (if chosen): local speech-to-text for Hindi and every other language.
 - **Fetch MCP:** reads web pages for Claude, word for word; free and local.
 - **ElevenLabs block:** a safety hook that stops any transcription from being sent to ElevenLabs.
-- **Setup builder:** `~/.claude/setup-pack` makes this computer's own setup file whenever you ask Claude for one; it goes to your Downloads.
 
 ### How MarkRoom, PulseWise and Folio work
 

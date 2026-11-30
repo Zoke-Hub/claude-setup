@@ -27,6 +27,9 @@ change slower and riskier, and nobody notices until it gets in the way.
     that one path skips, two async events that overwrite each other, a "busy" that never ends. For each, list its
     states and what moves it between them, then the concrete way it can go wrong, how likely, and what an explicit
     version would be (its state names). Rank them by how much they'd hurt; fix only the ones picked.
+- For an app or web interface with motion (transitions, animations, gestures), the check also runs the `ui-ux-design`
+  skill's motion clean-up (`references/motion-cleanup/`: review the motion code, find animations to remove, find why one
+  stutters). The same way: list first, change only what the user picks. Video and animation renders aren't part of this.
 - A project can keep its own mechanical pass (a script that lists unused names, exports nothing else uses and code
   written twice) with a short guide beside its notes: run it first, then read the code for the rest.
 - Find first. List each finding with its file and line, the evidence (nothing calls it, where its twin is), how sure,

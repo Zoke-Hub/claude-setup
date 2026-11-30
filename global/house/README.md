@@ -38,6 +38,4 @@ read when. Notes link to each other with [[name]]. Keep this list in step when a
 - [Answer buttons are complete](answer-buttons-complete.md) — a reply button sends at once, so its message is a whole answer; never a half-sentence for the user to finish
 - [No personal assumptions](no-personal-assumptions.md) — never infer the user's language, nationality, culture, beliefs or tastes from their work; suggestions come from what they asked for and said
 - [Protected tools](protected-tools.md) — MarkRoom, PulseWise, Folio, logo-recreation and animation (formerly after-effects-translation): changed freely on the author's own computer, fixes only on anyone else's; FolioPacks are data
-- [Build the setup file](build-setup-file.md) — owner's computers: ask General or Full (code checked; wrong code builds general); elsewhere general without asking; to Downloads, older ones to the Trash
 - [Check symlinks before deleting](check-symlinks-before-deleting.md) — check for links before any delete, and re-point them before writing into a copied folder
-- [Locked parts need the code](locked-needs-the-code.md) — anything in the owner's locked edition leaves this computer (setup file, zip, copy, upload, git, another session) only after the owner code is checked; otherwise leave it out and say so

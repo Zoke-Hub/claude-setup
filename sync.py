@@ -40,7 +40,8 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
   installed as a plugin from GitHub, its folder copy is never installed and an older one is moved to the backup, with its
   settings line, so it can't load twice. The owner's edition keeps the folders, its working copies, and never does this.
   global/house-private/*.md       -> ~/.claude/house-private/  (the owner's edition only: their private notes)
-  global/setup-pack/...           -> ~/.claude/setup-pack/  (the builder: make_pack.py builds this computer's own setup file)
+  global/setup-pack/...           -> ~/.claude/setup-pack/  (the owner's edition only: the builder, make_pack.py; every
+                                     install keeps its records there, installed.json and updates/)
   owner.bin                       -> the owner's own edition, locked with their code: the files that differ from the general
                                      pack, its own MANIFEST.json and OWNER.md. Only --owner-code opens it; a wrong or missing
                                      code leaves the general pack as it is.
@@ -48,7 +49,10 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
                                      Effects; installed into AE only on a yes: `sudo zsh install_presets.sh` on a Mac, by hand on Windows)
   MANIFEST "retired_folders"      -> ~/.claude folders an older general pack installed (Unfold); a general `install` moves them to the backup
   MANIFEST "retired_skills"       -> skills merged into others; `install` moves them to the backup
-  MANIFEST "retired_house_notes"  -> notes older packs installed; `install` moves them to ~/.claude/house-private/
+  MANIFEST "retired_house_notes"  -> notes older packs installed; on the owner's computers `install` moves them to
+                                     ~/.claude/house-private/, elsewhere to the backup (from house-private too)
+  MANIFEST "owner_only"           -> files only the owner's edition carries now (the builder, its notes); a general
+                                     `install` moves the ones an older pack put here to the backup
   MANIFEST "replaced_house_notes" -> notes an older pack installed under an old name; `install` moves them to the backup
   MANIFEST "retired_mods"         -> mods an older pack installed under an old name; `install` moves them to the backup
   Older setup zips in Downloads / Desktop also go to the backup on `install`: the setup leaves no older version behind.
@@ -140,6 +144,9 @@ TOOLS = {"folio": ("global/mods/folio/", CLAUDE / "mods" / "folio"),
 TOOL_NAMES = {"folio": "Folio", "pulsewise": "PulseWise", "markroom": "MarkRoom"}
 TOOL_SOURCE = MANIFEST.get("tool_source")             # the git edition: {"repo", "marketplace", "tools"}; a zip has none
 OWNER_ED = MANIFEST.get("edition") == "personal"      # the owner's computers: the folders are the working copies
+# the owner's own computer (its builder's settings are here) even when a general pack runs on it: what only the owner's
+# edition carries (MANIFEST "owner_only", retired notes) is its working copy, never cleared away
+OWNER_PC = OWNER_ED or (CLAUDE / "house-private" / "setup-pack-owner.json").exists()
 
 def plugin_tools():
     """the three tools installed as plugins from a marketplace (GitHub), not loaded from their folders"""
@@ -414,8 +421,24 @@ def old_version_items():
         f = CLAUDE / "house" / f"{name}.md"
         if f.exists():
             ok = known(f"global/house/{name}.md", sha(f))
-            items.append((f, "house note this pack no longer ships; kept as a personal note" + ("" if ok else " (has your changes)"),
-                          "private" if OWNER_ED or ok else "ask"))
+            if OWNER_PC:
+                items.append((f, "house note this pack no longer ships; kept as a personal note" + ("" if ok else " (has your changes)"),
+                              "private" if OWNER_ED or ok else "ask"))
+            else:   # the pack owner's old notes: not part of the general setup, so they leave this computer
+                items.append((f, "the pack owner's old note, not part of the general setup" + ("" if ok else " (has your changes)"), mine(ok)))
+        # an older general install kept it in house-private: still as the pack shipped it, it leaves too
+        f = CLAUDE / "house-private" / f"{name}.md"
+        if not OWNER_PC and f.exists():
+            ok = known(f"global/house/{name}.md", sha(f))
+            items.append((f, "the pack owner's old note, kept here by an older setup" + ("" if ok else " (has your changes)"), mine(ok)))
+    for rel in ([] if OWNER_PC else MANIFEST.get("owner_only", [])):   # only the owner's edition carries these now
+        f = CLAUDE / rel
+        if f.is_file():
+            ok = known(f"global/{rel}", sha(f))
+            items.append((f, "the pack owner's own file, not part of the general setup" + ("" if ok else " (has your changes)"), mine(ok)))
+    hp = CLAUDE / "setup-pack" / "history.json"                       # the builder's fingerprint list, written by older installs
+    if not OWNER_PC and hp.is_file():
+        items.append((hp, "the setup builder's fingerprint list (the builder isn't part of the general setup)", "move"))
     for name in MANIFEST.get("replaced_house_notes", []):             # renamed notes: the pack ships the new name
         f = CLAUDE / "house" / f"{name}.md"
         if f.exists():
@@ -1015,13 +1038,13 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     REC_FILE.parent.mkdir(parents=True, exist_ok=True)              # what this install wrote: the next update's base
     REC_FILE.write_text(json.dumps({"version": MANIFEST["version"], "build": BUILD, "files": {**REC.get("files", {}), **rec},
                                     "rules_block": (PACK / "global/CLAUDE.md").read_text(encoding="utf-8")}, indent=0), encoding="utf-8", newline="\n")
-    hp = CLAUDE / "setup-pack" / "history.json"                    # this computer's builder keeps every fingerprint too
-    hist = load_json(hp, {"files": {}, "blocks": {}})
+    hp = CLAUDE / "setup-pack" / "history.json"                    # the owner's builder keeps every fingerprint too
+    hist = load_json(hp, {"files": {}, "blocks": {}}) if OWNER_PC else {"files": {}, "blocks": {}}
     for r, hs in EARLIER.get("files", {}).items():
         for x in hs:
             if x not in hist["files"].setdefault(r, []): hist["files"][r].append(x)
     for k, v in EARLIER.get("blocks", {}).items(): hist.setdefault("blocks", {}).setdefault(k, v)   # never blank a kept text
-    if EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
+    if OWNER_PC and EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
     print(f"installed/updated {n} files (backups: {BACKUP if BACKUP.exists() else 'none needed'})")
     kept_report()
     vu = CLAUDE / "skills/video-use"

@@ -89,9 +89,11 @@ Mac (macOS's own `python3` is 3.9), `py -3.12` on Windows (or `python` if that i
    `~/.claude/ae-presets/unfold/` (they go into After Effects only on a yes, step 8); a general install moves an older
    general pack's copy of that folder to the backup. **It clears the older version's installs itself**, so nothing old is
    left behind: retired skills (review-dashboard; redline, now markroom; animation-easing, after-effects-translation and
-   puppet-rig, now merged into animation; aroll-zooms-and-cuts, retired), mods and house notes an older pack
-   installed under an old name, and older setup zips in Downloads / Desktop go to `~/.claude/sync-backups/<time>/cleanup/`;
-   house notes this pack no longer ships go to `~/.claude/house-private/`. Nothing is deleted for good. The house notes
+   puppet-rig, now merged into animation; aroll-zooms-and-cuts, retired; the 13 UI / UX skills, now merged into
+   ui-ux-design), mods and house notes an older pack installed under an old name, the pack owner's own files an older
+   general pack put here (the setup builder, its house notes, the owner's old notes, also from `~/.claude/house-private/`),
+   and older setup zips in Downloads / Desktop go to `~/.claude/sync-backups/<time>/cleanup/`; on the owner's own
+   computers, house notes this pack no longer ships go to `~/.claude/house-private/`. Nothing is deleted for good. The house notes
    that moved into the animation skill are replaced by short pointers to it.
 5. **Old duplicates.** The older version's installs are already cleared by `install` (step 4). Then run
    `PY sync.py cleanup` for what's left: old copies of skills ("markroom copy", "markroom-old", folders with no
@@ -250,11 +252,11 @@ same way to every later `sync.py` command. Never change, guess or ask for a code
   the unzip folder is deleted: it takes the owner's locked part out of the zip and the folder, since it was never
   installed here. Without `--zip` it clears only the folder.
 
-## Building a setup file later
+## The setup-pack folder
 
-The pack installs its builder in `~/.claude/setup-pack/`, so this computer can make its own setup file whenever the
-user asks Claude for one (the house note `build-setup-file.md` says how): a general setup file of this computer's
-setup, saved to Downloads or a folder they name.
+`~/.claude/setup-pack/` keeps this computer's install records (`installed.json`, and `updates/` for the pack's new
+versions of files the user changed). The builder that makes setup files comes only with the owner's edition: a general
+install doesn't put it here, and clears the copy an older setup file left (one the user changed is asked about).
 
 ## The final report
 
@@ -329,7 +331,7 @@ In `~/.claude/skills`: abilities Claude loads when a task needs them.
 - **Fetch MCP:** reads web pages for Claude, word for word; free and local.
 - **ElevenLabs block:** a safety hook that stops any transcription from being sent to ElevenLabs.
 - **Unfold presets** (owner's edition only; leave this line out on a general install): <installed in After Effects | not installed; they wait in ~/.claude/ae-presets/unfold>. 90 text animation presets for After Effects.
-- **Setup builder:** `~/.claude/setup-pack` makes this computer's own setup file whenever you ask Claude for one; it goes to your Downloads.
+- **Setup builder** (owner's edition only; leave this line out on a general install): `~/.claude/setup-pack` makes this computer's own setup file whenever you ask Claude for one; it goes to your Downloads.
 
 ### How MarkRoom, PulseWise and Folio work
 
@@ -386,7 +388,7 @@ cleanup and check again with a newer pack.
 
 | Part | Goes to | Purpose |
 |---|---|---|
-| `global/setup-pack/` | `~/.claude/setup-pack/` | The builder: `make_pack.py`, its templates, `PROMPT.md` and the pack's own scripts, so this computer can build its own setup file when asked. |
+| `global/setup-pack/` (owner's edition only) | `~/.claude/setup-pack/` | The builder: `make_pack.py`, its templates, `PROMPT.md` and the pack's own scripts, so the owner's computer can build setup files. A general install keeps only its records here. |
 | `owner.bin` | opened only with the owner's code (full setup files only) | The owner's own edition, locked: their private notes, their Personal section and credit rule, its own `MANIFEST.json` and `OWNER.md`. Without the code it is never opened. |
 | `bootstrap-mac.sh` | runs from the unzipped folder (macOS) | Checks Homebrew, then installs the tools every skill needs. |
 | `bootstrap-windows.ps1` | runs from the unzipped folder (Windows) | Checks winget, then installs the same tools. |
@@ -396,8 +398,8 @@ cleanup and check again with a newer pack.
 | `global/house/*.md` | `~/.claude/house/` | The notes behind the rules: 4K delivery, motion rules, working rules. CLAUDE.md says which to read when. |
 | `global/mods/pulsewise/`, `global/mods/folio/`, `global/mods/.claude-plugin/marketplace.json` (zip setup files only) | `~/.claude/mods/` + `settings.json` | Two mods for the Claude desktop app. PulseWise, the progress bar: a bar under the task list sized by each point's time, a bar per background job, other chats in the project. Folio, the chat archive: folds a long chat's older parts into an archive in a side panel to keep the chat light, and gives Claude a `recall` tool to look them up again; a FolioPack zip carries a chat's study, rules and decisions into a new chat on any computer (`import_pack` reads it). Each is loaded in every chat through `env` `CLAUDE_CODE_PLUGIN_DIRS` (both folders, joined with `:` on macOS and `;` on Windows; + `CLAUDE_CODE_PLUGIN_DIR_WATCH=1`); the `local-mods` marketplace lists both. Their tests and generated type files are never packed. Folio needs Claude Code 2.1.308 or newer, and `~/.claude/folio` (Folio's saved data for each person's own chats, and `prefs.json` with the folder they chose for FolioPacks) is never packed: each install makes its own. FolioPacks zip with the system's own tools on both Mac and Windows (Windows 10+ `tar.exe`), so nothing extra is installed for them. |
 | `global/hooks/block-elevenlabs-transcription.sh` / `.py` | `~/.claude/hooks/` + `settings.json` | PreToolUse hook that hard-blocks cloud transcription on ElevenLabs (and a deny rule for the connector's transcribe tool). The `.sh` (bash + jq) is registered on macOS, the `.py` (same rules, also the PowerShell tool) on Windows. |
-| `skills/*` | `~/.claude/skills/` | markroom (formerly redline), logo-recreation and animation (by Zoke), cutout, chat-archive, local-transcribe (only where missing), the hyperframes family, media-use, motion-graphics, motion-broll, object-separation, the explainer-* skills, sound-effects, the higgsfield-* skills (optional: only on the user's yes, step 3; they need the Higgsfield CLI and the user's own Higgsfield account; the skill installs the CLI and asks the user to log in when first used), and the UI / UX design skills (frontend-design, web-interface-guidelines, refactoring-ui, laws-of-ux ×3, the usability, accessibility and design audits). Third-party skills keep their own licence files. |
-| retired skills | removed (backed up first) | `review-dashboard` was merged into `redline`, which is now `markroom` (MarkRoom); both are removed. "Open the dashboard" now means a MarkRoom board. `animation-easing`, `after-effects-translation` and `puppet-rig` are merged into `animation`; `aroll-zooms-and-cuts` is retired. |
+| `skills/*` | `~/.claude/skills/` | markroom (formerly redline), logo-recreation and animation (by Zoke), cutout, chat-archive, local-transcribe (only where missing), the hyperframes family, media-use, motion-graphics, motion-broll, object-separation, the explainer-* skills, sound-effects, the higgsfield-* skills (optional: only on the user's yes, step 3; they need the Higgsfield CLI and the user's own Higgsfield account; the skill installs the CLI and asks the user to log in when first used), and ui-ux-design (one skill holding the UI / UX design, interaction, usability, accessibility and motion parts that were 13 skills, with each source's licence in its `licences/`). Third-party skills keep their own licence files. |
+| retired skills | removed (backed up first) | `review-dashboard` was merged into `redline`, which is now `markroom` (MarkRoom); both are removed. "Open the dashboard" now means a MarkRoom board. `animation-easing`, `after-effects-translation` and `puppet-rig` are merged into `animation`; `aroll-zooms-and-cuts` is retired. The 13 UI / UX skills (`ui-design-review`, `refactoring-ui`, `frontend-design`, `web-interface-guidelines`, the three `laws-of-ux` skills and the six audits) are merged into `ui-ux-design`. |
 | `global/ae-presets/unfold/` | `~/.claude/ae-presets/unfold/` | The Unfold text presets for After Effects (`presets/`, 90 `.ffx`), their Mac installer `install_presets.sh` and a README. Owner's edition only (inside `owner.bin`). Installed into After Effects only on a yes (step 8). |
 | video-use | cloned from GitHub | Never copied (its `.env` can hold an API key). Clone, `uv sync`, and never run its transcribe helpers: local-transcribe does that step. |
 | `extras/video-use-windows-paths.patch` | applied to the video-use clone | Two `as_posix()` path fixes (needed on Windows, harmless on macOS) so every clone matches. |

@@ -3,7 +3,27 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
-## Build 2026-11-30.140908 · version 2026-11-30.140908
+## Build 2026-12-02.173623 · version 2026-12-02.173623
+
+- **This build carries the changes below** (builds 2026-12-02.160336 and 2026-11-30.204059 were setup files only).
+- **Folio keeps Claude Code's window at a million** in Automatic: it saves `/autocompact 1000000` as a chat opens, so
+  Claude Code's own 'auto' can't lower it later and Claude Code never compacts before Folio folds (the tools as they
+  are on GitHub today).
+
+## Build 2026-12-02.160336 · version 2026-12-02.160336
+
+- **Updates fix lines that point at a retired skill.** When a skill is merged into others, an update now also replaces
+  any line of this computer's CLAUDE.md sections that still names it with the new pack's line of the same label, so
+  CLAUDE.md never points at a skill the update has just moved to the backup. Other lines stay as you have them.
+- **A new house rule: small changes yourself.** A small, clear change (a few lines in a known place, a wording, a value,
+  a one-file fix, even with a quick rebuild or one test run) is made directly in the chat with a quick check, not handed
+  to a subagent (`small-changes-directly.md`, and a line in CLAUDE.md).
+- **PulseWise keeps the bar true at every reply.** Claude reads the bar's jobs and its agents' state before anything
+  else, ticks the points whose work is really finished and refreshes the counts of the running ones; PulseWise never
+  ticks a point itself. Any extra work an agent decides on (a rerun, a side check, a fix) gets its own step as it starts.
+- **The owner's edition** (full setup file only): its own skills updated.
+
+## Build 2026-11-30.204059 · version 2026-11-30.204059
 
 - **Setup uses less of your plan's limit.** The setup chat stays small: it asks your questions and writes the report,
   and hands the long install, its clean-up list and the tests to a background agent on a smaller model (Sonnet). Long

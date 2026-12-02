@@ -303,6 +303,24 @@ def missing_sections(cur):
     if not MY_SECTIONS or not (PACK / MY_SECTIONS).exists(): return {}
     return {h: s for h, s in sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")).items() if h not in (cur or "")}
 
+LABEL = re.compile(r"\s*- \*\*([^*]+)\*\*")
+
+def retired_lines(cur):
+    """lines of this OS's CLAUDE.md sections that still name a skill this pack retires (in backticks), with the pack's
+    line of the same bold label to put in their place: [(old line, new line)]. Sections are only added when missing, so
+    without this an update would keep a line pointing at a skill it has just moved to the backup; other lines stay."""
+    if not cur or not MY_SECTIONS or not (PACK / MY_SECTIONS).exists(): return []
+    names = [f"`{n}`" for n in MANIFEST.get("retired_skills", [])]
+    pack = sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")); out = []
+    for head, sec in sections(cur).items():
+        if head not in pack: continue
+        new = {m.group(1): l for l in pack[head].splitlines() if (m := LABEL.match(l))}
+        for l in sec.splitlines():
+            m = LABEL.match(l)
+            if m and any(n in l for n in names) and m.group(1) in new and new[m.group(1)] != l:
+                out.append((l, new[m.group(1)]))
+    return out
+
 def lang_choice():
     """which transcription-languages rule this machine has: 'english', 'multilingual', 'custom' or None"""
     cm = CLAUDE / "CLAUDE.md"
@@ -770,6 +788,8 @@ def compare(project):
             if rel != MY_SECTIONS: continue
             cm = CLAUDE / "CLAUDE.md"
             for head in missing_sections(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (section '{head}')")
+            for old, _ in retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None):
+                differ.append(f"{cm}  (a line names a retired skill: {old[:60]}...; install replaces it)")
             continue
         if rel == "global/CLAUDE.md":
             cur = d.read_text(encoding="utf-8") if d.exists() else None
@@ -1026,6 +1046,12 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if add:
         cur = cm.read_text(encoding="utf-8") if cm.exists() else ""
         backup(cm); cm.write_text(cur.rstrip() + "\n\n" + "\n".join(x.rstrip() + "\n" for x in add.values()), encoding="utf-8", newline="\n"); n += 1
+    swap = retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None)
+    if swap:                                                       # a line still naming a retired skill: the pack's line
+        cur = cm.read_text(encoding="utf-8")
+        for old, new in swap: cur = cur.replace(old, new, 1)
+        backup(cm); cm.write_text(cur, encoding="utf-8", newline="\n"); n += 1
+        print(f"CLAUDE.md: {len(swap)} line(s) naming a retired skill replaced with this pack's")
     sp = CLAUDE / "settings.json"
     cur = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else None
     new = merged_settings(cur)

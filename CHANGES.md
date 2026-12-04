@@ -3,8 +3,11 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
-## Build 2026-12-04.215547 · version 2026-12-04.215547
+## Build 2026-12-05.011704 · version 2026-12-05.011704
 
+- **The tools always come from the latest on GitHub:** a setup install or update now checks Folio, PulseWise and
+  MarkRoom (where installed from GitHub) against claude-tools and reinstalls any whose files changed, even when its
+  version number stayed the same. Restart Claude Code afterwards to load them.
 - **An update never removes what's already on your computer:** a skill, note, CLAUDE.md line or list entry the pack
   doesn't ship stays exactly as it is. A CLAUDE.md line that names a retired skill but holds words of your own keeps
   them: only the old skill's name changes. Lists such as your own skills keep their extra entries. The end of every

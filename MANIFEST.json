@@ -1,7 +1,7 @@
 {
- "version": "2026-12-04.215547",
- "build": "2026-12-04.215547",
- "made": "2026-12-04 21:55",
+ "version": "2026-12-05.011704",
+ "build": "2026-12-05.011704",
+ "made": "2026-12-05 01:17",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "c7488dd7cf281a522c69727859ff70b2b7710964",
+   "commit": "ca034071d0a63afdf41d75d390188250bc87289e",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -5512,7 +5512,8 @@
   "skills/media-use/scripts/lib/received-env.mjs": {
    "f761c33a1cb3ad3364ded01dcdf9325245cbbcab": 1794943599,
    "bfee878e0264412ddac2015ebee99b5de33b8aa1": 1794959833,
-   "6a91da3f649a5c8e2cb16e299d1d18d81fc9bd16": 1795558369
+   "6a91da3f649a5c8e2cb16e299d1d18d81fc9bd16": 1795558369,
+   "98cf2e5ebd587d08dff55ebe29d87d39637b309b": 1796403159
   },
   "skills/media-use/scripts/memory-output.test.mjs": {
    "e3e1f0ae86a88468cc45d17bd6511768d1685312": 1795065003,
@@ -5581,6 +5582,9 @@
   },
   "skills/media-use/audio/scripts/lib/bgm.launch.test.mjs": {
    "3032d5702d689d66acdb1ce6bc106e8755d9e346": 1795613420
+  },
+  "skills/media-use/scripts/lib/walk-budget.mjs": {
+   "0c221ae1456fcaa20f871fa7fbf59456a884059b": 1796403159
   },
   "skills/higgsfield-generate/SKILL.md": {
    "e83775ad19a52f93ec415902a12d3eb80e8d0021": 1777911404,
@@ -7651,10 +7655,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796398476,
-  "hyperframes-cli": 1796398476,
-  "hyperframes-registry": 1796398476,
-  "media-use": 1796398476,
+  "hyperframes": 1796411922,
+  "hyperframes-cli": 1796411922,
+  "hyperframes-registry": 1796411922,
+  "media-use": 1796411922,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -8587,13 +8591,14 @@
   "skills/media-use/scripts/lib/npx-sync.mjs": "03346ebeb0e70153050dc5f36f5bafa63807d8e9d823ebf95a4250e9858de6d4",
   "skills/media-use/scripts/lib/parakeet-words.mjs": "d5b66efe6cb8975beab2f523503113c3be3117e687ebc20695e7ab08c2ba1b4d",
   "skills/media-use/scripts/lib/prefs-store.mjs": "b72353cefa76f90c720dd35585b2f63c7f464f31edf2cc71e501a8b0e1a001d5",
-  "skills/media-use/scripts/lib/received-env.mjs": "dfa33ac7ae2f599ed9a8609bee783b898d9b2699d2f2a8ecd800b90aa5991df1",
+  "skills/media-use/scripts/lib/received-env.mjs": "41ce139c9756bfd2d873322412fb3880cb5792e42efbc3ebd6185744ba5043c7",
   "skills/media-use/scripts/lib/recipe-store.mjs": "3edf99f5d57e55036f46d1904b2dee41866fa296de71b62c54033dfae25a3706",
   "skills/media-use/scripts/lib/telemetry-opt-out.mjs": "53fe0cf3ace7a4e2a6be46d994b37938b93b5c4531026fbae97a288afbb6d06f",
   "skills/media-use/scripts/lib/telemetry.mjs": "a3fe425655981a23e345e1f6b94c1d0d4a74e783d6be47e8dc9570e9966a6b46",
   "skills/media-use/scripts/lib/telemetry.test.mjs": "6891b763999b03ee751359d82cb4daa2db33a2d6e91b5545157de6d6697832cf",
   "skills/media-use/scripts/lib/terminal-text.mjs": "5db8ae7e6b49a64a5b9cf14112074c6a52c14fb2f44e6cfffb883379fbea3054",
   "skills/media-use/scripts/lib/transcriptCutFade.mjs": "ee9c7ec28650cf0f6a0f1f21f1c6a1faa5e152337163cccc0cc9a109b3c99805",
+  "skills/media-use/scripts/lib/walk-budget.mjs": "c1464fbb5cc6cacac9ed691556feed48e4a8bd6e6bb094d6e791786bcc0d2d75",
   "skills/media-use/scripts/lib/windows-exe-search.mjs": "6a301aa13e97d3e2e3ba7520c350ebec1b09ecafba24afd6a6866d5c3eb3b10f",
   "skills/media-use/scripts/lib/words.mjs": "bfc1f93523d2fc8ce55580b262efcca537c7feabaf029c1c6f33433591377adb",
   "skills/media-use/scripts/memory-output.test.mjs": "a0c6f53ac97ce71034f6bb397d1f1a359f042be668e28a479af31b2961fb3e1f",

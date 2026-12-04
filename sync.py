@@ -1096,6 +1096,35 @@ def fetch_downloads():
         else: lines.append(f"{dl['label']}: downloaded from {dl['repo']} ({dl['commit'][:8]}), {len(want)} files checked")
     return lines
 
+def refresh_tools():
+    """the git edition: every tool installed as a plugin from GitHub is brought to the latest on claude-tools (its
+    marketplace refreshed, then each tool updated), so a setup never leaves a tool behind the repo"""
+    if OWNER_ED or not TOOL_SOURCE: return
+    have = [t for t in TOOL_SOURCE.get("tools", []) if t in plugin_tools()]
+    exe = which("claude") or which("claude.cmd")
+    if not have: return
+    if not exe:
+        print("THE TOOLS: couldn't check them against GitHub (the claude command isn't found here); to update them, follow "
+              f"UPDATE.md in {TOOL_SOURCE['repo']}"); return
+    mk = TOOL_SOURCE["marketplace"]
+    run([exe, "plugin", "marketplace", "update", mk], timeout=300)
+    plug = CLAUDE / "plugins"
+    repo = Path(load_json(plug / "known_marketplaces.json", {}).get(mk, {}).get("installLocation", ""))
+    inst = load_json(plug / "installed_plugins.json", {}).get("plugins", {})
+    for t in have:
+        e = inst.get(f"{t}@{mk}") or [{}]
+        e = e[0] if isinstance(e, list) else e
+        here, there = Path(e.get("installPath", "")), repo / "plugins" / t
+        if here.is_dir() and there.is_dir() and which("git"):     # same files as the repo: nothing to do
+            d = run(git_cmd() + ["-c", "core.autocrlf=false", "diff", "--no-index", "--quiet", str(here), str(there)], timeout=120)
+            if d and d.returncode == 0: print(f"{TOOL_NAMES[t]}: up to date with GitHub"); continue
+        # a tool's version number can stay the same, and then `plugin update` keeps the old copy: reinstall it instead
+        r = run([exe, "plugin", "uninstall", f"{t}@{mk}", "--keep-data"], timeout=300)
+        r = r and r.returncode == 0 and run([exe, "plugin", "install", f"{t}@{mk}", "--scope", "user", "-y"], timeout=600)
+        ok = bool(r) and r.returncode == 0
+        print(f"{TOOL_NAMES[t]}: " + ("brought to the latest on GitHub (restart Claude Code to load it)" if ok else
+              "couldn't update from GitHub: " + ((r.stderr or r.stdout).strip()[-200:] if r else "claude didn't run")))
+
 def cmd_install(project, cutout_env, parakeet, transcription=None):
     n, rec = 0, {}
     print(f"Updating the setup pack installed here (build {REC.get('build') or 'before builds were stamped'}) to build {BUILD}: "
@@ -1169,6 +1198,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     for k, v in EARLIER.get("blocks", {}).items(): hist.setdefault("blocks", {}).setdefault(k, v)   # never blank a kept text
     if OWNER_PC and EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
     print(f"installed/updated {n} files (backups: {BACKUP if BACKUP.exists() else 'none needed'})")
+    refresh_tools()
     kept_report()
     only_here_report(old)
     vu = CLAUDE / "skills/video-use"

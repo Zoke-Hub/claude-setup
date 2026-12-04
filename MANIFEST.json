@@ -1,7 +1,7 @@
 {
- "version": "2026-12-02.173623",
- "build": "2026-12-02.173623",
- "made": "2026-12-02 17:36",
+ "version": "2026-12-04.093140",
+ "build": "2026-12-04.093140",
+ "made": "2026-12-04 09:31",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -62,7 +62,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "d0e22b3fd137ef21268d239958b7d4054ae879c7",
+   "commit": "f1d035389c0073a30467fc56a2d94a91407c19ed",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -3155,7 +3155,8 @@
    "c19e0c9f59aa8b261a551acd6ae8931205a6ff3a": 1795284346,
    "98dde45536f4bfb372f41a55178741a79ecdb57a": 1795417956,
    "bd1c77bfcb8803eb40632de28dc5e2f296dd4db5": 1795991622,
-   "d31f93efe2e1699cf44df1bd51f16bdd242205a0": 1796203918
+   "d31f93efe2e1699cf44df1bd51f16bdd242205a0": 1796203918,
+   "f1ba883622acd719ee844793b813e42823f14a8a": 1796222831
   },
   "skills/hyperframes/SKILL.md": {
    "979794ca5486726294b0070f5ca5381da5a36b22": 1775499709,
@@ -3743,7 +3744,8 @@
    "f0cec96af6a6cffe9e7e6e8c977ab127fabda82d": 1794378384,
    "468e68c44ec7a6df19b3f5a889ea80bf5eac2c82": 1795215843,
    "d70943110ff2b9342cb26b8cb24f527e094feb23": 1795486024,
-   "3aaf557b136a5b8ea66449f1f8a18f34304d5df9": 1796203918
+   "3aaf557b136a5b8ea66449f1f8a18f34304d5df9": 1796203918,
+   "8110a88a0246ac6407441e878d504b52a1ad979a": 1796346957
   },
   "skills/hyperframes-cli/references/upgrade-info-misc.md": {
    "8ad73809b68daed3dfad132cc72f44ebaafaf3a7": 1781404283,
@@ -3874,7 +3876,9 @@
    "d9cbb02fbb36e517e48c9f3fa942549fd19c80a9": 1794458558,
    "80ced5e1d08f40e7e9ae0eb0ad5b92b8373c60d4": 1794788327,
    "2ec9a59a43407fe7e178a821a41592b866b48b34": 1795417956,
-   "154095fa7316f131a89ec4ad9200165787445cfa": 1796059175
+   "154095fa7316f131a89ec4ad9200165787445cfa": 1796059175,
+   "bff11dfc0d9269ef1a7fd84955ae37647d278018": 1796224975,
+   "7dd42f294d9fc5c02ef48c26550dfb30fea39d34": 1796230874
   },
   "skills/media-use/scripts/lib/bgm-provider.mjs": {
    "462354d098b7e48517d37255b8ad565569c866f0": 1782347344
@@ -4021,7 +4025,8 @@
    "15a9eb78347f69002a4a5f1eeffd780353bff7aa": 1790951365,
    "be12c653f2b42338c0bf09faaefd575bea3f3e33": 1792610371,
    "c8811ac2e8f142142a45cef43cc2560d8c5270f9": 1793309120,
-   "814fd7dc418248d50206bb3be0f9448838edb8dc": 1795613420
+   "814fd7dc418248d50206bb3be0f9448838edb8dc": 1795613420,
+   "87266936319800ecf80ca21e66805ec3cb75e711": 1796224975
   },
   "skills/media-use/audio/references/captions/authoring.md": {
    "65687f680336861388464657a685d816b6beda7e": 1783395665,
@@ -4046,13 +4051,15 @@
    "e621f776545d0254bad4c2b4ccd2e6376369ab9c": 1792298108,
    "3244d005a61cd949d2414dbad6d646fabe34f226": 1793309120,
    "0f77c9004a5800d8f0217dbe529e9fa5f590ba4d": 1793670750,
-   "69b2a7f2a2b4d9eeb01e46895f7bf3c7c6ed8b28": 1794765548
+   "69b2a7f2a2b4d9eeb01e46895f7bf3c7c6ed8b28": 1794765548,
+   "8f1d61afc6fb04b62da03dbf756519c702411c3f": 1796224975
   },
   "skills/media-use/audio/references/sfx.md": {
    "6df3268cc354dbbb127b9eb47c2e867b38fb061d": 1783395665,
    "0fa1d28e773bf89fbe4d2a14c0c84e35bc9db4b5": 1790640436,
    "9de60a3a8d635e7376586e97a21c68a04340b056": 1790646334,
-   "bdb17c277d0110fd6f54ad7a32b6ff163a223657": 1792298108
+   "bdb17c277d0110fd6f54ad7a32b6ff163a223657": 1792298108,
+   "de2f914da41880ef8730469d2af54a0ed37bc728": 1796224975
   },
   "skills/media-use/audio/references/transcribe.md": {
    "06df2ce445bc7eb13fc4e0b42321cf405d9c6db4": 1783395665,
@@ -4080,7 +4087,8 @@
    "bd766f12bbaa07649f5802dd7629ff1e0261709e": 1794744735,
    "70923223ee935fc8e20f0c52fd8e0bf42ffa95a1": 1794765548,
    "b8900c5e7b6ad4438f9bec6268cad4bd8ec8b431": 1794894730,
-   "44404d41cda7d210f16ccd6720e767c0398f3b53": 1795544134
+   "44404d41cda7d210f16ccd6720e767c0398f3b53": 1795544134,
+   "94e94ff9eb0d2d08d25195d5a1d7be0a0134e927": 1796224975
   },
   "skills/media-use/audio/scripts/audio.mjs": {
    "a332dc7d3b8b354b3aedc6c9dc5796e88baef587": 1783395665,
@@ -4097,7 +4105,8 @@
    "a6fc2b63543d1b2ac3bf80a82e92ba254ee54fe2": 1794804150,
    "5eee69c10893cd5621c4e139172d01a1365a3356": 1795117976,
    "8ef0d81b1bb3178dddd3bc8bae9cf05c38cfcc4c": 1795128322,
-   "41ac53dd6b5e0970ce3002f9af4acf4fd126ecfe": 1795613420
+   "41ac53dd6b5e0970ce3002f9af4acf4fd126ecfe": 1795613420,
+   "ecd6eafb75103b66a4bfa6acacbec7b10d0e6315": 1796224975
   },
   "skills/media-use/audio/scripts/audio.test.mjs": {
    "b229e40cc3ba11192b16661e169c50e02601e598": 1783395665,
@@ -4108,7 +4117,8 @@
    "3f75fee63ceeb0e9a111c9de41ebeccfbb819e75": 1794804150,
    "a8ad665de97c61276502b04c13ed5a0af9031b8a": 1795117976,
    "81fd33aaf23128a66460b51808580296c1c68945": 1795128322,
-   "2a91cf92c5865edbb5cce43e3e0c6f9d0048b491": 1795417956
+   "2a91cf92c5865edbb5cce43e3e0c6f9d0048b491": 1795417956,
+   "9cb21018aecd2ec915f4e7deb02b321a66c77418": 1796224975
   },
   "skills/media-use/audio/scripts/heygen-tts.mjs": {
    "f54eba892c5479e296898fca55a07947afca2a48": 1783395665,
@@ -4118,7 +4128,8 @@
    "dffca2376eda7316f3a4425e6f9c3c2c8cd377fd": 1795117976,
    "294113ce5f3eedb47fcb4fded7993fc043c1fa46": 1795218294,
    "5cd771118744b132cdfb3720601d543250fbc4dd": 1795528317,
-   "50cfb2c7ad5dc0fde7dcbc64c985ecdb19fc7678": 1795544134
+   "50cfb2c7ad5dc0fde7dcbc64c985ecdb19fc7678": 1795544134,
+   "3dbe71fecf93264d971faa9b996d2e9bd6bdd6f4": 1796224975
   },
   "skills/media-use/audio/scripts/lib/bgm.mjs": {
    "d4db76e880e7c67e04d7abcb323aa955a32a8623": 1783395665,
@@ -4161,7 +4172,9 @@
    "664040dbdf3f91435988e0cf26b61972b42184ad": 1794900022,
    "d487b003c148d58d1664e5c143aefc16503a0b0f": 1794934375,
    "fe83dfc99d41b0eaee870326c5eaddd7aef63471": 1794943599,
-   "bc646b38ffb4261e4cb6bc70480721094ffa51b1": 1795041929
+   "bc646b38ffb4261e4cb6bc70480721094ffa51b1": 1795041929,
+   "1d257a331483e046ab515f81e0b08558e909d6b3": 1796221116,
+   "d1d8e822264cb1330f1ab6f6da05aa181d4c6c4d": 1796249802
   },
   "skills/media-use/audio/scripts/lib/python.mjs": {
    "a11c0151ce34b916fb29af4cc2771bb82e6166a4": 1783395665,
@@ -4181,7 +4194,8 @@
    "7cc3487c3474e86e50bcb8745f51e8de523b69f3": 1790640436,
    "7f746f149b267d0a701644231a29182b3691e03e": 1790646334,
    "b967e892058b81826568ac1c940439fe731d707e": 1792298108,
-   "4333e4bb82218e8b566e9381846302a8cf5e6d99": 1793787434
+   "4333e4bb82218e8b566e9381846302a8cf5e6d99": 1793787434,
+   "f9267feaed26cac1f3cb58bbb2b81d5a58231f45": 1796224975
   },
   "skills/media-use/audio/scripts/lib/sfx.test.mjs": {
    "3c89d58748f7bb52b37a377f71e45931f33223e1": 1783395665,
@@ -4240,7 +4254,8 @@
    "e32f7c8a43e71aa42d9d5ccfc44f4100f92b4251": 1794804150,
    "3e658f5c04ef9e58ffedb9e8028cdc10997f427b": 1795117976,
    "b20ccb483257a2969d2c9ae31685a8d1ebf4f0e6": 1795613420,
-   "270a4cbe76a34dd5154ebd0bc72e34dcd1ac6bd2": 1795624476
+   "270a4cbe76a34dd5154ebd0bc72e34dcd1ac6bd2": 1795624476,
+   "79ff768fd832be169aaec25c47b50efa89e98f4a": 1796224975
   },
   "skills/media-use/references/operations.md": {
    "a7dc76ca2722688bfbdf842b9b41404a0bd9a4c0": 1783395665,
@@ -4260,7 +4275,9 @@
    "66d33587c2c21b072b8e9cfc1e6e37312f08e3a1": 1793309120,
    "41906da74f6bf8f96ba83a221160734b6f666d7d": 1793366642,
    "6248ad19d6ee25fec4cf23cc928bdf8bc4327137": 1793704022,
-   "c0814a06805ec4852a543419e1400b7b28b1df39": 1794396490
+   "c0814a06805ec4852a543419e1400b7b28b1df39": 1794396490,
+   "715384bf18f79413c5ce856fcbf71f0f8fa46b8e": 1796224975,
+   "49d65bc3654e3b5d7c69139f51517cd1258770a2": 1796230874
   },
   "skills/media-use/scripts/lib/codex-provider.mjs": {
    "99400319150710d012048585508d0b8a2c39d9a4": 1783395665,
@@ -4512,7 +4529,9 @@
    "ef3e2af51016fcdcf5ff54b62f84f8455b4df5a3": 1794891855,
    "8f9f64c73b6a08e643cb41abf64b0b25e5d01c7c": 1794900022,
    "2e31482aae06d0d31a7b739f59d5036dd08bf74b": 1794943599,
-   "83b998c349232b062f7f6e43594601f000f0a5d5": 1795041929
+   "83b998c349232b062f7f6e43594601f000f0a5d5": 1795041929,
+   "be3dc40cc762f39163977f9c194ce9341748dadf": 1796221116,
+   "45142ac1f4a71b6682a6f5e53197306f6c353c4b": 1796249802
   },
   "skills/media-use/scripts/lib/heygen-cli.mjs": {
    "e3db8ceb2b6d562a98ab0f0251e94ae988d4d59f": 1783636253,
@@ -4744,7 +4763,8 @@
    "5566dbc3513d7460d996448962200059ba31f029": 1794082238,
    "4a4df4ae81ed47588d3bf7f32293db665a304b33": 1794083568,
    "0d12603f6f26c8a9a542cb8258280200cd0a3d71": 1794396490,
-   "5ebec5ed23e431d24d33eabd245eba1aa5b13568": 1794804150
+   "5ebec5ed23e431d24d33eabd245eba1aa5b13568": 1794804150,
+   "ae17940edb671ea9c34a2acbb2b48f64460c2bce": 1796224975
   },
   "skills/media-use/references/grading.md": {
    "3315e7483355ce33bb19184eb183dd9ac7109e1e": 1784560697,
@@ -4768,7 +4788,9 @@
    "629963a9ee70deb9094f1b957e74878783bb6de5": 1790030147,
    "c27838221eedf90d9b6c5960f180d58787337757": 1790196976,
    "8ad2f119b4cd27c6305f1ccf98db7b415dd6d0b0": 1791864729,
-   "f657e1663d7e2207b7e01d26501a3e4e7551df26": 1793242668
+   "f657e1663d7e2207b7e01d26501a3e4e7551df26": 1793242668,
+   "d6856f92160b5f28f9507cea5713fcf39690afba": 1796224975,
+   "364f3709ac628fce54a5a2cbe99f0c6ab27b3bc4": 1796230874
   },
   "skills/media-use/references/resolve.md": {
    "61c13cb32e4158a77848363539e5a136a954aa4c": 1784560697,
@@ -4776,7 +4798,9 @@
    "16af9637e26d18d118baee524429f9a4ff7a7162": 1790030147,
    "e7884d9cfb0e7e72c20a97b13cc84fed4f0c5d6d": 1790196976,
    "5edcd383e742fda3f4eba12df037485521bd3f94": 1792298108,
-   "6688a005e83727d271be234d649e8fb20ff594ce": 1793816496
+   "6688a005e83727d271be234d649e8fb20ff594ce": 1793816496,
+   "05b53eb02ce0989a91a2b95fbfa94f063f639618": 1796224975,
+   "063089dca611ac6f3c30eacde3fc5388948fb3a1": 1796230874
   },
   "skills/media-use/references/setup-providers.md": {
    "c1fe1c0663318724fb1b5085fe8d9cea42182a9d": 1784560697,
@@ -4790,7 +4814,9 @@
    "6babb88fb4496b26707537450b316ef420f32e1d": 1792298108,
    "366c29a3bb7e6b4929287c1e90be799dc8f280f7": 1793309120,
    "05bebae682e930392f2ec00b810bdb90f186850e": 1793366642,
-   "5660c4232defb55199b303919e40e3b9525e0b90": 1793866310
+   "5660c4232defb55199b303919e40e3b9525e0b90": 1793866310,
+   "21fc92f2b1af26cd7cf2cb44d5b52e0c58d7406a": 1796224975,
+   "82d10855d1168b7395b289a73f004ae4b5a88c39": 1796230874
   },
   "skills/media-use/references/media-treatment-recipes.md": {
    "2a92a344366ead417be216368907865d5fff66da": 1784943727,
@@ -4802,7 +4828,8 @@
    "093fd37ff3d469472a2478e6630b8e5da2daefc5": 1785054342,
    "6651b2804931bfdf153842d8cf25f22155c98537": 1785054342,
    "38c2facffa8346046a3f7cf1525c122dfa33c8b6": 1791690337,
-   "846dc9fdf599b49ac6cea80b6536edd820399ff9": 1793845347
+   "846dc9fdf599b49ac6cea80b6536edd820399ff9": 1793845347,
+   "92654a2888f0ded4e0dc9e13f90973714d8b7382": 1796343528
   },
   "skills/media-use/scripts/dither.mjs": {
    "e844e2b3b3f81dc3b77a52a6958aad18fda3d51b": 1784943727,
@@ -4845,7 +4872,8 @@
    "4117c8d32b8b858bde0f75003aa40a34c835d6b3": 1794804150,
    "f8960ead92322053bb8610355c1f5a44267da6be": 1795117976,
    "60843c252a6e0806c45f27829725d1ed682b3daa": 1795613420,
-   "63b6c649391a4ae5cb54995a0bd13ed03521e6a4": 1795624476
+   "63b6c649391a4ae5cb54995a0bd13ed03521e6a4": 1795624476,
+   "5bf6ab264d68a6c093cf6da91211b48c1b9e888e": 1796224975
   },
   "skills/media-use/audio/scripts/lib/audio-meta.mjs": {
    "f3c032a9c4313e4731bcb7c599ae25b8229e0ca4": 1788903312
@@ -4998,7 +5026,8 @@
    "2db011cb04f71cfe8080d9699acfd7228c9e627f": 1794994009,
    "79c97a1fb0c4eeeb0890304d01c9a6e4a2153f4b": 1795030452,
    "caf92f98cf4d191ba889851de9cff7a41e6db947": 1795063918,
-   "8a5f82fa5c4f4341c81ab0c9ae18174d84b9b2ff": 1795504926
+   "8a5f82fa5c4f4341c81ab0c9ae18174d84b9b2ff": 1795504926,
+   "4fc541fd6a9478992e8e280b742026a01634667a": 1796251002
   },
   "skills/hyperframes/scripts/plugin-cli.test.mjs": {
    "df2d3e5f93ca70846daebf36f42df9979bfc6494": 1790543128,
@@ -5012,7 +5041,8 @@
    "b2179bd5e26fa219e981d4dd364979d74d0ec580": 1794994009,
    "cbc75c23eb9ea37f982489a6d83439db0202d17c": 1795030452,
    "a557d3029da7d58adba25594768ed866bb58c8ef": 1795063918,
-   "d1d57fcd7d1906b3a2bc9344e830f7923e2e3031": 1795504926
+   "d1d57fcd7d1906b3a2bc9344e830f7923e2e3031": 1795504926,
+   "8fd29d93600106b40959c0af27c959049bd222ce": 1796251002
   },
   "skills/media-use/scripts/resolve-plugin.test.mjs": {
    "8460ee812f22db91343dcd29835fccc4fea15e27": 1790546331,
@@ -5045,7 +5075,8 @@
    "10a0e25f00c82098035b8ba646ad22ff73e730e9": 1795218294,
    "89740ce4fe0fd090224b7f23ce6c025267993a6d": 1795417956,
    "c886b229dc6274817ad458c287971352163156a4": 1795528317,
-   "e46156002e08727e4bf94184acf0a9ce3daa1dc8": 1795544134
+   "e46156002e08727e4bf94184acf0a9ce3daa1dc8": 1795544134,
+   "67ee407caebde42bb34cd98949176ef86ecd20e9": 1796224975
   },
   "skills/media-use/audio/scripts/heygen-voice.mjs": {
    "7a5559750bd57316871564ef8822411afaf229eb": 1791126450,
@@ -5081,7 +5112,8 @@
    "f4e5cc21989bbbad45c79028fb3489a1c25dc76d": 1795232213
   },
   "skills/hyperframes-cli/references/conventions.md": {
-   "982f99527cdcb655fad85b7d6927638a35e8489b": 1792610371
+   "982f99527cdcb655fad85b7d6927638a35e8489b": 1792610371,
+   "1340bdddca966405c9f8a15df16e26101290be33": 1796222831
   },
   "skills/hyperframes-cli/references/feedback.md": {
    "76e69ed0484fc5fb60f7280a5d365bb162f3a0c2": 1792610371,
@@ -5272,7 +5304,8 @@
   "skills/hyperframes/references/runtimes.md": {
    "dbe2755ce4065a2ea6bf3a597330e36a4a8e8591": 1792610371,
    "ed72ff2137900e15c2db8f9fc0ea5f0316a8ffe5": 1792969289,
-   "c9efbb8063314f36aae5f961806fe3b1f666043a": 1793860837
+   "c9efbb8063314f36aae5f961806fe3b1f666043a": 1793860837,
+   "03a46a199f1872c7fb84a89dab9902a4428105f6": 1796350253
   },
   "skills/hyperframes/references/sound.md": {
    "8c252cabc4a8635fa1c73c26f7dd544eebdc9139": 1792610371,
@@ -5386,7 +5419,8 @@
    "d2d028003f40245b9ea29aedfb857502329ae842": 1794765548,
    "fbea3bcc254accbf311e6d599b7120d757efffe4": 1795206532,
    "77af8e0ff92391fcce507f4b8cee1ecbe22840f0": 1796059175,
-   "e2e4d4f1589085c7a3aa9f25f685f9d60c3d7bc6": 1796085907
+   "e2e4d4f1589085c7a3aa9f25f685f9d60c3d7bc6": 1796085907,
+   "a3b078a8e04d645c87e74153d8fd5321a93ce0ae": 1796221116
   },
   "skills/media-use/scripts/lib/credit-limit.mjs": {
    "02e44c6d5faf247616a731d8d965d221fa89686f": 1793778203,
@@ -5408,7 +5442,8 @@
    "b78501a214263616cc89c33ff6ce7feca38a84e8": 1794083568,
    "72eab091da37b92fa6e629bc4f9687142ab4bce0": 1794804150,
    "0ebe7911bad0d190c4aa6804cc615d1e0a654222": 1795524079,
-   "ecb639749d2288c18e46da8a74e334e930b99641": 1795554585
+   "ecb639749d2288c18e46da8a74e334e930b99641": 1795554585,
+   "b86d2e1f6062ce972fe19cff2cea3829e6af11c8": 1796224975
   },
   "skills/media-use/audio/scripts/lib/voice-credit.mjs": {
    "8adf3e62729fa414dc4c6d0a76a3a187aed9635a": 1794083568
@@ -5443,7 +5478,8 @@
    "d7447bf45d4adb9ff1072a3b95ad2c5ab7242891": 1795512311,
    "a0054ef2f27278afb0ae9e11a6cd1e181677ce2b": 1795548650,
    "a618d72b833200175217dc399d2dd10835994827": 1795558369,
-   "39ea5fcce3b02184f692f3f0c71b39b0b246ce36": 1795586345
+   "39ea5fcce3b02184f692f3f0c71b39b0b246ce36": 1795586345,
+   "01a4d927838a840c87632e8afc285c03577022e4": 1796244330
   },
   "skills/hyperframes/scripts/locate.test.mjs": {
    "fa3058f7c5aeb22347f4ee6f825a0216a1581c0f": 1794895516,
@@ -7595,10 +7631,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796209380,
-  "hyperframes-cli": 1796209380,
-  "hyperframes-registry": 1796209380,
-  "media-use": 1796209380,
+  "hyperframes": 1796353722,
+  "hyperframes-cli": 1796353722,
+  "hyperframes-registry": 1796353722,
+  "media-use": 1796353722,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7673,7 +7709,7 @@
   "extras/video-use-windows-paths.patch": "6f48568d3d90079cb6d6df714d8055313791907e29d78e290329897400768145",
   "global/CLAUDE-sections-mac.md": "d964c428796097cd3b0e41e0c28602e4bf9857f7271780a8359592ab64f0bd60",
   "global/CLAUDE-sections-windows.md": "f859fbc7285b7cf34b87131cb40bb640298777f4de6da1f2422a4c4d0c83ea50",
-  "global/CLAUDE.md": "2f3d159962763677593d0221c74bb8212a41d78fcb53b9b2ced8e88b1e6b4073",
+  "global/CLAUDE.md": "9becc54103a859fe1b60bdeb15df04f7f5858c5ea5e0115c515fd9f17ea6231a",
   "global/hooks/block-elevenlabs-transcription.py": "43c0f4237ee11d37730461360b9a03fd432138dc6e04d375a1f8cd56ec4a9c0e",
   "global/hooks/block-elevenlabs-transcription.sh": "b482d506eceec53b943836279d8903802e4b180509d45685c539739a2eec5778",
   "global/house/after-effects-export.md": "537750bf444222965efbf9915cf424251170d67b234e41054ce30c2fc6d14965",
@@ -7695,13 +7731,15 @@
   "global/house/icons-over-emojis.md": "1c97557765e6eafc5e2902c3b8c17ba792f0632a7a5005836b99c6eb870f90aa",
   "global/house/keep-chat-archive.md": "616c5bddcd81972ef6bd4caded8b28b01f7334c49e10d1cfe924041c6bc4a720",
   "global/house/keep-every-render.md": "29a70e5a17634817a57ea3d2f4e3e60e5f2c16789129b5e08ea1d922505e20c7",
+  "global/house/learnings-not-data.md": "7cbd08d773f16f64d3ca79fc490b369ab17a56d044859438ebcda1f65b5c9ef8",
   "global/house/markroom-read-overall-notes.md": "fe9041a2e1a4e8be7dee9d7ad572f00c43258f31f36e357546858e9b5e0f2c90",
   "global/house/motion-rules.md": "cc3bb2116687e3f3d677872355b0e28c7de54f94407ae99c1da2e31a48128c44",
+  "global/house/no-black-edges.md": "7738520664ec5972603530344fc2cd8cab80fbccb9268387d493a07a1327872a",
   "global/house/no-personal-assumptions.md": "17a65c7a51da1a7b112e184c9e2745f3d8c1c1b368f0472ae6fed713bd42e979",
   "global/house/note-the-edit-cuts.md": "25923079c7861fe94773e0f38ed247c2636a11ff92adaeb767c9317f9b57ea79",
   "global/house/notify-when-waiting.md": "2a70e7cba99c097f0b755e66c3f8d059691229888513297e5dd9af66805d1d1b",
   "global/house/protected-tools.md": "64c018556896c3f20e77e6446b24718e58dc0902ff5de067dc51294b56c1ef75",
-  "global/house/README.md": "426e50c91b2e718bfbc958310fbf27679b2998df98dab9d4d33fb74e56a55402",
+  "global/house/README.md": "c213c4df0b10a99af6ef5a5f767fd9501b231cca8e403a7c038f2f0fffb290b2",
   "global/house/reference-study-scope.md": "7ab207dbc525fee31382e0d0cf08e905dbe8e1bb429a7c540fe16ed280b9e714",
   "global/house/release-every-package.md": "cd7f4c6557e30c6bcfc312398860748d094e27ce47648c8ae68ed0fe70555fae",
   "global/house/small-changes-directly.md": "1e1a6c3268708b17d6680484fbf5b84577e05821c64fd1f941fa813092123ccf",
@@ -7711,7 +7749,7 @@
   "global/house/verify-facts-on-screen.md": "7077e72f35cf804c5223b94f91d44b889fe2ff6a9c29ff9239c7eb612f046145",
   "skills/animation/references/after-effects.md": "cce9eca893a51524b7117139a1adb83f02ae45f839ee0b44f201dc422d9baf44",
   "skills/animation/references/easing.md": "b7f6ca2d393065bd7ba3b21223c166b1ebb1c5ec1d48bb862b4af809732ee9c3",
-  "skills/animation/references/from-the-studies.md": "76e0bc6f15d7a2d63fc8bea5251755f64a2948b93bdc466b429a2df8c334bf5b",
+  "skills/animation/references/from-the-studies.md": "e8e91c8fb95987725b90affd5773da85247672ce78a3de0df418b0416c27a3c7",
   "skills/animation/references/house/after-effects-export.md": "aaddd6ca838a3377f2da211487bd965db50c4f97f59a15eee116fc3db11bdd6a",
   "skills/animation/references/house/build-ae-export-alongside.md": "0c596610842698199cba7feda18e2ce031321646c52e97c6acc89daaa2eaeb1f",
   "skills/animation/references/house/cutout-pieces-sheet.md": "654dba219e8c4baff49b27f95caa0c359112ac0b090d5dcc63e4ceee5eea20c9",
@@ -8352,7 +8390,7 @@
   "skills/hyperframes/references/path-tracing.md": "c45284156bfb77b5151cf6e5b34d47cad8e7da871147e842b4ebe358b187c6b7",
   "skills/hyperframes/references/plugin-installation.md": "d03d3c5a5adf9db71a08e57d5be57ae02a77a9b7587ae97ce351b84dc257fe84",
   "skills/hyperframes/references/review.md": "36e6d73c08076aefbd7606a144623dfff1004bf337fb946ef17190b00329f4d1",
-  "skills/hyperframes/references/runtimes.md": "438b527d08c6aaef96f9750d4be68e8b558aebeb6ce96cf39c5338bd170032e5",
+  "skills/hyperframes/references/runtimes.md": "d8c400955d440cc3a01851b1f4db1fd732ae680222997394d310b13d70519ef4",
   "skills/hyperframes/references/skill-lifecycle.md": "4477242d85ed01eaf7d989ce82d2d833e33fc5654f7164e5b8546597d98ee48c",
   "skills/hyperframes/references/sound.md": "0e7cf882b5aef638ca66dc2989a1fba1b7ea61772d2307a3acb502090cb72e7c",
   "skills/hyperframes/references/spec.md": "6fa0658c5cf5c23058f70a6549cc952d683979052a0934760ba748bbec88fbc0",
@@ -8379,23 +8417,23 @@
   "skills/hyperframes/scripts/literal-media-paths.test.mjs": "c5d2c7538feb4fc2d6b99a84aee95f979df974ed81286dbc5d89acea066178fb",
   "skills/hyperframes/scripts/locate.mjs": "f929932186ddd826dba17d2102a4824d3a1766196816f73b270864e8391033d4",
   "skills/hyperframes/scripts/locate.test.mjs": "08885694cfb4fca8dd6562d5fca4c28be4720bcdc8703ccc728ca97b4c2b65f7",
-  "skills/hyperframes/scripts/plugin-cli.mjs": "9aa1419255daf82317bb051259b3cfd2e6f2889aff26f1e51913bd82b0c9fb24",
-  "skills/hyperframes/scripts/plugin-cli.test.mjs": "bc8504a45fd16886a7227f2ceec6a4b2593dd5164be26d910a53f5c865d27ddd",
+  "skills/hyperframes/scripts/plugin-cli.mjs": "f6431f8863183182aee497db1229f60f300a41839a0366056b230200343e28a1",
+  "skills/hyperframes/scripts/plugin-cli.test.mjs": "7d8601cbf7d26f2db166e98144472afad6dac968e001b336c437b5e12a307ede",
   "skills/hyperframes/SKILL.md": "bb68ab14f214cf53a3c863863b7aca90d662417094a1180a33b6976cdf3c4506",
   "skills/hyperframes-cli/references/beats.md": "795f67b5c3fa680968a43e6482685fd55a0adb555d179643bfcb7989d251e69a",
   "skills/hyperframes-cli/references/cloud.md": "cec59ae911a7f6e1fae3492d460115fc2683b427c3850f258465ec84e2e352ec",
   "skills/hyperframes-cli/references/cloudrun.md": "55c9d6268aef573f08d09521c6da74b147fd7698fcc002c75945d6970ebce9ce",
   "skills/hyperframes-cli/references/compare-and-batch.md": "d17fa5a16707d981fa6473b99a28aa45abf41bca0fd96c5157c632abd0bfc222",
-  "skills/hyperframes-cli/references/conventions.md": "5012403aa194bc350bdfd89d7c9f00e85c0ecc0356a1417ae4146b7bb8bb7b07",
+  "skills/hyperframes-cli/references/conventions.md": "f4d94cfbc5862063815331b0bab62c94f24289bcd2152eb096d85dd9aec0ad50",
   "skills/hyperframes-cli/references/doctor-browser.md": "b794615b597ed85b1aec9575d1aea3e01eab561e743c80f31ecfc6a99e528c14",
   "skills/hyperframes-cli/references/feedback.md": "d429363f8e7a88ecc2cc1001618b7358f22436537f2fc2c76c16b7a0813ecbf5",
   "skills/hyperframes-cli/references/init-and-scaffold.md": "3932ea29b3604dd76f9e6f93642e4e180999ecb7b3fdf4499443bfc38db82c9f",
   "skills/hyperframes-cli/references/lambda.md": "39afd65cdc7a8e50badbf55d2b5ab091b30c24846d1e1c99b2bee598dc7e440b",
   "skills/hyperframes-cli/references/lint-validate-inspect.md": "bb44272dcd91d4886892a9193d623009fff1c09b5b40ebb5fc349be022807064",
-  "skills/hyperframes-cli/references/preview-render.md": "23bfb2a530d0201fdb7893c031455d4a883dbd6341e34f46030dedefa366908f",
+  "skills/hyperframes-cli/references/preview-render.md": "b554678c7d2b3743dd4f18acf1b1cc3a6828a51dfbf6ed518bcfed4b861cb8e3",
   "skills/hyperframes-cli/references/unattended.md": "37d0fdda467582a3a8d8cd9d173d1f0012d6b7ce7c9d4f4ed1ea635587870217",
   "skills/hyperframes-cli/references/upgrade-info-misc.md": "68a5a0f52d20248cbee60cc3da14a0028e7bf6b6b13d6f2d06002552ef54b1c6",
-  "skills/hyperframes-cli/SKILL.md": "8683eb06596a875dfec2918ad6963948bc4e95e74adc087ad324e786504c34a9",
+  "skills/hyperframes-cli/SKILL.md": "a1c6605f1eac6e0145082024543ea232de29ef3de9c6219d678236412dffdef7",
   "skills/hyperframes-registry/examples/add-block.md": "4e244daefc958fc24b86507867607ea0b33a8b21377bf476ecf87ea1067c9958",
   "skills/hyperframes-registry/examples/add-component.md": "ec9262c06c3a3b2c392827a11d0e4c0b5e5ab02054c66856928f6ddf2fd60b26",
   "skills/hyperframes-registry/references/component-quality-bar.md": "f0d4c3c44131bc0791f8a8cc3d2d7478d38045451775af7d20b2dd47cf5f91ac",
@@ -8431,28 +8469,28 @@
   "skills/media-use/audio/assets/sfx/whoosh-cinematic.mp3": "0a0f3505856fdfa84ac6b86b3c55ccd0ef1eb4ff0907d7b6934002218a73404e",
   "skills/media-use/audio/assets/sfx/whoosh-short.mp3": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
   "skills/media-use/audio/assets/sfx/whoosh.mp3": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
-  "skills/media-use/audio/references/bgm.md": "e924a32f90406b3029bf171d9549a65534746a543c54f16f10d3fe589a9fbbe1",
+  "skills/media-use/audio/references/bgm.md": "698dd795e092b061d65317464892c9636726e0f6450bcaacbdff54b5058bd2f9",
   "skills/media-use/audio/references/captions/authoring.md": "c1f159e6a99b5ed65812fbc777fabdbf8cb82dec7fcb2e970b9524653d96bb59",
   "skills/media-use/audio/references/captions/motion.md": "ee1b89fc53e7433e1c1192c24e09365a3894bae653d8061c2bbc4202c097250f",
   "skills/media-use/audio/references/captions/transcript-handling.md": "84c4d5181749022c00b6de62ffe95fe257598fb5f9111d9e8541d25a13836287",
   "skills/media-use/audio/references/remove-background.md": "fb6b38a25c6535c57a461bbe2ca681b38f18e5f09b1e904e4a0b5f6eca7a5b98",
-  "skills/media-use/audio/references/requirements.md": "d0891f4a4c24cd47c4bcb57cad28418e496403a377c51eafed709bc094133eea",
-  "skills/media-use/audio/references/sfx.md": "b89b14e4d819594d07cf2899e3ca59ceafe743e77e7df46dafdbebe4effebe75",
+  "skills/media-use/audio/references/requirements.md": "0059756615715c3120716ea5346d1f49687b70e21727aa9da78cc5ed87f25b07",
+  "skills/media-use/audio/references/sfx.md": "01193313f38942b98c7318ebe11da321df040c26c4757f77eb2d5d2a29d8a2ea",
   "skills/media-use/audio/references/transcribe.md": "5525a555f5356766a5e3333a945b5f90af51f63b2b98210d23e3a605a5de8703",
   "skills/media-use/audio/references/tts-to-captions.md": "15453b0400d145da7467c951b23c21ca01bfaa9339017516b731fed36cd663dd",
-  "skills/media-use/audio/references/tts.md": "800feffe0c047cb58078c7f9b614948e9c53e40c4e91b764a9142b5691a70e63",
-  "skills/media-use/audio/scripts/audio.mjs": "d4814464fb37da642dbce89ed19cc2cab8e8c34ecf68234cc1f38371d1764557",
-  "skills/media-use/audio/scripts/audio.test.mjs": "913862cc06d4ba27256df459e1623713dfcc7851c4849338f4122fb82c028bd2",
+  "skills/media-use/audio/references/tts.md": "bd504152956bc1596f97c4dfad25604f57797cabe035fa614fe3f33bec816bf4",
+  "skills/media-use/audio/scripts/audio.mjs": "34a015c06d42daca47f791bf317679e5e5303b370e8f87092c0026219c8f3fd7",
+  "skills/media-use/audio/scripts/audio.test.mjs": "d993d5121c1410e84431421d2a05c4d79e6a19de548d260ceac2b0cfb6ea5020",
   "skills/media-use/audio/scripts/carve.mjs": "fe85ed38b0176f158c77b74f10aedee6c7c1229173bc5e0c9c9082bc9f82e81d",
   "skills/media-use/audio/scripts/carve.test.mjs": "bee16868cc730311b18fec0c04ca11d96a07c8f141e8827f1e5fb9865bbbdcfc",
   "skills/media-use/audio/scripts/extract-audio-data.py": "04e35ac64774addee4854db92e4a3bc331b056d76f73788a6f4f10e118887c7e",
   "skills/media-use/audio/scripts/extract-audio-data.test.mjs": "666f19603fb89233851fe54ae3a0f1dab463be481bb503190c2a5dc0688a7662",
   "skills/media-use/audio/scripts/gemini-pipeline.test.mjs": "994d02861e3822ee9ec389778351eb681f21a662b920cb6e787e035df6fbff09",
-  "skills/media-use/audio/scripts/heygen-tts.mjs": "abc532219674732c257883b883ff31e687f423d391af73d7b7e21b5753a8f65a",
-  "skills/media-use/audio/scripts/heygen-tts.test.mjs": "8c91b044679a75639ff5cad55d5b390c352b3b7af37b1ceab4bac6e51c3ae675",
+  "skills/media-use/audio/scripts/heygen-tts.mjs": "b1112e8eb563d242520defbb4b346e475cb45ad7ba5f364400f9bf20f654c281",
+  "skills/media-use/audio/scripts/heygen-tts.test.mjs": "3a8892db4663c8bf9d2376006e36c41cd0600db250ea454c6d15e2446b83a61f",
   "skills/media-use/audio/scripts/heygen-voice.mjs": "1ab6d29860c106b49ca0c3dec408d99a8d3297a5bbc953d21f1148c3d8568064",
   "skills/media-use/audio/scripts/heygen-voice.test.mjs": "d0920895246ee7679a424ffa36ed13d3f1bb7c03b8641c8bbb4a4efd4ede320b",
-  "skills/media-use/audio/scripts/lib/audio-carve.mjs": "ffcd2c2ddaeacbfbbfd40d532b087f7e0e9b4b1f736f5c6fae535989914ab7ac",
+  "skills/media-use/audio/scripts/lib/audio-carve.mjs": "d51167cb25726334cc86187bbebebe9162b93982fd46c33f1332ecf0ed5543e3",
   "skills/media-use/audio/scripts/lib/audio-meta.mjs": "94e1b4cf242362eeb52bb8a5665b5b50fe4ffdc7854f4366b82e290c33d03890",
   "skills/media-use/audio/scripts/lib/audio-meta.test.mjs": "e6627824e12aec0c19c7d6f28cd8445ed6a341c846b873f467337e1af96e0e7a",
   "skills/media-use/audio/scripts/lib/bgm-volume.mjs": "bb9debebdbd09724f6d07cd10b3982a076639664420ff8caf5f5a36ae7429a8c",
@@ -8467,8 +8505,8 @@
   "skills/media-use/audio/scripts/lib/gemini-auth_test.py": "5f524492aa5d4fa77c45bfed0002a33045677bd1c28027ff80554c9911f32b66",
   "skills/media-use/audio/scripts/lib/gemini-tts.mjs": "560961701f6cf68e366be75218cc454711da7b3ee92f98f8a3322a24a7ecc3f1",
   "skills/media-use/audio/scripts/lib/gemini-tts.test.mjs": "a0d062e9ae1165e290f1612f29564b18a8f947feaa0682b64d06f916bd04f4d6",
-  "skills/media-use/audio/scripts/lib/heygen.mjs": "95bf08a065f5ede0bb947713d11886d6341c2f529e48f06f83a2bf2ae7e6b9ba",
-  "skills/media-use/audio/scripts/lib/heygen.test.mjs": "66fb3bec5e426e226221099457e83fde879dfe817fd8ac1f5df2ed602d8b0163",
+  "skills/media-use/audio/scripts/lib/heygen.mjs": "42b0892155ed3aff443af46808dc9599fd5da514eedc6af85909d6985fa25d02",
+  "skills/media-use/audio/scripts/lib/heygen.test.mjs": "6c8be657788958454f544fea22254e102b20a7d97a12bd813aaa4cd472aa41f8",
   "skills/media-use/audio/scripts/lib/main-module.mjs": "61811e09110856e1439c29875e4a4ad7701ae45d4045f9d1dcb6a7929698e4c0",
   "skills/media-use/audio/scripts/lib/media-input.mjs": "279dd4cfcc8f519574fb0f506255b3cbe83863a6c77d62456c771dd25276afd2",
   "skills/media-use/audio/scripts/lib/media-record.mjs": "70dc13952b6edd363a27866a9275174bd4aca4b1ce2281e1ba09edbb02c6158f",
@@ -8479,7 +8517,7 @@
   "skills/media-use/audio/scripts/lib/python.mjs": "576765c574f5cd94b4b6be515ae9bef871e558d166bbefdf34bfb29a92c2a1df",
   "skills/media-use/audio/scripts/lib/python.test.mjs": "089ccfc875f7df34f7ee109147b0d1c3b39152029b0ae5a798ff3aad661de398",
   "skills/media-use/audio/scripts/lib/recording.mjs": "f27773182c6792a9276c44b75a04b7b219a1feae93e65bafb0430c5b3f6d227c",
-  "skills/media-use/audio/scripts/lib/sfx.mjs": "5c443cdf72bf14552f23a468e311b273e1448b49aeca385f2484995217f75d3f",
+  "skills/media-use/audio/scripts/lib/sfx.mjs": "25779632d62d93f13d7cbd5d5469106dda0ad75f8df1f5a3cbb693b14870180b",
   "skills/media-use/audio/scripts/lib/sfx.test.mjs": "b3eceebc0df5d48424d61b7a9cf8f568c06be9d89d1586e671f113caa296c932",
   "skills/media-use/audio/scripts/lib/tts.cleanup.test.mjs": "84a55fa612e58a3ab3a0bd9159d9f1e67f6287c1738c407944f16a83a1db2726",
   "skills/media-use/audio/scripts/lib/tts.mjs": "cf98155691523f20674ff1948785a24531f910f005fab61b51015c6bf9c8cb5e",
@@ -8490,25 +8528,25 @@
   "skills/media-use/audio/scripts/lyria-recipe.py": "69ee05c2072732b2523a097306550591ffd6df9d2c7b870a1ca10bebc3f20533",
   "skills/media-use/audio/scripts/lyria-recipe.test.mjs": "21f7aaef5d152e45c94428c4cc656af7042f5cd1ee37b0018ec6aed4f47ad2a8",
   "skills/media-use/audio/scripts/media-input.test.mjs": "86629a7b03b2ceab1137457aa310c506ade174dbf5b7ad61bebb32ec061b4f50",
-  "skills/media-use/audio/scripts/recording.test.mjs": "d26f7f8fc548ee07af6d8b4ee560c02ce78c02472064563e8f23d1d5180c6bdd",
+  "skills/media-use/audio/scripts/recording.test.mjs": "754a1ca2507ccae30840c931468f905fd9da25de76743cc85fdfa6d53bf5c91d",
   "skills/media-use/audio/scripts/trusted-program.test.mjs": "00187804c173b1325ac1a7c30e3834bb9fe73d0f75f9516d3de4abb5f201baea",
   "skills/media-use/audio/scripts/trusted_program.py": "9f73bb01cb9a85ec9968d7b4868338725d19592d347401e65d595bbce4e38f33",
-  "skills/media-use/audio/scripts/wait-bgm.mjs": "1dca37d91746d979ad63ae3f10a17d5d19e28ee65f042418723a6835e44a4107",
-  "skills/media-use/audio/scripts/wait-bgm.test.mjs": "edb8a5c5ca1954710be99cd375aab72dd45780feef2ac8792ea758d66721e811",
+  "skills/media-use/audio/scripts/wait-bgm.mjs": "be67cbb1c7a02f8a122858ba0c1e9b2be63f514dcd2b67a89c0a410943748865",
+  "skills/media-use/audio/scripts/wait-bgm.test.mjs": "c15c8c30d770e3f1e8743d656c2b5bc20dd163e63abb93d7e09fe7f1c2138743",
   "skills/media-use/luts/index.json": "988ac83c14bc3a9ef09aa6ab64459a0aa9e766e96361738136970ec89df1675a",
   "skills/media-use/luts/README.md": "c06cbbf2aab80cbf8aa25c83497202a63107a61e083b6c199a89d513e8096a3b",
-  "skills/media-use/references/audio.md": "b41de88dfb543530c708911110af777cd579a1bec92584bb779d627ea5b86a12",
+  "skills/media-use/references/audio.md": "3611ca8d4b711586320e984baa803a001f73753dc05d78b1a0b051beb787ab75",
   "skills/media-use/references/grading.md": "430e2b57dfb64c3acfbdd02317ba967ebb580d42b348686ccffbc175d3de8392",
-  "skills/media-use/references/heygen.md": "6a907d917f839abe33c3dc641df47cff6b54f34cb55c209d6ba7adbfec78a6c7",
+  "skills/media-use/references/heygen.md": "0577a099f92778e7303bca5cc86129ed3d67ba46a8cf26ffe942d83b4372a7d7",
   "skills/media-use/references/local.md": "659271d787fe3bdd39f0bc32b1eeb03860b9c76c2672cb71b6bb8d4a88fe4385",
   "skills/media-use/references/media-treatment-recipes.md": "852e7e978af56c9e99ba14f19009da974cd78f99b399ca194dc416c31c49bda5",
-  "skills/media-use/references/media-treatments.md": "32b9b3bb6fb3838829ff08dc5650b2eb065086b4bd5db9c431e9629a38e93385",
+  "skills/media-use/references/media-treatments.md": "4737913cdfa6c66289ba55716939e6797ac84465174035aa8982f0730b8eeb27",
   "skills/media-use/references/memory.md": "55477edafb7f9c8294cafd3f1633b7a1820d538695c0868f9c3ddb6b418dadbc",
-  "skills/media-use/references/meta.md": "3651b66e86874b21e9636de65be5a4581f4f394f3c8fc02ddc9128f4dcfa107c",
+  "skills/media-use/references/meta.md": "9287b4f20171737cce6816153b0ee7cf4e7d0115def7e24c73caaf5ecbd669a6",
   "skills/media-use/references/mixing.md": "4c6b9387a4f936573de696da40c64700c3d591f56be73a18dff5ae2dbf1e4b92",
-  "skills/media-use/references/operations.md": "e5a52fe98376a1215680dec8c6393f6d5b55055ecdcfb7d07db356904c518603",
-  "skills/media-use/references/resolve.md": "676115ab007793b127ab535c7b26ea1bd3a0a10c21806ceaf595b92eb15b3c2c",
-  "skills/media-use/references/setup-providers.md": "5cc3c135398435afa6a06e3ba533da871c07d7c5aa2a4dd4d4d5520c119f284b",
+  "skills/media-use/references/operations.md": "3f1bbb1d0bb73243eb02dfd5e47b0432e726b342850b59d66b2e095bed4433ff",
+  "skills/media-use/references/resolve.md": "fe92df686b7a52a23c1928fbca3748c78cbdf11c6b90ce4de13e2c08fa451ae4",
+  "skills/media-use/references/setup-providers.md": "4530f9d6a3f5ee99697a3d267bc285b0ebe78329d65a12d8fdbdea36c6c86e58",
   "skills/media-use/references/telemetry-dashboard.md": "bdc30ad1ff84ebe7f5ca835acb9f47b33717e041ea79b41c6f0db489b86094a7",
   "skills/media-use/scripts/audio-duck.mjs": "829ec336c53c25b2629ef551cb990264e478a3a131a43a90d50f474de47ed741",
   "skills/media-use/scripts/compatibility.test.mjs": "3263a2e82b06560d2c0ea9f7e41b3fe46bec624b70c539ccb121b880dae2250e",
@@ -8547,7 +8585,7 @@
   "skills/media-use/scripts/transcribe.test.mjs": "0bd7ea1262c543c751dbf744a3887902da2fa72cf6cee9626dfd8123027f12b9",
   "skills/media-use/scripts/transcript-cut.mjs": "386672114ee6d845f1f9057ea58ca7e904983f80e8b3c463901e8673fae48cb4",
   "skills/media-use/scripts/transcript-cut.test.mjs": "8deb7addc714e7612ba65aca0e89025c8e2f2482192c5a4afc4123c00615bcf9",
-  "skills/media-use/SKILL.md": "2e397e03f84170cb12344d5b4a7b3c837c88a8ba56333f665cbaf3729a3b2d45",
+  "skills/media-use/SKILL.md": "1098684b3de92af4ffa42e60ade26f60f135f7fd0fd0741203a3bc8613dff9ce",
   "skills/higgsfield-brandkit/agents/openai.yaml": "f932b588c1a907a11ecbeb1cbae72aded4a30b29025c1b2749bf75d4e0bb1d4f",
   "skills/higgsfield-brandkit/references/asset-analysis.md": "187cdb5c3f758f08c0e8fc264674032b2db034d5cefad7a89d5a764a5a3e24ea",
   "skills/higgsfield-brandkit/references/brand-lock.md": "143c269a278eeac88814f851f600c59a9b9eb0ce8842432b6b618043db05e924",

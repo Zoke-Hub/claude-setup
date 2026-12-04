@@ -3,6 +3,31 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-04.093038 · version 2026-12-04.093038
+
+- **PulseWise and Folio as they are on GitHub today:** PulseWise puts unplanned work (a retry, a re-encode, an extra
+  upload) on the bar as its own part, points long foreground commands at the helper, asks about a part that has stalled,
+  keeps codes, keys and tokens out of everything it sends or writes, and says once when it needs a restart to load an
+  update. Folio sets unlock codes apart with its other private items.
+- **The tools, from the Mac's notes (2026-12-04):** Folio keeps one record for a chat that Claude Code carries on under a
+  new session id (records already split are joined once), and a fold keeps every tool result linked to its call, so a
+  finished call no longer shows as running and the "messages weren't loaded" notice stops (chats folded before are mended
+  once). PulseWise shows each piece of work once (a job takes over Claude's count), keeps timers and waits off the bar,
+  keeps the bar while counted work runs, and shortens labels only by cutting. MarkRoom publishes on the new
+  claude-artifacts server and has a calm two-row header. Each tool has its new mark beside its name and credit.
+- **Two new house rules:** "No black edges" (a scaled or moved picture covers the whole frame on every frame) and
+  "Learnings, not data" (a skill holds what was learned, never the data it was learned from).
+- **animation:** "A long story block works" no longer quotes one video's result.
+- **The pack builder** warns about any table (.csv, .tsv, .xlsx) inside a skill folder, the breakdown template excepted.
+- **Mac:** remove the "From the Mac (2026-11-07…)" paragraph from `house-private/setup-pack.md`; the `--fill` marker bug it
+  warns about is fixed (the fill step skips text inside `@@…@@` markers), so your copy matches the master again.
+
+## Build 2026-12-02.174539 · version 2026-12-02.174539
+
+- **The tools as they are on GitHub today** (c7e016c): Folio keeps Claude Code's window at a million in Automatic, and
+  PulseWise keeps the bar true at every reply.
+- **The owner's edition** (full setup file only): its own skills updated.
+
 ## Build 2026-12-02.173623 · version 2026-12-02.173623
 
 - **This build carries the changes below** (builds 2026-12-02.160336 and 2026-11-30.204059 were setup files only).

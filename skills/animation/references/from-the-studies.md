@@ -8,7 +8,7 @@ These findings come from studying four finished long-form explainer videos frame
 - **Animation takes a line only when the line has a structure:** a mechanism, a number, a dated event, a route, a new term or a source. Never for decoration.
 - **Chains of animation with no presenter between them are fine** when the script needs them (one to two minutes at most in the explained parts).
 - **The device for what can't be filmed is decided early,** and AI-made stills and films are now a regular one: an AI-made story, illustration, collage or maps for things nobody can shoot, such as what happens inside the body, a city a century ago, or a long stretch of history.
-- **A long story block works.** An eight-minute AI-made story with no presenter held viewers about as well as the explained parts of the same video. Plan it as one block in the breakdown.
+- **A long story block works.** A story of several minutes with no presenter (an AI-made story, an illustrated history) can carry a video as well as its explained parts do. Plan it as one block in the breakdown.
 
 ## How it looks
 

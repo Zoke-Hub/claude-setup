@@ -3,6 +3,20 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-04.215547 · version 2026-12-04.215547
+
+- **An update never removes what's already on your computer:** a skill, note, CLAUDE.md line or list entry the pack
+  doesn't ship stays exactly as it is. A CLAUDE.md line that names a retired skill but holds words of your own keeps
+  them: only the old skill's name changes. Lists such as your own skills keep their extra entries. The end of every
+  setup lists what is only on this computer (kept), with each path.
+
+## Build 2026-12-04.212648 · version 2026-12-04.212648
+
+- **Folio's folder structure is yours to change:** ask Claude to change how projects are laid out. It asks whether the
+  change is for this project or all projects, settles a few questions with you, and shows the new structure in chat
+  before saving it on your yes. Work/ stays as it is, and no folder is made until something goes in it. With nothing
+  changed, the rule is as before.
+
 ## Build 2026-12-04.093038 · version 2026-12-04.093038
 
 - **PulseWise and Folio as they are on GitHub today:** PulseWise puts unplanned work (a retry, a re-encode, an extra

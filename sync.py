@@ -64,7 +64,10 @@ that is still exactly as a setup file wrote it is updated. A file the person cha
 version goes to ~/.claude/setup-pack/updates/<version>/ and the report lists it, to merge by hand or with Claude. A
 pack file the person removed stays removed. The rules block in CLAUDE.md is merged line by line, keeping the person's
 lines. Clean-up moves only what an earlier setup file installed and nobody changed; anything else is listed for the
-person to decide (`cleanup --move <path>`). settings.json only gains or updates the pack's own entries. The tools' data
+person to decide (`cleanup --move <path>`). A CLAUDE.md line naming a retired skill gets the pack's line only when it holds
+nothing else of the person's; otherwise just the skill's name changes. A house-private JSON the pack ships (setup-pack-
+owner.json) is merged: the person's extra keys and list entries stay. Every install ends with "Only on this computer
+(kept)": each skill, note, CLAUDE.md line and list entry here that the pack doesn't ship. settings.json only gains or updates the pack's own entries. The tools' data
 (Folio's ~/.claude/folio, PulseWise's jobs and history, MarkRoom boards in projects) is never touched. The owner's
 edition updates as before: there the setup's files are the owner's own working copies.
 """
@@ -211,6 +214,38 @@ REC = load_json(REC_FILE, {})
 EARLIER = load_json(PACK / "earlier.json", {"files": {}, "blocks": {}})   # every earlier setup file's fingerprints
 UPDATES = CLAUDE / "setup-pack" / "updates" / MANIFEST["version"]          # new versions of files the person changed
 KEPT, REMOVED_KEPT, ASK_OK = [], [], set()
+RENAMED, EXTRA_ENTRIES = [], []        # this install: CLAUDE.md lines kept with a retired name changed; JSON entries kept
+
+def merged_json(pack, here, where=""):
+    """the pack's settings (a JSON file it ships into house-private, e.g. setup-pack-owner.json) laid over this computer's:
+    the pack's values win, but every key and list entry only this computer has stays (EXTRA_ENTRIES lists them)"""
+    if isinstance(pack, dict) and isinstance(here, dict):
+        out = dict(pack)
+        for k, v in here.items():
+            if k not in pack: out[k] = v; EXTRA_ENTRIES.append(f"{where}{k}")
+            else: out[k] = merged_json(pack[k], v, f"{where}{k}: ")
+        return out
+    if isinstance(pack, list) and isinstance(here, list):
+        extra = [x for x in here if x not in pack]
+        EXTRA_ENTRIES.extend(f"{where}{json.dumps(x, ensure_ascii=False)}" for x in extra)
+        return pack + extra
+    return pack
+
+def kept_json(rel, d):
+    """a house-private JSON the pack ships, merged with this computer's copy: the text to write, or None to copy as usual"""
+    if not (rel.startswith("global/house-private/") and rel.endswith(".json") and d.exists()): return None
+    try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
+    except (OSError, ValueError): return None
+    n0 = len(EXTRA_ENTRIES); out = merged_json(pack, here, f"{d}  ")
+    return json.dumps(out, indent=2, ensure_ascii=False) + "\n" if len(EXTRA_ENTRIES) > n0 else None
+
+def merged_already(rel, d):
+    """a house-private JSON that already holds every value the pack ships (plus entries of its own): nothing to update"""
+    if not (rel.startswith("global/house-private/") and rel.endswith(".json")): return False
+    try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
+    except (OSError, ValueError): return False
+    n0 = len(EXTRA_ENTRIES); same = merged_json(pack, here) == here; del EXTRA_ENTRIES[n0:]
+    return same
 
 def known(rel, h):
     """a setup file wrote exactly this content at this path (this pack, the last install, or an earlier pack)"""
@@ -305,20 +340,39 @@ def missing_sections(cur):
 
 LABEL = re.compile(r"\s*- \*\*([^*]+)\*\*")
 
+WORDS = re.compile(r"[\w-]+(?:\.[\w-]+)*")      # words and file names (SKILL.md), without a sentence's full stop
+TICKED = re.compile(r"`([^`]+)`")
+
 def retired_lines(cur):
-    """lines of this OS's CLAUDE.md sections that still name a skill this pack retires (in backticks), with the pack's
-    line of the same bold label to put in their place: [(old line, new line)]. Sections are only added when missing, so
-    without this an update would keep a line pointing at a skill it has just moved to the backup; other lines stay."""
+    """lines of this OS's CLAUDE.md sections that still name a skill this pack retires (in backticks), with what to put in
+    their place: [(old line, new line, how)]. Sections are only added when missing, so without this an update would keep
+    a line pointing at a skill it has just moved to the backup. how 'pack': the line is otherwise the pack's older line
+    (one a setup file wrote, or nothing in it the pack's line lacks), so the pack's line of the same bold label replaces
+    it. how 'renamed': the line holds something only this computer has, so it stays and only the retired skill's name
+    changes to its replacement (MANIFEST "retired_into", else the pack line's closest new name); other lines stay."""
     if not cur or not MY_SECTIONS or not (PACK / MY_SECTIONS).exists(): return []
-    names = [f"`{n}`" for n in MANIFEST.get("retired_skills", [])]
+    retired = MANIFEST.get("retired_skills", []); into = MANIFEST.get("retired_into", {})
+    older = set(str(REC.get("sections", "")).splitlines())          # the pack lines the last install wrote here
     pack = sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")); out = []
     for head, sec in sections(cur).items():
         if head not in pack: continue
         new = {m.group(1): l for l in pack[head].splitlines() if (m := LABEL.match(l))}
         for l in sec.splitlines():
             m = LABEL.match(l)
-            if m and any(n in l for n in names) and m.group(1) in new and new[m.group(1)] != l:
-                out.append((l, new[m.group(1)]))
+            gone = [n for n in retired if f"`{n}`" in l]
+            if not (m and gone and m.group(1) in new and new[m.group(1)] != l): continue
+            p, rest = new[m.group(1)], l
+            for n in gone: rest = rest.replace(f"`{n}`", "")
+            if l in older or set(WORDS.findall(rest)) <= set(WORDS.findall(p)):
+                out.append((l, p, "pack")); continue
+            fresh = [t for t in TICKED.findall(p) if f"`{t}`" not in l and t not in retired]   # names the pack's line adds
+            renamed = l
+            for n in gone:
+                to = into.get(n) or next(iter(difflib.get_close_matches(n, fresh, n=1, cutoff=0) or
+                                              difflib.get_close_matches(n, [t for t in TICKED.findall(p) if t not in retired], n=1, cutoff=0.6)), None)
+                if to and f"`{to}`" not in renamed: renamed = renamed.replace(f"`{n}`", f"`{to}`")
+                elif to: renamed = re.sub(rf"`{re.escape(n)}`(,\s*| and )?", "", renamed)   # already named: drop the old one
+            if renamed != l: out.append((l, renamed, "renamed"))
     return out
 
 def lang_choice():
@@ -427,9 +481,9 @@ def parakeet_ok():
 def old_version_items():
     """what an older version of this pack installed that this one replaces. `install` clears the ones still exactly as a
     setup file wrote them (moved to the backup, retired notes to ~/.claude/house-private/); anything changed since, and
-    anything that isn't the pack's, is listed as 'ask' for the person to decide (the owner's edition clears them all)"""
+    anything that isn't the pack's, is listed as 'ask' for the person to decide and stays (on every edition)"""
     items, skills = [], CLAUDE / "skills"
-    mine = lambda ok: "move" if OWNER_ED or ok else "ask"
+    mine = lambda ok: "move" if ok else "ask"      # a changed one stays, on every edition: it holds this computer's own content
     for name in MANIFEST.get("retired_skills", []):
         p = skills / name
         if p.exists():
@@ -637,7 +691,7 @@ def merged_claude_md(cur):
     if mine.strip() == block.strip(): return cur
     h = hashlib.sha256(mine.strip().encode("utf-8")).hexdigest()
     base = REC.get("rules_block")
-    if OWNER_ED or h in EARLIER.get("blocks", {}) or (base and mine.strip() == base.strip()):
+    if h in EARLIER.get("blocks", {}) or (base and mine.strip() == base.strip()):   # (the owner's edition too: its own lines stay)
         return put(block)                                          # the pack's own block, unchanged: replaced
     if not base:                                                   # no earlier version known: keep theirs, park the new one
         q = UPDATES / "CLAUDE-rules-block.md"; q.parent.mkdir(parents=True, exist_ok=True); q.write_text(block, encoding="utf-8", newline="\n")
@@ -772,11 +826,44 @@ def kept_report():
     if MAKER_NEWER:
         print("\nKEPT, NEWER FROM THE MAKER: these files are a newer copy from the skill's own maker than this setup file has")
         for d in MAKER_NEWER: print(f"  {d}")
-    if not (KEPT or REMOVED_KEPT or RULES_NOTE): return
+    if not (REMOVED_KEPT or RULES_NOTE): return
     print("\nKEPT AS YOU HAD IT (the update never undoes your changes; merge what you want, by hand or by asking Claude)")
-    for d, q in KEPT: print(f"  changed by you   {d}\n                   the pack's new version: {q}")
     for d, q in REMOVED_KEPT: print(f"  removed by you   {d}\n                   the pack's version, if you want it back: {q}")
     for note in RULES_NOTE: print(f"  CLAUDE.md        {note}")
+
+def only_here(old=()):
+    """everything on this computer the pack doesn't ship, all of it kept: [(what, path or text)], one line each"""
+    out, files = [], MANIFEST["files"]
+    shipped = lambda pre: {Path(r).relative_to(pre).parts[0] for r in files if r.startswith(pre + "/")}
+    have = shipped("skills") | {"video-use"} | APP_SKILL_FOLDERS
+    for where, pre, what in ((CLAUDE / "skills", None, "skill"), (CLAUDE / "house", "global/house", "house note"),
+                             (CLAUDE / "house-private", "global/house-private", "private note")):
+        names = have if pre is None else shipped(pre)
+        if where.is_dir():
+            out += [(what, str(p)) for p in sorted(where.iterdir()) if p.name not in names and p.name != ".DS_Store"]
+    cm = CLAUDE / "CLAUDE.md"
+    if cm.exists():
+        pack = sections((PACK / "global/CLAUDE.md").read_text(encoding="utf-8"))
+        for f in (MY_SECTIONS,):
+            if f and (PACK / f).exists(): pack.update(sections((PACK / f).read_text(encoding="utf-8")))
+        for head, sec in sections(cm.read_text(encoding="utf-8")).items():
+            if head in (CUT_HEAD, LANG_HEAD): continue                 # written per machine by the setup itself
+            if head not in pack: out.append(("CLAUDE.md section", f"{cm}  '{head}'")); continue
+            ours = set(pack[head].splitlines())
+            for l in sec.splitlines():
+                if l.strip() and l not in ours:
+                    out.append(("CLAUDE.md line" + (" (a retired skill's name changed in it)" if l in RENAMED else ""),
+                                f"{cm}  {l.strip()[:90]}{'...' if len(l.strip()) > 90 else ''}"))
+    out += [("list entry", e) for e in EXTRA_ENTRIES]
+    out += [("changed by you", f"{d}  (the pack's new version is set apart: {q})") for d, q in KEPT]
+    asked = [(p, why) for p, why, act in old if act == "ask"]
+    out = [r for r in out if r[1] not in {str(p) for p, _ in asked}] + [("kept", f"{p}  ({why})") for p, why in asked]
+    return out
+
+def only_here_report(old=()):
+    rows = only_here(old)
+    print(f"\nONLY ON THIS COMPUTER (kept): {len(rows) or 'nothing'}" + (" - the pack doesn't ship these; the setup left each as it is" if rows else ""))
+    for what, p in rows: print(f"  {what:16s} {p}")
 
 def compare(project):
     missing, differ, same, yours = [], [], 0, YOURS
@@ -788,8 +875,9 @@ def compare(project):
             if rel != MY_SECTIONS: continue
             cm = CLAUDE / "CLAUDE.md"
             for head in missing_sections(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (section '{head}')")
-            for old, _ in retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None):
-                differ.append(f"{cm}  (a line names a retired skill: {old[:60]}...; install replaces it)")
+            for old, _, how in retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None):
+                differ.append(f"{cm}  (a line names a retired skill: {old[:60]}...; install " +
+                              ("replaces it with the pack's line)" if how == "pack" else "renames the skill in it and keeps the rest)"))
             continue
         if rel == "global/CLAUDE.md":
             cur = d.read_text(encoding="utf-8") if d.exists() else None
@@ -805,6 +893,8 @@ def compare(project):
         if not d.exists():
             if rel in REC.get("files", {}): yours.append(str(d) + "  (removed by you; kept removed)")
             else: missing.append(str(d))
+        elif sha(d) != h and merged_already(rel, d):                # the pack's settings plus this computer's own entries
+            yours.append(str(d) + "  (the pack's settings, with your own entries kept)")
         elif sha(d) != h:
             if not changed_here(rel, d): differ.append(str(d))
             else: yours.append(str(d) + ("  (a newer copy from its maker; kept)" if maker_copy(rel, d) == "newer" else "  (changed by you; kept)"))
@@ -1033,6 +1123,8 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
             if rel in REC.get("files", {}):                        # the person removed a pack file: it stays removed
                 REMOVED_KEPT.append((d, park(rel))); continue
         elif sha(d) == h: rec[rel] = h; continue
+        elif (js := kept_json(rel, d)) is not None:                # the pack's settings, with this computer's own entries kept
+            backup(d); d.write_text(js, encoding="utf-8", newline="\n"); n += 1; rec[rel] = sha(d); continue
         elif changed_here(rel, d) and (mc := maker_copy(rel, d)) != "older":
             if mc == "newer": MAKER_NEWER.append(d)                # the maker's own newer copy: kept as it is
             else: KEPT.append((d, park(rel)))                      # the person changed it: theirs stays, the new one is parked
@@ -1047,11 +1139,14 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
         cur = cm.read_text(encoding="utf-8") if cm.exists() else ""
         backup(cm); cm.write_text(cur.rstrip() + "\n\n" + "\n".join(x.rstrip() + "\n" for x in add.values()), encoding="utf-8", newline="\n"); n += 1
     swap = retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None)
-    if swap:                                                       # a line still naming a retired skill: the pack's line
+    if swap:                                     # a line still naming a retired skill: the pack's line, or only the name
         cur = cm.read_text(encoding="utf-8")
-        for old, new in swap: cur = cur.replace(old, new, 1)
+        for old, new, how in swap:
+            cur = cur.replace(old, new, 1)
+            if how == "renamed": RENAMED.append(new)
         backup(cm); cm.write_text(cur, encoding="utf-8", newline="\n"); n += 1
-        print(f"CLAUDE.md: {len(swap)} line(s) naming a retired skill replaced with this pack's")
+        print(f"CLAUDE.md: {len(swap)} line(s) named a retired skill: {len(swap) - len(RENAMED)} replaced with this pack's "
+              f"line, {len(RENAMED)} kept with only the skill's name changed (they hold your own words)")
     sp = CLAUDE / "settings.json"
     cur = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else None
     new = merged_settings(cur)
@@ -1063,7 +1158,9 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if [x for x in old if x[2] not in ("ask", "report")]: print("clearing the older version's installs:"); apply_items(old); n += len(old)
     REC_FILE.parent.mkdir(parents=True, exist_ok=True)              # what this install wrote: the next update's base
     REC_FILE.write_text(json.dumps({"version": MANIFEST["version"], "build": BUILD, "files": {**REC.get("files", {}), **rec},
-                                    "rules_block": (PACK / "global/CLAUDE.md").read_text(encoding="utf-8")}, indent=0), encoding="utf-8", newline="\n")
+                                    "rules_block": (PACK / "global/CLAUDE.md").read_text(encoding="utf-8"),
+                                    "sections": (PACK / MY_SECTIONS).read_text(encoding="utf-8") if MY_SECTIONS and (PACK / MY_SECTIONS).exists() else ""},
+                                   indent=0), encoding="utf-8", newline="\n")
     hp = CLAUDE / "setup-pack" / "history.json"                    # the owner's builder keeps every fingerprint too
     hist = load_json(hp, {"files": {}, "blocks": {}}) if OWNER_PC else {"files": {}, "blocks": {}}
     for r, hs in EARLIER.get("files", {}).items():
@@ -1073,6 +1170,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if OWNER_PC and EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
     print(f"installed/updated {n} files (backups: {BACKUP if BACKUP.exists() else 'none needed'})")
     kept_report()
+    only_here_report(old)
     vu = CLAUDE / "skills/video-use"
     if not vu.exists() and which("git") and "--skip-video-use" not in sys.argv:
         r = run(git_cmd() + ["clone", "-c", "core.autocrlf=false", VIDEO_USE, str(vu)], timeout=600)   # LF, so the patch applies

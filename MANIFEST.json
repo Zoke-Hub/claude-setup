@@ -1,7 +1,7 @@
 {
- "version": "2026-12-04.093140",
- "build": "2026-12-04.093140",
- "made": "2026-12-04 09:31",
+ "version": "2026-12-04.215547",
+ "build": "2026-12-04.215547",
+ "made": "2026-12-04 21:55",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -38,6 +38,26 @@
  "retired_mods": [
   "pulse"
  ],
+ "retired_into": {
+  "review-dashboard": "markroom",
+  "redline": "markroom",
+  "animation-easing": "animation",
+  "after-effects-translation": "animation",
+  "puppet-rig": "animation",
+  "ui-design-review": "ui-ux-design",
+  "refactoring-ui": "ui-ux-design",
+  "frontend-design": "ui-ux-design",
+  "web-interface-guidelines": "ui-ux-design",
+  "laws-of-ux": "ui-ux-design",
+  "laws-of-ux-checklist": "ui-ux-design",
+  "laws-of-ux-review": "ui-ux-design",
+  "nielsen-heuristics-audit": "ui-ux-design",
+  "don-norman-principles-audit": "ui-ux-design",
+  "cognitive-walkthrough": "ui-ux-design",
+  "ux-audit-rethink": "ui-ux-design",
+  "information-architecture-audit": "ui-ux-design",
+  "wcag-accessibility-audit": "ui-ux-design"
+ },
  "tool_source": {
   "repo": "Zoke-Hub/claude-tools",
   "marketplace": "zoke",
@@ -62,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "f1d035389c0073a30467fc56a2d94a91407c19ed",
+   "commit": "c7488dd7cf281a522c69727859ff70b2b7710964",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -7631,10 +7651,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796353722,
-  "hyperframes-cli": 1796353722,
-  "hyperframes-registry": 1796353722,
-  "media-use": 1796353722,
+  "hyperframes": 1796398476,
+  "hyperframes-cli": 1796398476,
+  "hyperframes-registry": 1796398476,
+  "media-use": 1796398476,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,

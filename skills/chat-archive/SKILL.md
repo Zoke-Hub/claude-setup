@@ -26,6 +26,12 @@ python3.12 ~/.claude/skills/chat-archive/scripts/build_archive.py <session-id> -
 - **`--out <folder>`** writes the page and `raw/` to that folder instead. Use it when the session wasn't opened in a
   project folder, so the archive lands somewhere permanent rather than a temporary or home folder; ask the user where
   if they haven't said.
+- **The page is laid out as exchanges:**
+  - each one opens with the person's message (a board note shows as "Board note"), then Claude's final reply to it;
+  - everything between (Claude's in-between messages, tool steps and automatic messages) is folded into one "Claude's
+    working" block. Automatic messages (task notices, other chats, Folio's notes) are labelled as automatic, never shown
+    as the person's;
+  - day links, and Expand all / Collapse all buttons, at the top.
 - Re-run it whenever you want it current; it rewrites the HTML from the full transcript.
 - Standard library only; any Python 3.8+ works (on a Mac `python3.12` or `/usr/bin/python3`, on Windows `py -3.12`).
 - In long sessions (many renders, images, compactions), re-run it at milestones without being asked.

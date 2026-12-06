@@ -3,6 +3,45 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-07.042342 · version 2026-12-07.042342
+
+- **chat-archive pages read as a conversation:** each exchange shows your message, then Claude's final reply to it.
+  Claude's in-between messages, tool steps and automatic messages (task notices, other chats, Folio's notes) are
+  folded into one "Claude's working" block, and are never shown as yours. Day links and Expand all / Collapse all
+  buttons sit at the top.
+
+## Build 2026-12-05.203440 · version 2026-12-05.203440
+
+- **PulseWise (claude-tools 9839efb):** on Windows the PulseWise logo is drawn a little smaller, so it looks the same
+  size there as on a Mac. Restart Claude Code after the update.
+
+## Build 2026-12-05.130348 · version 2026-12-05.130348
+
+- **PulseWise (claude-tools e2c227a):** opening a beat or Other pulses is instant again: the credit lockup's outlined
+  words are drawn far lighter (the same shapes), as the app redraws every picture on each click. Restart Claude Code
+  after the update.
+
+## Build 2026-12-05.120854 · version 2026-12-05.120854
+
+- **PulseWise (claude-tools 93c038c):** when one job's steps are a point's sub-tasks, each sub-task shows once, as a
+  segment of the opened beat's bar with its step's count, instead of also as a list with no numbers. Restart Claude
+  Code after the update.
+
+## Build 2026-12-05.114201 · version 2026-12-05.114201
+
+- **PulseWise's bars draw again (claude-tools 3270333):** build 092512 embedded a font in PulseWise's and Folio's
+  pictures, and the desktop drew those pictures as plain text, without the bars. No picture carries a font now; their
+  text is in the system fonts, as before. MarkRoom keeps IBM Plex Sans and JetBrains Mono. Restart Claude Code after the
+  update.
+
+## Build 2026-12-05.092512 · version 2026-12-05.092512
+
+- **The tools, as on GitHub today (claude-tools c8c8050):** one logo lockup in Folio, PulseWise and MarkRoom (the bare
+  mark, the name in Bespoke Sans and the credit in Hubot Sans, bundled with each tool), and one interface font (IBM Plex
+  Sans, with JetBrains Mono for MarkRoom's timecodes and file names) wherever a tool draws its own text. PulseWise's
+  beat names sit under their own beats, an agent whose title names several points fills each of them, and the
+  "Done · N" chevron is a drawn icon. Restart Claude Code after the update to load them.
+
 ## Build 2026-12-05.011704 · version 2026-12-05.011704
 
 - **The tools always come from the latest on GitHub:** a setup install or update now checks Folio, PulseWise and

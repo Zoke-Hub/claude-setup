@@ -18,7 +18,9 @@ so this writes everything that was said into one self-contained HTML page, laid 
     slash commands), which are never shown as the person's
   - files Claude sent stay visible as links above the reply, and every Artifact link is kept
   - the context summaries written when the conversation was compacted, folded
-  - a sticky row of day links and Expand all / Collapse all buttons
+  - day links at the top, then a sticky bar: a day picker that follows the scroll, a search over the person's messages,
+    Expand all / Collapse all and a Dark / Light switch (dark by default, the choice kept in localStorage), plus a
+    back-to-top button
 Pictures that were looked at are linked by path, not embedded, so the page stays small.
 It also keeps a gzip copy of the raw transcript next to the page (raw/), which never expires.
 """
@@ -69,16 +71,29 @@ URL = re.compile(r"(https://claude\.ai/(?:code/)?artifact/[A-Za-z0-9-]+)")
 def fmt(text):
     """light markdown: code, bold, links, paragraphs and lists"""
     t = html.escape(text)
-    t = re.sub(r"```(\w*)\n(.*?)```", lambda m: "<pre>" + m.group(2) + "</pre>", t, flags=re.S)
+    pres = []                       # code blocks are kept aside so nothing below touches them
+    def keep(m):
+        pres.append(m.group(2).rstrip("\n")); return f"\n\nPREBLOCK{len(pres) - 1}END\n\n"
+    t = re.sub(r"```(\w*)\n(.*?)```", keep, t, flags=re.S)
     t = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*\n]+)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
     t = re.sub(r'(?<!href=")(?<!">)(https?://[^\s<)]+)', r'<a href="\1">\1</a>', t)
-    t = re.sub(r"^#{1,4} (.+)$", r"<h4>\1</h4>", t, flags=re.M)
-    t = re.sub(r"^\s*[-*] (.+)$", r"<li>\1</li>", t, flags=re.M)
-    t = re.sub(r"(<li>.*?</li>\n?)+", lambda m: "<ul>" + m.group(0) + "</ul>", t, flags=re.S)
-    t = "".join(f"<p>{p}</p>" if not p.startswith(("<pre>", "<ul>", "<h4>")) else p for p in re.split(r"\n{2,}", t))
-    return t.replace("\n", "<br>")
+    t = re.sub(r"^#{1,4} (.+)$", r"\n\n<h4>\1</h4>\n\n", t, flags=re.M)
+    def table(m):   # a markdown table: header row, |---| row, body rows
+        rows = [r.strip().strip("|").split("|") for r in m.group(0).strip("\n").split("\n")]
+        if len(rows) < 2 or not all(re.fullmatch(r"\s*:?-{2,}:?\s*", c) for c in rows[1]): return m.group(0)
+        cell = lambda tag, r: "<tr>" + "".join(f"<{tag}>{c.strip()}</{tag}>" for c in r) + "</tr>"
+        return ("\n\n<table><thead>" + cell("th", rows[0]) + "</thead><tbody>"
+                + "".join(cell("td", r) for r in rows[2:]) + "</tbody></table>\n\n")
+    t = re.sub(r"(?:^[ \t]*\|.*\|[ \t]*(?:\n|$)){2,}", table, t, flags=re.M)
+    t = re.sub(r"^[ \t]*[-*] (.+)$", r"<li>\1</li>", t, flags=re.M)
+    # one list, even with blank lines between its items, set apart as its own block (never inside a paragraph)
+    t = re.sub(r"<li>.*?</li>(?:\n*<li>.*?</li>)*", lambda m: "\n\n<ul>" + m.group(0).replace("\n", "") + "</ul>\n\n", t)
+    blocks = [p.strip("\n") for p in re.split(r"\n{2,}", t) if p.strip()]
+    t = "".join(p if p.startswith(("<ul>", "<h4>", "<table>", "PREBLOCK")) else f"<p>{p}</p>" for p in blocks).replace("\n", "<br>")
+    for i, p in enumerate(pres): t = t.replace(f"PREBLOCK{i}END", f"<pre>{p}</pre>", 1)
+    return t
 
 CHEV = '<svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 PASTE = re.compile(r'<pasted_content id="[^"]*">\n?(.*?)\n?</pasted_content(?: id="[^"]*")?>', re.S)
@@ -286,17 +301,20 @@ def plural(n, word): return f"{n} {word}{'' if n == 1 else 's'}"
 
 def tm(ts): return f'<time>{esc(local_time(ts)[-5:])}</time>' if ts else ""
 
-def render_turn(t):
+def icon(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+def render_turn(t, n, day):
     ev = t["events"]
-    out = ['<section class="turn">']
+    out = [f'<section class="turn" id="x{n}" data-day="{day}">']
+    num = f'<a class="num" href="#x{n}" title="Link to this exchange">#{n}</a>'
     if t["person"]:
         kind, ts, body = t["person"]
         who = "You" if kind == "you" else "Board note"
-        out.append(f'<div class="{kind}"><div class="who">{who} {tm(ts)}</div><div class="txt">{body}</div></div>')
+        out.append(f'<div class="{kind}"><div class="who"><span class="role">{who}</span>{tm(ts)}{num}</div><div class="txt">{body}</div></div>')
         for qts, qbody in t.get("queued", []):
-            out.append(f'<div class="you"><div class="who">You {tm(qts)}</div><div class="txt">{qbody}</div></div>')
+            out.append(f'<div class="you"><div class="who"><span class="role">You</span>{tm(qts)}</div><div class="txt">{qbody}</div></div>')
     elif t["cont"]:
-        out.append('<div class="cont">Continued after the context summary</div>')
+        out.append(f'<div class="cont">Continued after the context summary{num}</div>')
     fi = max((j for j, e in enumerate(ev) if e[0] == "claude"), default=-1)
     prev = max((j for j, e in enumerate(ev) if e[0] == "claude" and j < fi), default=-1)
     after_auto = fi >= 0 and any(e[0] == "auto" for e in ev[prev + 1:fi])
@@ -320,119 +338,397 @@ def render_turn(t):
             label = plural(len(autos), "automatic message")
         inner = []
         for kind, ts, body in hidden:
-            if kind == "claude": inner.append(f'<div class="mid"><div class="who-s">Claude, on the way {tm(ts)}</div>{body}</div>')
+            if kind == "claude": inner.append(f'<div class="mid"><div class="who-s">Claude, on the way{tm(ts)}</div>{body}</div>')
             elif kind == "log": inner.append(f'<ul class="steps">{body}</ul>')
-            elif kind == "auto": inner.append(f'<div class="auto">{body} {tm(ts)}</div>')
+            elif kind == "auto": inner.append(f'<div class="auto">{body}{tm(ts)}</div>')
         out.append(f'<details class="work"><summary>{CHEV}{label}</summary><div class="inner">{"".join(inner)}</div></details>')
     files = [e for e in ev if e[0] == "file"]
     if files:
-        out.append('<div class="files"><div class="who-s">Files sent</div>' + "".join(f'<div class="file">{e[2]}</div>' for e in files) + "</div>")
+        out.append(f'<div class="files"><div class="who-s">{icon("file")}Files sent</div>' + "".join(f'<div class="file">{e[2]}</div>' for e in files) + "</div>")
     if pre >= 0:
         _, ts, body = ev[pre]
-        out.append(f'<div class="claude"><div class="who">Claude {tm(ts)}</div><div class="txt">{body}</div></div>')
+        out.append(f'<div class="claude"><div class="who"><span class="role">Claude</span>{tm(ts)}</div><div class="txt">{body}</div></div>')
     if fi >= 0:
         _, ts, body = ev[fi]
-        tag = ' <span class="tag">after a background task</span>' if after_auto else ""
-        out.append(f'<div class="claude"><div class="who">Claude {tm(ts)}{tag}</div><div class="txt">{body}</div></div>')
+        tag = '<span class="tag">after a background task</span>' if after_auto else ""
+        out.append(f'<div class="claude"><div class="who"><span class="role">Claude</span>{tm(ts)}{tag}</div><div class="txt">{body}</div></div>')
     out.append("</section>")
     return "".join(out)
 
+# Two themes, both AA for text (body text 11-16:1, muted 5.6-7.6:1, labels and links 5.6-9.8:1). Graphite and paper
+# neutrals; teal marks the person, clay marks Claude. Dark is the default; the toggle's choice is kept in localStorage
+# and the system's colour scheme never overrides it.
 CSS = """
-:root{--paper:#F5EAD8;--ink:#201E1D;--brown:#643312;--sage:#AFBC8A;--card:#fffaf1;--muted:#6f5f50;--line:#e3d5bf;
---you:#ebd9bc;--board:#e3e8d0;--rule:#9aa873;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1c1a18;--ink:#efe6d8;--brown:#d9a679;--card:#262320;
---muted:#a8998a;--line:#3a352f;--you:#352a1f;--board:#273023;--rule:#7f8c5e}}
-:root[data-theme="dark"]{--paper:#1c1a18;--ink:#efe6d8;--brown:#d9a679;--card:#262320;--muted:#a8998a;--line:#3a352f;--you:#352a1f;--board:#273023;--rule:#7f8c5e}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
-.wrap{max-width:880px;margin:0 auto;padding:0 var(--s4)}
-header.top{padding:var(--s6) 0 var(--s4)}
-h1{font-size:30px;line-height:1.15;margin:0 0 var(--s2)}
-.sub,.how{font:14px/1.5 system-ui,sans-serif;color:var(--muted);max-width:72ch}
-.sub{margin-bottom:var(--s1)}
-nav.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:var(--s3) 0;
-display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}
-nav .days{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);font:13px/1.4 system-ui,sans-serif;flex:1 1 400px}
-nav .days a{color:var(--brown);text-decoration:none;white-space:nowrap} nav .days a:hover{text-decoration:underline}
-nav .acts{display:flex;gap:var(--s2)}
-button{font:14px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;
-padding:var(--s2) var(--s3);min-height:36px;cursor:pointer} button:hover{border-color:var(--brown)}
-button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
-h2{font:600 14px/1.3 system-ui,sans-serif;color:var(--brown);margin:var(--s7) 0 var(--s4);padding-top:var(--s3);
-border-top:1px solid var(--line);scroll-margin-top:150px}
-.turn{margin:0 0 var(--s6)}
+:root,:root[data-theme="dark"]{color-scheme:dark;--bg:#131518;--bar:rgba(19,21,24,.92);--surf:#1b1e22;--surf2:#23272c;
+--line:#2c3137;--line2:#3a4048;--text:#e8e5df;--muted:#a2a8b0;--faint:#8a9099;--you:#18302d;--you-line:#24514a;
+--you-lab:#7fcdbf;--board:#272a1a;--board-line:#454a2a;--board-lab:#c9d38a;--cl-lab:#e2aa6c;--rule:#c48a4c;
+--link:#e8b47a;--link-you:#8fd6c9;--focus:#7fcdbf;--code:rgba(255,255,255,.06);--hl:#6b5520}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f5f1;--bar:rgba(246,245,241,.92);--surf:#ffffff;--surf2:#eeece6;
+--line:#dcd8cf;--line2:#c6c1b6;--text:#1c1e21;--muted:#575d66;--faint:#6a7079;--you:#e1efeb;--you-line:#b9d9d1;
+--you-lab:#1d6559;--board:#ecefdc;--board-line:#cfd5ae;--board-lab:#4f5a14;--cl-lab:#8c4a12;--rule:#b8732f;
+--link:#94500f;--link-you:#1d6559;--focus:#24786b;--code:rgba(0,0,0,.05);--hl:#f3d98b}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{scroll-padding-top:var(--barh,72px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:0 var(--s5)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--link);text-underline-offset:2px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* header */
+header.top{padding:var(--s7) 0 var(--s5)}
+h1{font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.01em;margin:0 0 var(--s2);text-wrap:balance}
+.meta{font-size:14px;color:var(--muted);margin:0}
+.how{font-size:14px;line-height:1.55;color:var(--faint);max-width:68ch;margin:var(--s3) 0 0}
+.days{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s5) 0 0;padding:0;list-style:none}
+.days a{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border:1px solid var(--line);
+border-radius:6px;background:var(--surf);color:var(--text);font-size:13px;text-decoration:none;white-space:nowrap;
+transition:border-color .15s ease,background-color .15s ease}
+.days a:hover{border-color:var(--line2);background:var(--surf2)}
+.days .n{color:var(--faint);font-variant-numeric:tabular-nums}
+/* sticky bar */
+.bar{position:sticky;top:0;z-index:10;background:var(--bar);border-bottom:1px solid var(--line);
+-webkit-backdrop-filter:saturate(1.2) blur(10px);backdrop-filter:saturate(1.2) blur(10px)}
+.bar .wrap{display:flex;align-items:center;gap:var(--s2);padding-top:var(--s3);padding-bottom:var(--s3)}
+.ctl{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s3);border:1px solid var(--line);
+border-radius:8px;background:var(--surf);color:var(--text);font:500 14px var(--sans);cursor:pointer;white-space:nowrap;
+transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.ctl:hover{border-color:var(--line2);background:var(--surf2)}
+select.ctl{padding-right:var(--s6);appearance:none;-webkit-appearance:none;max-width:210px;text-overflow:ellipsis;
+background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px;background-repeat:no-repeat}
+select.ctl option{background:var(--surf);color:var(--text)}
+.search{position:relative;flex:1 1 200px;min-width:0}
+.w.open{background:var(--code);border-radius:3px;padding:0 2px}
+.kf{position:fixed;right:var(--s4);bottom:var(--s4);z-index:20;display:flex;align-items:center;gap:var(--s2);padding:var(--s2);
+border:1px solid var(--line);border-radius:10px;background:var(--surf);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.kf[hidden]{display:none}
+.kf input{height:36px;width:160px;padding:0 var(--s3);border:1px solid var(--line);border-radius:8px;background:var(--bg);
+color:var(--text);font:inherit}
+.kf input:focus-visible{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.kf .qs{position:static;line-height:36px}
+.search .ic{position:absolute;left:var(--s3);top:12px;color:var(--faint);pointer-events:none}
+.search input{width:100%;height:40px;padding:0 var(--s3) 0 36px;border:1px solid var(--line);border-radius:8px;
+background:var(--surf);color:var(--text);font:16px var(--sans);transition:border-color .15s ease}
+.search input::placeholder{color:var(--faint)}
+.search input:hover{border-color:var(--line2)}
+.search input:focus-visible{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+.search input::-webkit-search-cancel-button{cursor:pointer}
+.qs{position:absolute;right:var(--s3);top:0;line-height:40px;font-size:12px;color:var(--faint);pointer-events:none;
+font-variant-numeric:tabular-nums;background:var(--surf);padding-left:var(--s2)}
+.search input:not(:placeholder-shown)~.qs{right:32px}
+.grp{display:inline-flex;gap:var(--s1)}
+.seg{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:8px;background:var(--surf)}
+.seg button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--s3);border:0;border-radius:5px;
+background:transparent;color:var(--muted);font:500 13px var(--sans);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--surf2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+/* days and exchanges */
+h2.day{display:flex;align-items:baseline;gap:var(--s3);margin:var(--s8) 0 var(--s4);padding-bottom:var(--s2);
+border-bottom:1px solid var(--line);font-size:15px;font-weight:650;letter-spacing:.01em;color:var(--text)}
+main>h2.day:first-child{margin-top:var(--s6)}
+h2.day .n{font-size:13px;font-weight:400;color:var(--faint)}
+.turn{padding:var(--s6) 0;content-visibility:auto;contain-intrinsic-size:auto 360px}
+.turn+.turn{border-top:1px solid var(--line)}
+h2.day+.turn{padding-top:var(--s3)}
 .turn>*+*{margin-top:var(--s3)}
-.who{font:600 13px/1.3 system-ui,sans-serif;color:var(--muted);margin-bottom:var(--s1)}
-.who-s{font:600 12px/1.3 system-ui,sans-serif;color:var(--muted);margin-bottom:var(--s1)}
-time{font-weight:400;margin-left:var(--s1)}
-.you,.board{margin-left:auto;max-width:min(100%,68ch);background:var(--you);border-radius:12px 12px 4px 12px;
-padding:var(--s3) var(--s4);font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
-.board{background:var(--board)}
-.claude{border-left:3px solid var(--rule);padding:var(--s1) 0 var(--s1) var(--s4);overflow-wrap:anywhere}
+.who{display:flex;align-items:baseline;gap:var(--s2);font-size:12px;line-height:1.3;color:var(--faint);margin-bottom:var(--s2)}
+.role{font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+.who time,.who-s time{font-variant-numeric:tabular-nums}
+.num{margin-left:auto;color:var(--faint);text-decoration:none;font-variant-numeric:tabular-nums}
+.num:hover{color:var(--text);text-decoration:underline}
+.you,.board{margin-left:auto;width:fit-content;max-width:min(100%,64ch);min-width:min(100%,240px);background:var(--you);
+border:1px solid var(--you-line);border-radius:12px 12px 4px 12px;padding:var(--s3) var(--s4);overflow-wrap:anywhere}
+.you .role{color:var(--you-lab)} .you a{color:var(--link-you)}
+.board{background:var(--board);border-color:var(--board-line)} .board .role{color:var(--board-lab)}
+.you+.you{margin-top:var(--s2)}
+.claude{border-left:2px solid var(--rule);padding:0 0 0 var(--s4);overflow-wrap:anywhere}
+.claude .role{color:var(--cl-lab)}
 .claude .txt{max-width:72ch}
-.tag{font:400 12px system-ui,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 var(--s2);margin-left:var(--s2)}
-.cont{font:13px system-ui,sans-serif;color:var(--muted);font-style:italic}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 var(--s2);letter-spacing:0}
+.cont{display:flex;gap:var(--s2);font-size:13px;color:var(--faint);font-style:italic}
+/* folded blocks */
 details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:var(--s2)}
 details>summary::-webkit-details-marker{display:none}
-.chev{flex:none;transition:transform .15s} details[open]>summary>.chev{transform:rotate(90deg)}
-@media (prefers-reduced-motion:reduce){.chev{transition:none}}
-details.work{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
-details.work>summary{padding:var(--s1) var(--s3);border:1px solid var(--line);border-radius:999px;background:var(--card)}
-details.work .inner{margin-top:var(--s2);padding:var(--s3) var(--s4);border-left:1px dashed var(--line)}
-.inner>*+*{margin-top:var(--s3)}
-.mid{color:var(--ink);font:15px/1.55 Georgia,serif;opacity:.85;max-width:72ch}
-ul.steps{margin:0;padding-left:var(--s5)} ul.steps li{margin:0}
-.auto{font:13px/1.5 system-ui,sans-serif}
-.auto-line{color:var(--muted)}
-details.raw{margin-top:var(--s1)} details.raw pre{max-height:320px;overflow:auto}
-.files{font:14px/1.5 system-ui,sans-serif;background:var(--card);border-left:3px solid var(--sage);border-radius:6px;padding:var(--s2) var(--s3)}
+.chev{flex:none;transition:transform .15s ease-out} details[open]>summary>.chev{transform:rotate(90deg)}
+details.work>summary{min-height:32px;padding:0 var(--s3);border:1px solid var(--line);border-radius:999px;
+font-size:13px;color:var(--muted);transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+details.work>summary:hover{border-color:var(--line2);color:var(--text);background:var(--surf)}
+details.work[open]>summary{background:var(--surf);color:var(--text)}
+details.work .inner{margin-top:var(--s2);padding:var(--s4);background:var(--surf);border:1px solid var(--line);border-radius:8px;
+font-size:14px;line-height:1.55;color:var(--muted)}
+details.work .inner>*+*{margin-top:var(--s4)}
+details.work .inner>.mid+.steps{margin-top:var(--s2)}
+.who-s{display:flex;align-items:center;gap:var(--s2);font-size:12px;font-weight:600;color:var(--faint);margin-bottom:var(--s1)}
+.mid{color:var(--text);max-width:72ch}
+ul.steps{margin:0;padding:0;list-style:none;font:12.5px/1.6 var(--mono);color:var(--muted)}
+ul.steps li{position:relative;padding-left:var(--s4);overflow-wrap:anywhere}
+ul.steps li::before{content:"";position:absolute;left:2px;top:.75em;width:5px;height:1px;background:var(--faint)}
+ul.steps code{font-size:1em;background:none;padding:0}
+.auto{display:flex;flex-wrap:wrap;gap:0 var(--s2);font-size:13px}
+.auto>*{flex:0 1 auto} .auto details.raw{flex-basis:100%;order:1}
+table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:14px;line-height:1.5;margin:var(--s3) 0}
+th,td{border:1px solid var(--line);padding:var(--s1) var(--s2);text-align:left;vertical-align:top;overflow-wrap:normal;min-width:3ch}
+th{background:var(--surf2);font-weight:600}
+.auto-line{color:var(--muted)} .al{color:var(--text)}
+details.raw>summary{font-size:12px;color:var(--faint)} details.raw pre{max-height:320px;overflow:auto;margin-top:var(--s1)}
+.files{font-size:14px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:var(--s3) var(--s4)}
 .file+.file{margin-top:var(--s1)}
-blockquote.paste,details.paste blockquote{margin:var(--s2) 0;padding:var(--s1) var(--s3);border-left:2px solid var(--brown);font-size:15px}
-details.paste{margin:var(--s2) 0;font-size:14px}
-details.summary{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:var(--s3) var(--s4);
-font-size:15px;margin:0 0 var(--s6)}
-details.summary>summary{font:600 13px system-ui,sans-serif;color:var(--muted)}
+blockquote.paste,details.paste blockquote{margin:var(--s2) 0;padding:var(--s1) var(--s3);border-left:2px solid var(--you-line);font-size:15px}
+details.paste{margin:var(--s2) 0;font-size:14px} details.paste>summary{color:var(--you-lab);font-weight:500}
+details.summary{background:var(--surf);border:1px dashed var(--line2);border-radius:8px;padding:var(--s3) var(--s4);
+font-size:15px;margin:var(--s5) 0}
+details.summary>summary{font-size:13px;font-weight:600;color:var(--muted)}
 details.summary .txt{margin-top:var(--s3)}
-.note,.cap{font:12px system-ui,sans-serif;color:var(--muted);margin-top:var(--s1)}
-.gone{font:11px system-ui,sans-serif;color:var(--muted)}
-code{font:0.85em ui-monospace,Menlo,monospace;background:rgba(127,127,127,.14);padding:1px 4px;border-radius:4px}
-pre{white-space:pre-wrap;background:rgba(127,127,127,.12);padding:var(--s2);border-radius:6px;font:13px/1.45 ui-monospace,Menlo,monospace}
-a{color:var(--brown)} p{margin:0 0 var(--s2)} p:last-child{margin-bottom:0} ul{margin:var(--s1) 0 var(--s2)}
-h4{font:600 15px system-ui,sans-serif;margin:var(--s3) 0 var(--s1)}
-footer{padding:var(--s6) 0;font:13px system-ui,sans-serif;color:var(--muted)}
-@media (max-width:600px){body{font-size:16px}.you,.board{max-width:100%}h1{font-size:24px}nav .days{flex-basis:100%}}
+.note,.cap{font-size:12px;color:var(--faint);margin-top:var(--s2)}
+.gone{font-size:11px;color:var(--faint)}
+code{font:.875em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border:1px solid var(--line);padding:var(--s3);
+border-radius:6px;font:13px/1.5 var(--mono);margin:var(--s2) 0}
+pre code{background:none;padding:0}
+p{margin:0 0 var(--s3)} p:last-child{margin-bottom:0} ul{margin:var(--s1) 0 var(--s3);padding-left:var(--s5)}
+h4{font-size:15px;font-weight:650;margin:var(--s4) 0 var(--s1)}
+::highlight(q){background:var(--hl);color:var(--text)}
+.empty{padding:var(--s8) 0;text-align:center;color:var(--muted)}
+footer{padding:var(--s7) 0;font-size:13px;color:var(--faint);border-top:1px solid var(--line);margin-top:var(--s6)}
+.totop{position:fixed;right:var(--s5);bottom:var(--s5);z-index:10;width:44px;height:44px;justify-content:center;padding:0;
+border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .2s ease-out,transform .2s ease-out,border-color .15s ease}
+.totop.off{opacity:0;transform:translateY(8px);pointer-events:none}
+@media (max-width:900px){.seg .lbl{display:none}.seg button{padding:0 var(--s2)}}
+@media (max-width:720px){.wrap{padding:0 var(--s4)}.bar .wrap{flex-wrap:wrap}.search{order:-1;flex-basis:100%}
+select.ctl{flex:1 1 auto;max-width:none}.grp .lbl{display:none}.grp .ctl{width:40px;justify-content:center;padding:0}
+h1{font-size:23px}header.top{padding-top:var(--s6)}
+.days{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(-1 * var(--s4));padding-right:var(--s4);padding-bottom:var(--s1);scrollbar-width:thin}.you,.board{max-width:100%}.totop{right:var(--s4);bottom:var(--s4)}}
+@media (pointer:coarse){.ctl,.search input{height:44px}.seg button{height:36px}.search .ic{top:14px}.qs{line-height:44px}}
+@media (prefers-reduced-motion:reduce){.chev,.totop{transition:none}.totop.off{transform:none}}
 """
 
-JS = """<script>{document.querySelectorAll('button[data-open]').forEach(b=>b.addEventListener('click',()=>{
-const o=b.dataset.open==='1';document.querySelectorAll('main details').forEach(d=>{d.open=o})}))}</script>"""
+SPRITE = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 15l5 5 5-5"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><path d="M7 9l5-5 5 5M7 20l5-5 5 5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+</defs></svg>"""
+
+# set before the first paint so the page never flashes the other theme
+HEAD_JS = """<script>try{document.documentElement.dataset.theme=localStorage.getItem('chat-archive-theme')==='light'?'light':'dark'}catch(e){}</script>"""
+
+JS = """<script>(()=>{const d=document,root=d.documentElement,K='chat-archive-theme';
+const themeBtns=d.querySelectorAll('[data-set-theme]');
+const setTheme=t=>{root.dataset.theme=t;themeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setTheme===t)))};
+themeBtns.forEach(b=>b.addEventListener('click',()=>{setTheme(b.dataset.setTheme);try{localStorage.setItem(K,b.dataset.setTheme)}catch(e){}}));
+setTheme(root.dataset.theme==='light'?'light':'dark');
+d.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const o=b.dataset.open==='1';
+d.querySelectorAll('main details:not(.raw)').forEach(x=>{x.open=o})}));
+const bar=d.querySelector('.bar'),sel=d.getElementById('day'),q=d.getElementById('q'),qs=d.getElementById('qs'),
+empty=d.getElementById('empty'),top=d.querySelector('.totop'),main=d.querySelector('main');
+const heads=[...d.querySelectorAll('h2.day')],turns=[...d.querySelectorAll('main .turn')],sums=[...d.querySelectorAll('main details.summary')];
+const setBarH=()=>root.style.setProperty('--barh',bar.offsetHeight+8+'px');setBarH();addEventListener('resize',setBarH);
+sel.addEventListener('change',()=>{const h=d.getElementById(sel.value);if(h)h.scrollIntoView({block:'start'})});
+let tick=false;const onScroll=()=>{tick=false;const y=bar.getBoundingClientRect().bottom+16;let cur=null;
+for(const h of heads){if(h.hidden)continue;if(h.getBoundingClientRect().top<=y)cur=h;else break}
+if(!cur)cur=heads.find(h=>!h.hidden);if(cur&&sel.value!==cur.id)sel.value=cur.id;top.classList.toggle('off',scrollY<innerHeight)};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+top.addEventListener('click',()=>{scrollTo(0,0)});
+const personText=t=>[...t.querySelectorAll(':scope>.you>.txt,:scope>.board>.txt')];
+let idx=null;const index=()=>idx||(idx=turns.map(t=>personText(t).map(e=>e.textContent).join('\\n').toLowerCase()));
+const total=turns.filter(t=>t.querySelector(':scope>.you,:scope>.board')).length;
+const mark=v=>{if(!(window.CSS&&CSS.highlights&&window.Highlight))return;CSS.highlights.delete('q');if(!v)return;const rs=[];
+for(const t of turns){if(t.hidden||rs.length>=3000)continue;for(const e of personText(t)){const w=d.createTreeWalker(e,NodeFilter.SHOW_TEXT);let x;
+while((x=w.nextNode())){const s=x.data.toLowerCase();let i=s.indexOf(v);while(i>-1){const r=new Range();r.setStart(x,i);r.setEnd(x,i+v.length);rs.push(r);i=s.indexOf(v,i+v.length)}}}}
+CSS.highlights.set('q',new Highlight(...rs))};
+let last='';const run=()=>{const v=q.value.trim().toLowerCase();if(v===last)return;last=v;const T=index();let n=0;
+turns.forEach((t,i)=>{const hit=!v||T[i].includes(v);t.hidden=!hit;if(hit&&v)n++});sums.forEach(s=>{s.hidden=!!v});
+heads.forEach(h=>{let e=h.nextElementSibling,any=false;while(e&&!e.matches('h2.day')){if(e.matches('.turn')&&!e.hidden){any=true;break}e=e.nextElementSibling}h.hidden=!any});
+qs.textContent=v?(n?n+' of '+total:'none'):'';empty.hidden=!(v&&!n);if(v)empty.querySelector('b').textContent=q.value.trim();
+mark(v);if(v&&main.getBoundingClientRect().top<0)main.scrollIntoView({block:'start'});onScroll()};
+let deb;q.addEventListener('input',()=>{clearTimeout(deb);deb=setTimeout(run,120)});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'&&q.value){q.value='';run()}});
+d.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(d.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();q.focus()}});
+main.addEventListener('click',e=>{const a=e.target.closest('a.num');if(!a||!q.value)return;e.preventDefault();q.value='';run();
+const t=d.getElementById(a.getAttribute('href').slice(1));if(t){t.scrollIntoView({block:'start'});history.replaceState(null,'',a.getAttribute('href'))}});
+})()</script>"""
+
+# ---- private words -------------------------------------------------------------------------------------------------
+# The page never holds a private word in plain text: the setup pack's owner code (when this computer holds its check,
+# house-private/setup-pack-owner.json), API keys, tokens, private keys, passwords and email addresses. Each is simply left
+# out, with no mark, count or button, so a reader of a shared page can't tell anything was taken out. Where the owner
+# code is known (found in the chat, or given in OWNER_CODE), the words ride along locked with it (PBKDF2-SHA256, the
+# setup pack's own lock: an HMAC-SHA256 stream and tag), and Ctrl+Shift+U opens a small field for the code that puts
+# them back, in the browser only. The raw transcript copy beside the page is not changed.
+SECRETS = [
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.S),
+    re.compile(r"\b(?:sk-ant-[\w-]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|gh[opsur]_[A-Za-z0-9]{20,}|github_pat_\w{20,}"
+               r"|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|hf_[A-Za-z0-9]{20,}|glpat-[\w-]{20,})"),
+    re.compile(r"(?i)\bbearer ([A-Za-z0-9._~+/-]{20,}=*)"),
+    re.compile(r"(?i)\b(?:password|passwd|pwd|secret|api[_-]?key|token)[\"']?\s?[:=]\s?[\"']?([^\s\"'<>,;]{4,})"),
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+]
+CANDIDATE = re.compile(r"[^\s'\"`<>(),;]{5,32}")
+
+def owner_check():
+    try: c = json.loads((Path.home() / ".claude/house-private/setup-pack-owner.json").read_text(encoding="utf-8"))["check"]
+    except Exception: return None
+    return bytes.fromhex(c["salt"]), int(c["rounds"]), c["tag"]
+
+def owner_keys(code, salt, rounds):
+    import hashlib
+    k = hashlib.pbkdf2_hmac("sha256", code.encode("utf-8"), salt, rounds, dklen=64)
+    return k[:32], k[32:]
+
+def is_code(word, chk):
+    import hmac
+    salt, rounds, tag = chk
+    return hmac.compare_digest(hmac.new(owner_keys(word, salt, rounds)[1], b"setup-pack owner check", "sha256").hexdigest(), tag)
+
+def find_code(texts, chk):
+    """the owner code, if the chat holds it: each word shaped like one is tried against the check (slow on purpose);
+    words already tried are remembered only as salted hashes (~/.claude/chat-archive/tried.json), never as text"""
+    import hashlib
+    given = os.environ.get("OWNER_CODE", "")
+    if given and is_code(given, chk): return given
+    store = Path.home() / ".claude/chat-archive/tried.json"
+    try: memo = json.loads(store.read_text(encoding="utf-8"))
+    except Exception: memo = {"salt": os.urandom(16).hex(), "no": []}
+    no = set(memo["no"]); salt = bytes.fromhex(memo["salt"]); found = None
+    seen = set()
+    for t in texts:
+        for w in CANDIDATE.findall(t):
+            w = w.strip(".!?:")[:32] if not w.startswith("!") else w.rstrip(".?:")
+            if w in seen or len(w) < 5 or any(ch in w for ch in "/\\:.@&") or not re.search(r"\d", w) or not re.search(r"[A-Za-z]", w): continue
+            if not (re.search(r"[!#$%^*?~+=]", w) or (re.search(r"[a-z]", w) and re.search(r"[A-Z]", w))): continue
+            seen.add(w)
+            h = hashlib.sha256(salt + w.encode("utf-8")).hexdigest()
+            if h in no: continue
+            if is_code(w, chk): found = w; break
+            no.add(h)
+        if found: break
+    memo["no"] = sorted(no)
+    try: store.parent.mkdir(parents=True, exist_ok=True); store.write_text(json.dumps(memo), encoding="utf-8")
+    except OSError: pass
+    return found
+
+def lock(words, code, chk):
+    import hmac
+    data = json.dumps(words, ensure_ascii=False).encode("utf-8")
+    salt, nonce, rounds = os.urandom(16), os.urandom(16), chk[1]
+    ek, mk = owner_keys(code, salt, rounds)
+    stream = b"".join(hmac.new(ek, nonce + i.to_bytes(8, "big"), "sha256").digest() for i in range((len(data) + 31) // 32))
+    ct = bytes(a ^ b for a, b in zip(data, stream))
+    tag = hmac.new(mk, nonce + ct, "sha256").hexdigest()
+    b64 = lambda b: __import__("base64").b64encode(b).decode()
+    return {"salt": b64(salt), "nonce": b64(nonce), "rounds": rounds, "ct": b64(ct), "tag": tag}
+
+def redact(doc):
+    """every private word in the page's text and attributes, outside its scripts and styles, left out with no mark"""
+    parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>)", doc, flags=re.S)
+    texts = [html.unescape(re.sub(r"<[^>]+>", " ", p)) for i, p in enumerate(parts) if i % 2 == 0]
+    chk = owner_check()
+    code = find_code(texts, chk) if chk else None
+    words = []
+    if code: words.append(code)
+    for t in texts:
+        for rx in SECRETS:
+            for m in rx.finditer(t):
+                w = m.group(m.lastindex or 0)                  # a pattern with a group hides only the group
+                if w not in words and len(w) >= 4: words.append(w)
+    if not words: return doc, None, 0
+    words.sort(key=len, reverse=True)
+    esc_words = [(html.escape(w, quote=False), i) for i, w in enumerate(words)]
+    def text_node(s):
+        for e, i in esc_words:
+            if e in s: s = s.replace(e, f'\x00{i}\x00')
+        # an empty span where the word was: nothing shows, so a reader can't tell anything was taken out
+        return re.sub(r"\x00(\d+)\x00", lambda m: f'<span class="w" data-w="{m.group(1)}"></span>', s)
+    def tag_node(s):
+        for e, _ in esc_words:
+            for f in (e, html.escape(e, quote=True)):
+                if f in s: s = s.replace(f, "")
+        return s
+    out = []
+    for i, p in enumerate(parts):
+        if i % 2: out.append(p); continue
+        out.append("".join(tag_node(x) if x.startswith("<") else text_node(x) for x in re.split(r"(<[^>]+>)", p)))
+    return "".join(out), (lock(words, code, chk) if code else None), len(words)
 
 def page(items):
+    # The page shows no sign of what was left out: no count, no button, no marks. Where the owner code is known, the words
+    # ride along locked, and Ctrl+Shift+U (on a Mac also Cmd+Shift+U) opens a small field for the code that puts them back.
+    doc, payload, n = redact(page_html(items))
+    doc = doc.replace("<!--UNLOCK-->", "", 1).replace("<!--PRIVATE-->", "", 1)
+    if payload:
+        form = ('<form id="kf" class="kf" hidden><label class="sr" for="kc">Code</label><input id="kc" type="password" autocomplete="off">'
+                '<span id="km" class="qs" aria-live="polite"></span></form>')
+        doc = doc.replace("</body>", f'{form}<script type="application/json" id="pd">{json.dumps(payload)}</script>{UNLOCK_JS}</body>', 1)
+    return doc
+
+UNLOCK_JS = """<script>(()=>{const d=document,P=d.getElementById('pd'),f=d.getElementById('kf');
+if(!P||!f)return;const L=JSON.parse(P.textContent),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),msg=d.getElementById('km'),inp=d.getElementById('kc');
+d.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='u'){e.preventDefault();f.hidden=!f.hidden;msg.textContent='';if(!f.hidden)inp.focus()}
+else if(e.key==='Escape'&&!f.hidden){f.hidden=true;inp.value=''}});
+f.addEventListener('submit',async e=>{e.preventDefault();const S=crypto.subtle;if(!S)return;
+msg.textContent='…';try{const enc=new TextEncoder(),base=await S.importKey('raw',enc.encode(inp.value),'PBKDF2',false,['deriveBits']);
+const k=new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:u(L.salt),iterations:L.rounds},base,512));
+const H=key=>S.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']),nonce=u(L.nonce),ct=u(L.ct);
+const mac=new Uint8Array(await S.sign('HMAC',await H(k.slice(32)),new Uint8Array([...nonce,...ct])));
+if([...mac].map(x=>x.toString(16).padStart(2,'0')).join('')!==L.tag){msg.textContent='✕';return}
+const ek=await H(k.slice(0,32)),out=new Uint8Array(ct.length);for(let i=0;i*32<ct.length;i++){const c=new Uint8Array(8);new DataView(c.buffer).setBigUint64(0,BigInt(i));
+const s=new Uint8Array(await S.sign('HMAC',ek,new Uint8Array([...nonce,...c])));for(let j=0;j<32&&i*32+j<ct.length;j++)out[i*32+j]=ct[i*32+j]^s[j]}
+const W=JSON.parse(new TextDecoder().decode(out));d.querySelectorAll('span.w[data-w]').forEach(x=>{x.textContent=W[+x.dataset.w];x.classList.add('open')});
+inp.value='';f.hidden=true}catch(err){msg.textContent='✕'}})})()</script>"""
+
+def page_html(items):
     T = title()
     blocks = turns(items)
-    out, toc, day, k = [], [], None, 0
+    # first pass: each block's day, and how many exchanges the person opened that day
+    days, per_day, day = [], {}, None
     for b in blocks:
         ts = b[1]["ts"] if b[0] == "turn" else b[1]
-        dd = local_time(ts)[:15] if ts else None
-        if dd and dd != day:
-            day = dd; k += 1
-            out.append(f'<h2 id="d{k}">{esc(dd)}</h2>'); toc.append(f'<a href="#d{k}">{esc(dd[:10])}</a>')
+        if ts: day = local_time(ts)[:15]
+        days.append(day)
+        if day and b[0] == "turn" and b[1]["person"]: per_day[day] = per_day.get(day, 0) + 1
+    out, chips, opts, ids, n = [], [], [], {}, 0
+    for b, dd in zip(blocks, days):
+        if dd and dd not in ids:
+            ids[dd] = k = f"d{len(ids) + 1}"
+            c = per_day.get(dd, 0)
+            out.append(f'<h2 class="day" id="{k}"><span>{esc(dd)}</span><span class="n">{plural(c, "exchange")}</span></h2>')
+            chips.append(f'<li><a href="#{k}">{esc(dd[:10])}<span class="n">{c}</span></a></li>')
+            opts.append(f'<option value="{k}">{esc(dd)}</option>')
         if b[0] == "summary":
-            out.append(f'<details class="summary"><summary>{CHEV}Context summary, written when the conversation was compacted {tm(b[1])}</summary><div class="txt">{b[2]}</div></details>')
+            out.append(f'<details class="summary"><summary>{CHEV}Context summary, written when the conversation was compacted{tm(b[1])}</summary><div class="txt">{b[2]}</div></details>')
         else:
-            out.append(render_turn(b[1]))
+            n += 1
+            out.append(render_turn(b[1], n, ids.get(dd, "")))
     n_you = sum(1 for i in items if i[0] in ("you", "queued"))
     n_board = sum(1 for i in items if i[0] == "board")
     n_reply = sum(1 for b in blocks if b[0] == "turn" and any(e[0] == "claude" for e in b[1]["events"]))
     counts = plural(n_you, "message") + " from you" + (f" · {plural(n_board, 'board note')}" if n_board else "") + f" · {plural(n_reply, 'reply')} from Claude".replace("replys", "replies")
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(T)} · chat archive</title><style>{CSS}</style></head><body><div class="wrap">
-<header class="top"><h1>{esc(T)}</h1>
-<div class="sub">Full chat archive · {counts} · built {datetime.now().strftime('%d %b %Y, %H:%M')} from the session transcript.</div>
-<div class="how">Each exchange shows your message, then Claude's final reply. Claude's steps, in-between updates and automatic messages are folded under "Claude's working". Re-run the chat-archive skill to update this page.</div></header>
-<nav class="bar" aria-label="Days"><div class="days">{''.join(toc)}</div><div class="acts"><button type="button" data-open="1">Expand all</button><button type="button" data-open="0">Collapse all</button></div></nav>
-<main>{''.join(out)}</main>
-<footer>End of the archive.</footer>
-</div>{JS}</body></html>"""
+    seen_days = [x for x in days if x]
+    span = "" if not seen_days else seen_days[0] if seen_days[0] == seen_days[-1] else f"{seen_days[0]} to {seen_days[-1]}"
+    return f"""<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(T)} · chat archive</title>{HEAD_JS}<style>{CSS}</style></head><body>{SPRITE}
+<header class="top" id="top"><div class="wrap"><h1>{esc(T)}</h1>
+<p class="meta">{counts}{" · " + esc(span) if span else ""}<!--PRIVATE--></p>
+<p class="how">Your messages are on the right, Claude's final reply under each. Steps, in-between updates and automatic messages are folded under "Claude's working". Search covers your messages (press /); a match's # number shows it in place.</p>
+<ul class="days" aria-label="Days">{''.join(chips)}</ul></div></header>
+<div class="bar"><div class="wrap">
+<label class="sr" for="day">Jump to day</label><select id="day" class="ctl">{''.join(opts)}</select>
+<div class="search" role="search">{icon("search")}<label class="sr" for="q">Search your messages</label><input id="q" type="search" placeholder="Search your messages" autocomplete="off" spellcheck="false" aria-describedby="qs"><span id="qs" class="qs" aria-live="polite"></span></div>
+<div class="grp"><button type="button" class="ctl" data-open="1" title="Expand all">{icon("expand")}<span class="lbl">Expand all</span></button><button type="button" class="ctl" data-open="0" title="Collapse all">{icon("collapse")}<span class="lbl">Collapse all</span></button></div>
+<div class="seg" role="group" aria-label="Theme"><button type="button" data-set-theme="dark" aria-pressed="true" title="Dark theme">{icon("moon")}<span class="lbl">Dark</span></button><button type="button" data-set-theme="light" aria-pressed="false" title="Light theme">{icon("sun")}<span class="lbl">Light</span></button></div><!--UNLOCK-->
+</div></div>
+<div class="wrap"><main>{''.join(out)}</main>
+<p class="empty" id="empty" hidden>None of your messages contain “<b></b>”.</p>
+<footer>End of the archive. Built {datetime.now().strftime('%d %b %Y, %H:%M')} from the session transcript; re-run the chat-archive skill to update it.</footer></div>
+<button type="button" class="ctl totop off" aria-label="Back to top" title="Back to top">{icon("up")}</button>
+{JS}</body></html>"""
 
 if __name__ == "__main__":
     items = dedupe(build())

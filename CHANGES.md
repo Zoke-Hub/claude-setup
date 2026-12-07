@@ -3,6 +3,19 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-07.054338 · version 2026-12-07.054338
+
+- **chat-archive, a new look:** a dark theme by default, with a Dark / Light switch, and a sticky bar holding a day
+  picker, a search over your messages, Expand all / Collapse all, and back to top.
+- **chat-archive pages never hold private words:** owner codes, API keys, tokens, passwords and email addresses are left
+  out with no trace, so a page you give someone shows nothing was removed. Only the owner code brings them back.
+- **PulseWise (claude-tools ffd41b8):**
+  - the time left reads right when a job's steps are uneven;
+  - Other pulses draws its chevron like Done's;
+  - a click anywhere on either button opens its list.
+
+  Restart Claude Code after the update.
+
 ## Build 2026-12-07.042342 · version 2026-12-07.042342
 
 - **chat-archive pages read as a conversation:** each exchange shows your message, then Claude's final reply to it.

@@ -31,7 +31,24 @@ python3.12 ~/.claude/skills/chat-archive/scripts/build_archive.py <session-id> -
   - everything between (Claude's in-between messages, tool steps and automatic messages) is folded into one "Claude's
     working" block. Automatic messages (task notices, other chats, Folio's notes) are labelled as automatic, never shown
     as the person's;
-  - day links, and Expand all / Collapse all buttons, at the top.
+  - day links (with each day's count of exchanges) at the top, then a sticky bar: a day picker that follows the
+    scroll, a search that filters the exchanges by the person's messages (`/` to focus, Esc to clear; a match's `#`
+    number shows it in place), Expand all / Collapse all, and a Dark / Light switch, plus a back-to-top button;
+  - two themes, both WCAG AA for text: dark by default, the choice kept in the browser's `localStorage` (the system's
+    colour scheme never overrides it). System fonts only, inline SVG icons, motion off under `prefers-reduced-motion`;
+  - Claude's markdown is drawn as paragraphs, lists, headings, code blocks and tables.
+- **Private words never show (the rule for every chat archive):**
+  - **What is left out:** the setup pack's owner code, API keys and tokens, private keys, passwords and email addresses.
+    They are left out of the page with no mark, count or button, so whoever is given the page can't tell anything was
+    taken out.
+  - **Finding the owner code:** where this computer holds its check (`~/.claude/house-private/setup-pack-owner.json`),
+    the builder finds the code in the chat by trying code-shaped words against that check. Words already tried are
+    remembered only as salted hashes, in `~/.claude/chat-archive/tried.json`. `OWNER_CODE` in the environment may also
+    give it.
+  - **Bringing them back:** the words ride along locked with the code (PBKDF2-SHA256, the setup pack's own lock).
+    Ctrl+Shift+U opens a small field for the code, which puts them back in the browser, and only with that code.
+  - **The raw transcript copy** (`raw/*.jsonl.gz`) stays as it is: one transcript, not locked. Share only the page.
+  - **Never** print, log or repeat a left-out word while building or checking an archive.
 - Re-run it whenever you want it current; it rewrites the HTML from the full transcript.
 - Standard library only; any Python 3.8+ works (on a Mac `python3.12` or `/usr/bin/python3`, on Windows `py -3.12`).
 - In long sessions (many renders, images, compactions), re-run it at milestones without being asked.

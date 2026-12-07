@@ -1,7 +1,7 @@
 {
- "version": "2026-12-07.042342",
- "build": "2026-12-07.042342",
- "made": "2026-12-07 04:23",
+ "version": "2026-12-07.054338",
+ "build": "2026-12-07.054338",
+ "made": "2026-12-07 05:43",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "c328763ae0f2a1eac694273d1e92cd7d3062bbe6",
+   "commit": "5e85812bd52519ecf37e15dbfb9ece07e40571ce",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -5510,7 +5510,8 @@
    "a618d72b833200175217dc399d2dd10835994827": 1795558369,
    "39ea5fcce3b02184f692f3f0c71b39b0b246ce36": 1795586345,
    "01a4d927838a840c87632e8afc285c03577022e4": 1796244330,
-   "faae1e98f9774a6a04edb10d24107f686af953f4": 1796566569
+   "faae1e98f9774a6a04edb10d24107f686af953f4": 1796566569,
+   "1a013f213735771ac47f610873bfc14c2dc1e602": 1796599020
   },
   "skills/hyperframes/scripts/locate.test.mjs": {
    "fa3058f7c5aeb22347f4ee6f825a0216a1581c0f": 1794895516,
@@ -7668,10 +7669,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796596021,
-  "hyperframes-cli": 1796596021,
-  "hyperframes-registry": 1796596021,
-  "media-use": 1796596021,
+  "hyperframes": 1796601016,
+  "hyperframes-cli": 1796601016,
+  "hyperframes-registry": 1796601016,
+  "media-use": 1796601016,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7746,7 +7747,7 @@
   "extras/video-use-windows-paths.patch": "6f48568d3d90079cb6d6df714d8055313791907e29d78e290329897400768145",
   "global/CLAUDE-sections-mac.md": "d964c428796097cd3b0e41e0c28602e4bf9857f7271780a8359592ab64f0bd60",
   "global/CLAUDE-sections-windows.md": "f859fbc7285b7cf34b87131cb40bb640298777f4de6da1f2422a4c4d0c83ea50",
-  "global/CLAUDE.md": "9becc54103a859fe1b60bdeb15df04f7f5858c5ea5e0115c515fd9f17ea6231a",
+  "global/CLAUDE.md": "410a3c959f7b1a0737e669296474fa637699b1e4a0fe585415d676b6bfb19f0d",
   "global/hooks/block-elevenlabs-transcription.py": "43c0f4237ee11d37730461360b9a03fd432138dc6e04d375a1f8cd56ec4a9c0e",
   "global/hooks/block-elevenlabs-transcription.sh": "b482d506eceec53b943836279d8903802e4b180509d45685c539739a2eec5778",
   "global/house/after-effects-export.md": "537750bf444222965efbf9915cf424251170d67b234e41054ce30c2fc6d14965",
@@ -7766,7 +7767,7 @@
   "global/house/footage-rows-first.md": "2f8a5c9662656f252b7f6852d8e3cc5a082040a67af3ea64ae0c8d86bcf8536d",
   "global/house/general-rules-only.md": "5b34822acda54d1161aa7898a9be1f63953c1e85e47a96fe878fc2f206c5188c",
   "global/house/icons-over-emojis.md": "1c97557765e6eafc5e2902c3b8c17ba792f0632a7a5005836b99c6eb870f90aa",
-  "global/house/keep-chat-archive.md": "616c5bddcd81972ef6bd4caded8b28b01f7334c49e10d1cfe924041c6bc4a720",
+  "global/house/keep-chat-archive.md": "a95e0d7cabd8bfc9804cb346af7cad4159fd09059f46d66fab695bb378ccaec8",
   "global/house/keep-every-render.md": "29a70e5a17634817a57ea3d2f4e3e60e5f2c16789129b5e08ea1d922505e20c7",
   "global/house/learnings-not-data.md": "7cbd08d773f16f64d3ca79fc490b369ab17a56d044859438ebcda1f65b5c9ef8",
   "global/house/markroom-read-overall-notes.md": "fe9041a2e1a4e8be7dee9d7ad572f00c43258f31f36e357546858e9b5e0f2c90",
@@ -7805,8 +7806,8 @@
   "skills/animation/scripts/puppet.py": "1025f2513e8152bbb9c039ab1b2282ba999da673313f0b89c79a12c731515b94",
   "skills/animation/scripts/rest_match.py": "d12c498f1b00b5f505c0217a191185f10fff1d207f714f76891b525f3a7f1d3f",
   "skills/animation/SKILL.md": "4d64e5270f8387876780b46a8e2af6bcc96f45ffec14155c085fb2fc4d65ebd3",
-  "skills/chat-archive/scripts/build_archive.py": "604ae4c65adfe079d89ed04c76ef553fbcbf08b3cd6619a06e25323721b5ac78",
-  "skills/chat-archive/SKILL.md": "1a3829734d618d9f48172d8f02900226ce85f93532824f7b6e15f8da37ca236a",
+  "skills/chat-archive/scripts/build_archive.py": "43241db13962d38dd090de93f6446847e02637f831d67ac0691dbe3bf9f1b054",
+  "skills/chat-archive/SKILL.md": "128d566423c211ccca418d4e3816d3d2dd476271214f2896c48997686f3b04b6",
   "skills/cutout/README.md": "29de674ced67193d3b07871063dadceafdb4d070363e7250f23f5493ea369a2b",
   "skills/cutout/scripts/birefnet_cutout.py": "3884685df9c8188c0720c5f6c647f635c741ec2c546b2ef3bbd4074638130976",
   "skills/cutout/scripts/probe_machine.py": "a924cdeba2d6573bf93f4cb0229a881b3a9d15fa144aad8ef2153240690bb199",
@@ -8527,7 +8528,7 @@
   "skills/media-use/audio/scripts/heygen-tts.test.mjs": "3a8892db4663c8bf9d2376006e36c41cd0600db250ea454c6d15e2446b83a61f",
   "skills/media-use/audio/scripts/heygen-voice.mjs": "1ab6d29860c106b49ca0c3dec408d99a8d3297a5bbc953d21f1148c3d8568064",
   "skills/media-use/audio/scripts/heygen-voice.test.mjs": "d0920895246ee7679a424ffa36ed13d3f1bb7c03b8641c8bbb4a4efd4ede320b",
-  "skills/media-use/audio/scripts/lib/audio-carve.mjs": "6511ef4964b0fa3c6b7e2f0fcefc04415d62d656e4d2d739ff78409a26cabc88",
+  "skills/media-use/audio/scripts/lib/audio-carve.mjs": "29fff59bcef6576b187e8c646c606129b5fd2048503ae6338c202cc167da602a",
   "skills/media-use/audio/scripts/lib/audio-meta.mjs": "94e1b4cf242362eeb52bb8a5665b5b50fe4ffdc7854f4366b82e290c33d03890",
   "skills/media-use/audio/scripts/lib/audio-meta.test.mjs": "e6627824e12aec0c19c7d6f28cd8445ed6a341c846b873f467337e1af96e0e7a",
   "skills/media-use/audio/scripts/lib/bgm-volume.mjs": "bb9debebdbd09724f6d07cd10b3982a076639664420ff8caf5f5a36ae7429a8c",

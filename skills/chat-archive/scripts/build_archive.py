@@ -24,7 +24,7 @@ so this writes everything that was said into one self-contained HTML page, laid 
 Pictures that were looked at are linked by path, not embedded, so the page stays small.
 It also keeps a gzip copy of the raw transcript next to the page (raw/), which never expires.
 """
-import gzip, html, json, os, re, shutil, sys
+import base64, gzip, hashlib, hmac, html, json, os, re, shutil, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -180,15 +180,27 @@ def build():
         if log:
             items.append(("log", None, "".join(f"<li>{x}</li>" for x in log)))
             log.clear()
-    def folio_note(ts, txt):
-        """Folio's note on the chat's folded parts arrives in the person's slot: an automatic message, folded"""
+    def add(kind, ts, body):
+        """every item but the work log goes through here: the steps gathered so far are written first, in their place"""
         flush_log()
-        items.append(("auto", ts, auto_item("Folio's note on the chat's folded parts", txt)))
-    def person(ts, txt, note=""):
+        items.append((kind, ts, body))
+    def person(ts, txt, note="", is_queued=False):
         kind, body = classify(txt)
-        flush_log()
-        if kind == "you" and "sent while Claude was working" in note: kind = "queued"   # stays in the turn it arrived in
-        items.append((kind, ts, body + (note if kind != "auto" else "")))
+        if kind == "you" and is_queued: kind = "queued"                  # stays in the turn it arrived in
+        add(kind, ts, body + (note if kind != "auto" else ""))
+    def queued(ts, txt):
+        """a message sent while Claude was working, shown once however many times the transcript repeats it"""
+        if txt in seen_mid: return
+        seen_mid.add(txt)
+        person(ts, txt, '<div class="note">sent while Claude was working</div>', is_queued=True)
+    def person_text(ts, txt):
+        """the person's words in a text block: Folio's note on the chat's folded chunks, which arrives in the person's
+        slot, split off first as an automatic message (folded); command echoes and interrupt marks dropped"""
+        txt = strip_reminders(txt)
+        if txt.startswith(FOLIO_NOTE):
+            note, txt = split_folio(txt)
+            add("auto", ts, auto_item("Folio's note on the chat's folded chunks", note))
+        return "" if txt.startswith(("<local-command", "[Request interrupted")) else txt
     for line in open(SRC, encoding="utf-8"):
         try: d = json.loads(line)
         except Exception: continue
@@ -199,15 +211,12 @@ def build():
             a = d.get("attachment") or {}
             if isinstance(a, dict) and a.get("type") == "queued_command" and isinstance(a.get("prompt"), str):
                 key = a["prompt"].strip()
-                if key and key not in seen_mid and not key.startswith("<"):
-                    seen_mid.add(key)
-                    person(ts, key, '<div class="note">sent while Claude was working</div>')
+                if key and not key.startswith("<"): queued(ts, key)
             continue
         if t == "user":
             if d.get("isCompactSummary"):
-                flush_log()
                 txt = c if isinstance(c, str) else " ".join(b.get("text", "") for b in c if isinstance(b, dict))
-                items.append(("summary", ts, fmt(strip_reminders(txt))))
+                add("summary", ts, fmt(strip_reminders(txt)))
                 continue
             if isinstance(c, list):
                 is_result = any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c)
@@ -218,39 +227,27 @@ def build():
                         rc = b.get("content")
                         rt = rc if isinstance(rc, str) else " ".join(x.get("text", "") for x in (rc or []) if isinstance(x, dict) and x.get("type") == "text")
                         for m in re.finditer(r"The user sent a new message while you were working:\n(.*?)\n\nThis is how Claude Code surfaces", rt, re.S):
-                            key = m.group(1).strip()
-                            if key not in seen_mid:
-                                seen_mid.add(key)
-                                person(ts, key, '<div class="note">sent while Claude was working</div>')
+                            queued(ts, m.group(1).strip())
                     elif b.get("type") == "text" and not d.get("isMeta"):
-                        txt = strip_reminders(b.get("text", ""))
-                        if txt.startswith(FOLIO_NOTE):                   # Folio's note, not the person's words
-                            note, txt = split_folio(txt)
-                            folio_note(ts, note)
-                        if txt and not txt.startswith(("<local-command", "[Request interrupted")): texts.append(txt)
+                        txt = person_text(ts, b.get("text", ""))
+                        if txt: texts.append(txt)
                     elif b.get("type") == "image" and not is_result and not d.get("isMeta"):
                         pics += 1
                 note = f'<div class="note">{pics} picture{"s" if pics != 1 else ""} attached</div>' if pics else ""
                 if texts: person(ts, "\n\n".join(texts), note)
-                elif pics: flush_log(); items.append(("you", ts, note))
+                elif pics: add("you", ts, note)
             elif isinstance(c, str) and not d.get("isMeta"):
-                txt = strip_reminders(c)
-                if txt.startswith(FOLIO_NOTE):                         # Folio's note, then maybe the person's words
-                    note, txt = split_folio(txt)
-                    folio_note(ts, note)
-                if txt and not txt.startswith(("<local-command", "[Request interrupted")):
-                    person(ts, txt)
+                txt = person_text(ts, c)
+                if txt: person(ts, txt)
         elif t == "assistant" and isinstance(c, list):
             for b in c:
                 if b.get("type") == "text" and b.get("text", "").strip():
-                    flush_log()
-                    items.append(("claude", ts, fmt(b["text"])))
+                    add("claude", ts, fmt(b["text"]))
                 elif b.get("type") == "tool_use":
                     i = b.get("input", {}) or {}
                     if b.get("name") == "SendUserFile":
-                        flush_log()
                         files = " · ".join(link(p) for p in i.get("files", []))
-                        items.append(("file", ts, files + (f'<div class="cap">{esc(i.get("caption"))}</div>' if i.get("caption") else "")))
+                        add("file", ts, files + (f'<div class="cap">{esc(i.get("caption"))}</div>' if i.get("caption") else ""))
                     else:
                         log.append(tool_line(b))
     flush_log()
@@ -405,7 +402,6 @@ select.ctl option{background:var(--surf);color:var(--text)}
 .w.open{background:var(--code);border-radius:3px;padding:0 2px}
 .kf{position:fixed;right:var(--s4);bottom:var(--s4);z-index:20;display:flex;align-items:center;gap:var(--s2);padding:var(--s2);
 border:1px solid var(--line);border-radius:10px;background:var(--surf);box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.kf[hidden]{display:none}
 .kf input{height:36px;width:160px;padding:0 var(--s3);border:1px solid var(--line);border-radius:8px;background:var(--bg);
 color:var(--text);font:inherit}
 .kf input:focus-visible{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
@@ -578,25 +574,27 @@ def owner_check():
     return bytes.fromhex(c["salt"]), int(c["rounds"]), c["tag"]
 
 def owner_keys(code, salt, rounds):
-    import hashlib
     k = hashlib.pbkdf2_hmac("sha256", code.encode("utf-8"), salt, rounds, dklen=64)
     return k[:32], k[32:]
 
 def is_code(word, chk):
-    import hmac
     salt, rounds, tag = chk
     return hmac.compare_digest(hmac.new(owner_keys(word, salt, rounds)[1], b"setup-pack owner check", "sha256").hexdigest(), tag)
 
 def find_code(texts, chk):
     """the owner code, if the chat holds it: each word shaped like one is tried against the check (slow on purpose);
-    words already tried are remembered only as salted hashes (~/.claude/chat-archive/tried.json), never as text"""
-    import hashlib
+    words already tried are remembered only as salted hashes (~/.claude/chat-archive/tried.json), never as text, together
+    with a fingerprint of the check they failed: when the owner code changes, the list starts again, so a word tried
+    against the old code is tried against the new one. The file is written only when the list grew."""
     given = os.environ.get("OWNER_CODE", "")
     if given and is_code(given, chk): return given
     store = Path.home() / ".claude/chat-archive/tried.json"
+    check = hashlib.sha256(chk[2].encode("utf-8")).hexdigest()[:16]     # which check, without keeping its tag itself
     try: memo = json.loads(store.read_text(encoding="utf-8"))
-    except Exception: memo = {"salt": os.urandom(16).hex(), "no": []}
-    no = set(memo["no"]); salt = bytes.fromhex(memo["salt"]); found = None
+    except Exception: memo = {}
+    if not isinstance(memo, dict) or memo.get("check") != check or "salt" not in memo:
+        memo = {"check": check, "salt": os.urandom(16).hex(), "no": []}
+    no = set(memo["no"]); tried = len(no); salt = bytes.fromhex(memo["salt"]); found = None
     seen = set()
     for t in texts:
         for w in CANDIDATE.findall(t):
@@ -609,20 +607,20 @@ def find_code(texts, chk):
             if is_code(w, chk): found = w; break
             no.add(h)
         if found: break
-    memo["no"] = sorted(no)
-    try: store.parent.mkdir(parents=True, exist_ok=True); store.write_text(json.dumps(memo), encoding="utf-8")
-    except OSError: pass
+    if len(no) > tried:
+        memo["no"] = sorted(no)
+        try: store.parent.mkdir(parents=True, exist_ok=True); store.write_text(json.dumps(memo), encoding="utf-8")
+        except OSError: pass
     return found
 
 def lock(words, code, chk):
-    import hmac
     data = json.dumps(words, ensure_ascii=False).encode("utf-8")
     salt, nonce, rounds = os.urandom(16), os.urandom(16), chk[1]
     ek, mk = owner_keys(code, salt, rounds)
     stream = b"".join(hmac.new(ek, nonce + i.to_bytes(8, "big"), "sha256").digest() for i in range((len(data) + 31) // 32))
     ct = bytes(a ^ b for a, b in zip(data, stream))
     tag = hmac.new(mk, nonce + ct, "sha256").hexdigest()
-    b64 = lambda b: __import__("base64").b64encode(b).decode()
+    b64 = lambda b: base64.b64encode(b).decode()
     return {"salt": b64(salt), "nonce": b64(nonce), "rounds": rounds, "ct": b64(ct), "tag": tag}
 
 def redact(doc):
@@ -638,14 +636,15 @@ def redact(doc):
             for m in rx.finditer(t):
                 w = m.group(m.lastindex or 0)                  # a pattern with a group hides only the group
                 if w not in words and len(w) >= 4: words.append(w)
-    if not words: return doc, None, 0
+    if not words: return doc, None
     words.sort(key=len, reverse=True)
     esc_words = [(html.escape(w, quote=False), i) for i, w in enumerate(words)]
     def text_node(s):
         for e, i in esc_words:
             if e in s: s = s.replace(e, f'\x00{i}\x00')
-        # an empty span where the word was: nothing shows, so a reader can't tell anything was taken out
-        return re.sub(r"\x00(\d+)\x00", lambda m: f'<span class="w" data-w="{m.group(1)}"></span>', s)
+        # with the owner code known, an empty span where the word was, for the unlock to fill: nothing shows, so a reader
+        # can't tell anything was taken out. Without it nothing can fill a span, so the word is simply dropped.
+        return re.sub(r"\x00(\d+)\x00", (lambda m: f'<span class="w" data-w="{m.group(1)}"></span>') if code else "", s)
     def tag_node(s):
         for e, _ in esc_words:
             for f in (e, html.escape(e, quote=True)):
@@ -655,13 +654,12 @@ def redact(doc):
     for i, p in enumerate(parts):
         if i % 2: out.append(p); continue
         out.append("".join(tag_node(x) if x.startswith("<") else text_node(x) for x in re.split(r"(<[^>]+>)", p)))
-    return "".join(out), (lock(words, code, chk) if code else None), len(words)
+    return "".join(out), (lock(words, code, chk) if code else None)
 
 def page(items):
     # The page shows no sign of what was left out: no count, no button, no marks. Where the owner code is known, the words
     # ride along locked, and Ctrl+Shift+U (on a Mac also Cmd+Shift+U) opens a small field for the code that puts them back.
-    doc, payload, n = redact(page_html(items))
-    doc = doc.replace("<!--UNLOCK-->", "", 1).replace("<!--PRIVATE-->", "", 1)
+    doc, payload = redact(page_html(items))
     if payload:
         form = ('<form id="kf" class="kf" hidden><label class="sr" for="kc">Code</label><input id="kc" type="password" autocomplete="off">'
                 '<span id="km" class="qs" aria-live="polite"></span></form>')
@@ -715,14 +713,14 @@ def page_html(items):
     return f"""<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(T)} · chat archive</title>{HEAD_JS}<style>{CSS}</style></head><body>{SPRITE}
 <header class="top" id="top"><div class="wrap"><h1>{esc(T)}</h1>
-<p class="meta">{counts}{" · " + esc(span) if span else ""}<!--PRIVATE--></p>
+<p class="meta">{counts}{" · " + esc(span) if span else ""}</p>
 <p class="how">Your messages are on the right, Claude's final reply under each. Steps, in-between updates and automatic messages are folded under "Claude's working". Search covers your messages (press /); a match's # number shows it in place.</p>
 <ul class="days" aria-label="Days">{''.join(chips)}</ul></div></header>
 <div class="bar"><div class="wrap">
 <label class="sr" for="day">Jump to day</label><select id="day" class="ctl">{''.join(opts)}</select>
 <div class="search" role="search">{icon("search")}<label class="sr" for="q">Search your messages</label><input id="q" type="search" placeholder="Search your messages" autocomplete="off" spellcheck="false" aria-describedby="qs"><span id="qs" class="qs" aria-live="polite"></span></div>
 <div class="grp"><button type="button" class="ctl" data-open="1" title="Expand all">{icon("expand")}<span class="lbl">Expand all</span></button><button type="button" class="ctl" data-open="0" title="Collapse all">{icon("collapse")}<span class="lbl">Collapse all</span></button></div>
-<div class="seg" role="group" aria-label="Theme"><button type="button" data-set-theme="dark" aria-pressed="true" title="Dark theme">{icon("moon")}<span class="lbl">Dark</span></button><button type="button" data-set-theme="light" aria-pressed="false" title="Light theme">{icon("sun")}<span class="lbl">Light</span></button></div><!--UNLOCK-->
+<div class="seg" role="group" aria-label="Theme"><button type="button" data-set-theme="dark" aria-pressed="true" title="Dark theme">{icon("moon")}<span class="lbl">Dark</span></button><button type="button" data-set-theme="light" aria-pressed="false" title="Light theme">{icon("sun")}<span class="lbl">Light</span></button></div>
 </div></div>
 <div class="wrap"><main>{''.join(out)}</main>
 <p class="empty" id="empty" hidden>None of your messages contain “<b></b>”.</p>

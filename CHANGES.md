@@ -3,6 +3,21 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-07.080854 · version 2026-12-07.080854
+
+- **Folio (claude-tools bdbaa48):**
+  - a bolder panel: the foldable figure large, with the mode lines as short hover notes;
+  - "chunks" everywhere, older chats included;
+  - two records of one chat join even after a fold;
+  - the context never reads 0 after a fold.
+- **MarkRoom:**
+  - hold E to hide marks (a mark drawn while E is held stays shown), Shift+E toggles;
+  - tabs past the row's edge get a fade, chevrons and a thin scroll bar.
+- **PulseWise:** a press anywhere on Done or Other pulses works, and its highlight matches the button.
+- **chat-archive:** a page built without the owner code keeps no sign of where private words were taken out.
+
+Restart Claude Code after the update.
+
 ## Build 2026-12-07.054338 · version 2026-12-07.054338
 
 - **chat-archive, a new look:** a dark theme by default, with a Dark / Light switch, and a sticky bar holding a day

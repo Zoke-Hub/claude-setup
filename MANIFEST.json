@@ -1,7 +1,7 @@
 {
- "version": "2026-12-07.054338",
- "build": "2026-12-07.054338",
- "made": "2026-12-07 05:43",
+ "version": "2026-12-07.080854",
+ "build": "2026-12-07.080854",
+ "made": "2026-12-07 08:08",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "5e85812bd52519ecf37e15dbfb9ece07e40571ce",
+   "commit": "aa35fdb8cfec7fed45e52c2e797e2a9afd38845c",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -5034,7 +5034,8 @@
    "bed9619923f8e2d2f29ca3616fe9710a2f405fa5": 1794994009,
    "77acdb3ec0b653edd84d2c57954ae2985a8ebf0d": 1795030452,
    "d089674a65d19cb4adcda5add75dd79992d8dd45": 1795063918,
-   "63e2b10f7b08f862812b7770651f076c2dd68a41": 1795504926
+   "63e2b10f7b08f862812b7770651f076c2dd68a41": 1795504926,
+   "615b44720c4256619ac42965fdbe550a3271cf09": 1796606907
   },
   "skills/hyperframes/scripts/plugin-cli.mjs": {
    "4fa4e6d770abf13289999a687d362e061df71370": 1790543128,
@@ -5053,7 +5054,8 @@
    "4fc541fd6a9478992e8e280b742026a01634667a": 1796251002,
    "7045626f9d1946ed6fd2b6ab11f604aab3527c38": 1796531554,
    "378fa418ba6d40fb0e7f0e4601b43208e35c122b": 1796542574,
-   "83f33654cd669c7f1aa8d40920b25bc3a2380d01": 1796547162
+   "83f33654cd669c7f1aa8d40920b25bc3a2380d01": 1796547162,
+   "60434b3bc6a2201c793175404ed8fe2ff4ae4efd": 1796606907
   },
   "skills/hyperframes/scripts/plugin-cli.test.mjs": {
    "df2d3e5f93ca70846daebf36f42df9979bfc6494": 1790543128,
@@ -5071,7 +5073,8 @@
    "8fd29d93600106b40959c0af27c959049bd222ce": 1796251002,
    "c171a0ea442bcc22d674bff98354f2dc5e9271b8": 1796531554,
    "82e8eb010ff59457c9d04e4b553874e2eabfeb5a": 1796542574,
-   "a9eb3565751c09afa0c07837031468a42d540bc9": 1796547162
+   "a9eb3565751c09afa0c07837031468a42d540bc9": 1796547162,
+   "73e55dd57bdd808d0dbb8794034d5bba26f25495": 1796606907
   },
   "skills/media-use/scripts/resolve-plugin.test.mjs": {
    "8460ee812f22db91343dcd29835fccc4fea15e27": 1790546331,
@@ -7669,10 +7672,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1796601016,
-  "hyperframes-cli": 1796601016,
-  "hyperframes-registry": 1796601016,
-  "media-use": 1796601016,
+  "hyperframes": 1796609439,
+  "hyperframes-cli": 1796609439,
+  "hyperframes-registry": 1796609439,
+  "media-use": 1796609439,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7806,7 +7809,7 @@
   "skills/animation/scripts/puppet.py": "1025f2513e8152bbb9c039ab1b2282ba999da673313f0b89c79a12c731515b94",
   "skills/animation/scripts/rest_match.py": "d12c498f1b00b5f505c0217a191185f10fff1d207f714f76891b525f3a7f1d3f",
   "skills/animation/SKILL.md": "4d64e5270f8387876780b46a8e2af6bcc96f45ffec14155c085fb2fc4d65ebd3",
-  "skills/chat-archive/scripts/build_archive.py": "43241db13962d38dd090de93f6446847e02637f831d67ac0691dbe3bf9f1b054",
+  "skills/chat-archive/scripts/build_archive.py": "f775456ecbbb82142ca90a0a63c6f29b146b3e57e1bb9f2ebe3b532625b64c80",
   "skills/chat-archive/SKILL.md": "128d566423c211ccca418d4e3816d3d2dd476271214f2896c48997686f3b04b6",
   "skills/cutout/README.md": "29de674ced67193d3b07871063dadceafdb4d070363e7250f23f5493ea369a2b",
   "skills/cutout/scripts/birefnet_cutout.py": "3884685df9c8188c0720c5f6c647f635c741ec2c546b2ef3bbd4074638130976",
@@ -8426,7 +8429,7 @@
   "skills/hyperframes/references/motion.md": "860c0bec48a732c7b9721d3c459b4a616582ad84a29359bdb5777e58c2e2984e",
   "skills/hyperframes/references/overlays.md": "dc055a8f60d1ed61ef6760a7dea651f08b7f4e54e6ef80e65d09b170e3af1d72",
   "skills/hyperframes/references/path-tracing.md": "c45284156bfb77b5151cf6e5b34d47cad8e7da871147e842b4ebe358b187c6b7",
-  "skills/hyperframes/references/plugin-installation.md": "d03d3c5a5adf9db71a08e57d5be57ae02a77a9b7587ae97ce351b84dc257fe84",
+  "skills/hyperframes/references/plugin-installation.md": "f77a07b0b3c3701d03d6194ddd4b04625773582884e4546e06eecc9f3af5ead8",
   "skills/hyperframes/references/review.md": "36e6d73c08076aefbd7606a144623dfff1004bf337fb946ef17190b00329f4d1",
   "skills/hyperframes/references/runtimes.md": "d8c400955d440cc3a01851b1f4db1fd732ae680222997394d310b13d70519ef4",
   "skills/hyperframes/references/skill-lifecycle.md": "4477242d85ed01eaf7d989ce82d2d833e33fc5654f7164e5b8546597d98ee48c",
@@ -8455,8 +8458,8 @@
   "skills/hyperframes/scripts/literal-media-paths.test.mjs": "c5d2c7538feb4fc2d6b99a84aee95f979df974ed81286dbc5d89acea066178fb",
   "skills/hyperframes/scripts/locate.mjs": "f929932186ddd826dba17d2102a4824d3a1766196816f73b270864e8391033d4",
   "skills/hyperframes/scripts/locate.test.mjs": "08885694cfb4fca8dd6562d5fca4c28be4720bcdc8703ccc728ca97b4c2b65f7",
-  "skills/hyperframes/scripts/plugin-cli.mjs": "077bcb6dd208e76eb14fd45a7a605c81817a3e14b62fbc34ffe0d012ff917064",
-  "skills/hyperframes/scripts/plugin-cli.test.mjs": "5a2394b1599ef1e106a95f4713c80b10a858f8bf8b046d186e9e0af29ba2935f",
+  "skills/hyperframes/scripts/plugin-cli.mjs": "2210b6ab20e723314b9af7b502c9ecf5831ecdcfc2aa3cc6f501d2e2942512bf",
+  "skills/hyperframes/scripts/plugin-cli.test.mjs": "979d2384156841ca26142b1e2adbbc99e60e39160e5565ca42654aa3a7b2e896",
   "skills/hyperframes/SKILL.md": "bb68ab14f214cf53a3c863863b7aca90d662417094a1180a33b6976cdf3c4506",
   "skills/hyperframes-cli/references/beats.md": "795f67b5c3fa680968a43e6482685fd55a0adb555d179643bfcb7989d251e69a",
   "skills/hyperframes-cli/references/cloud.md": "cec59ae911a7f6e1fae3492d460115fc2683b427c3850f258465ec84e2e352ec",

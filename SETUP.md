@@ -80,7 +80,7 @@ Mac (macOS's own `python3` is 3.9), `py -3.12` on Windows (or `python` if that i
    `~/.claude/mods/pulsewise` (loaded in every chat of the Claude desktop app through two `env` lines in
    `~/.claude/settings.json`, plus a `local-mods` marketplace entry; it appears in new chats) and its helper
    `~/.claude/progress/progress.py`, which long scripts report their counts through; and **Folio**, which keeps long
-   chats light by folding their older parts into an archive in a side panel that Claude can still look things up in,
+   chats light by folding their older chunks into an archive in a side panel that Claude can still look things up in,
    and packs a chat's study, rules and decisions into a FolioPack zip for starting the same work in a new chat on any
    computer (the mod in `~/.claude/mods/folio`, loaded the same way: its folder is added to the same `env` line, and the
    marketplace lists it too). Folio was built and tested on Claude Code 2.1.308 and may not load on an older version;

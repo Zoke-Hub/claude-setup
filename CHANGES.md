@@ -3,6 +3,24 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-08.181010 · version 2026-12-08.181010
+
+- **Folio (claude-tools a3d5350):**
+  - the panel shows the real saving: what the chat would have cost with Claude Code's own compaction, less what it
+    really cost, every cost counted at each model's own prices, with Folio's own cost in its hover note;
+  - deeper folds after an hour idle and at the fold point, using only summaries already made;
+  - pictures count in a fold's size, and the newest work keeps its pictures after a fold;
+  - the fold point says what the whole context comes to then ("about 680k in context");
+  - the brief closes done items (follow-ups for you stay open) and says "To-dos";
+  - each task shows how much of it is folded; opening a task hides the others; empty chunks are hidden;
+  - big chats no longer slow the panel or copy their transcript at every start; spare backups are moved to the bin
+    only after you say yes;
+  - the footer reads "Folio · ↓".
+- **PulseWise:** every point's parts are laid out with the list, a beat stays still until its work starts, and a point
+  laid out ahead shows its size beside "not started".
+
+Restart Claude Code after the update.
+
 ## Build 2026-12-07.080854 · version 2026-12-07.080854
 
 - **Folio (claude-tools bdbaa48):**

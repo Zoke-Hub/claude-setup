@@ -3,6 +3,33 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-12.075202 · version 2026-12-12.075202
+
+- **New skill real-sound:** the one place to start for sound effects. It says whether `real-sfx` (your own libraries,
+  frame-exact placing, levels) or `sound-effects` (bundled CC0 kit, beat grid, measured loudness pass, licence check)
+  does the job, and holds the rules both follow. Both stay installed as they were. The sound line in CLAUDE.md points
+  at it.
+- **Shorter CLAUDE.md:** the Motion, Cut-out characters, Cut-out pieces sheet, Review pages and After Effects lines are
+  now short pointers to the `animation` and `markroom` skills, which already held every detail (checked clause by
+  clause; the two the skill only implied, a limb never past the cloth's side and a different camera ease only where a
+  move needs it, are now written into it). The rules are unchanged; every chat reads about 5,400 fewer characters.
+- **Folio (claude-tools 389697d):**
+  - every fold goes deep, down to what never folds, and the newest work kept word for word is sized to the model's
+    window (4%, between 10k and 40k); on a smaller window the fold points come down so a fold starts before Claude
+    Code would compact;
+  - keeps the prompt cache warm while you're away: a tiny check-in 55 minutes after a reply, at most 3 in a row (a
+    setting, on by default);
+  - small-window mode: on a window of 200k or less Folio picks the setting itself and keeps its own part to 5%;
+  - the real saving is counted request by request, in plain tokens too, with each fold's payback in a fold list;
+  - Suggestions lists ways to cut what every message reads again, each shown in full before **Do it** changes
+    anything, with a backup and **Undo**; **Got it** puts a row away.
+- **PulseWise (claude-tools 0856ebc):** one time-left wording everywhere ("6 min left"), an opened point's own time
+  left, a hover note on where the time left comes from; the band scrolls after a click in the desktop app; "Listed
+  below" waits its turn and adds up; where the app has no wrap_up tool, a turn's end still ticks the points whose
+  work is over; quieter hover notes.
+
+Restart Claude Code after the update.
+
 ## Build 2026-12-08.181010 · version 2026-12-08.181010
 
 - **Folio (claude-tools a3d5350):**

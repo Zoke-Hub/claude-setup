@@ -131,7 +131,8 @@ never by eye:
   cloth, as wide as the drawing just below the hem (`extend_limb`). Never a drawn stub plus a filler of another width:
   that shows as a block or a notch when the limb swings out.
 - Legs splay wider than a rigid cloth can cover. The limb shows **only below the cloth's hem line**, a matte that moves
-  with the cloth (`hem` in rig.json; in After Effects a track matte parented to the cloth).
+  with the cloth (`hem` in rig.json; in After Effects a track matte parented to the cloth). It never comes out past
+  the cloth's side either.
 - The cloth's front is turned by the leading limb just enough to keep its corner ahead of every point of the limbs'
   real outlines in a short band below the hem (the pieces' own contours, moved with each frame), computed exactly every
   frame. A probe point or a straight-edge model of the limb is not enough: a drawn thigh is wider just under the hem

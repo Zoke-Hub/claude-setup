@@ -48,7 +48,7 @@ presets, fonts and the path to their build framework, and wins over the starting
   on screen, Scale = the zoom (z × 100). Every world layer is parented to it; fixed screen elements (headers, source lines,
   the paper) are not. **The camera moves on Position**, so a move can follow a curved motion path (two moves in a row
   become one curved move, editable in the comp viewer). A move that pans and zooms keys **Position and Scale together,
-  2 keys each, with the same ease**: the frame then lands exactly at both ends wherever the Anchor is, and everything
+  2 keys each, with the same ease** (a different ease only where a move really needs it): the frame then lands exactly at both ends wherever the Anchor is, and everything
   travels straight across the screen in between, so the Anchor never has to change mid-shot. The **Anchor Point sits at
   the section's zoom pivot** (the world point at the frame's centre), so a zoom on its own needs only Scale keys and stays
   centred. Re-base the Anchor (Anchor and Position keyed together at one instant, nothing moving on screen) only at a cut

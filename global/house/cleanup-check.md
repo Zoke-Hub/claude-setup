@@ -1,39 +1,85 @@
 ---
 name: cleanup-check
-description: After a feature lands or a piece of work is finished, a UI redesign above all, ask the user whether to check it for dead code, duplicate logic, unused components, unnecessary complexity and implicit state machines; find first, change only what they pick
+description: After a feature lands or a round of work is finished, run a clean-up check in nine steps - scope, baseline tests, a script pass, reading the changed parts for nine kinds of problem, a confirmed list, fixes in a set order, a full test against the baseline, and a ledger line; code is kept in area files with a map so a change only opens what it needs
 metadata:
   type: feedback
 ---
 
-After adding a feature to a tool, app, mod, skill or page, or when the user says they're done making something, ask
-them whether to run a clean-up check. Ask every time. It matters most after a UI redesign, which tends to leave old
-layouts, styles, handlers and fallbacks behind.
+Work built in rounds leaves things behind: code nothing calls, a second copy of logic, pieces no screen shows, timers
+never stopped, comments that no longer match. Each makes the next change slower and riskier. A clean-up check finds and
+fixes them, once per round, without losing anything that works.
 
-**Why:** work built in rounds leaves things behind: functions nothing calls any more, a second copy of logic that
-already existed, components no screen shows, and workarounds a later change made unnecessary. Each one makes the next
-change slower and riskier, and nobody notices until it gets in the way.
+## When, and who decides
 
-**How to apply:**
-- Ask at the end of the turn that finishes the feature or the redesign, as that turn's closing question with a button
-  that's a whole answer ("Check for dead code"), not tucked into prose. Don't run the check unasked.
-- The check covers five kinds:
-  - **dead code:** never called, never reached, or behind a switch that's always off;
-  - **duplicate logic:** the same work done in two places;
-  - **unused components:** pieces, styles, assets, files or options nothing uses;
-  - **unnecessary complexity:** indirection, options or special cases nothing needs any more;
-  - **implicit state machines:** a mode or lifecycle (loading, saving, dragging, a request waiting, a job running) held
-    in several flags, timers or maybe-empty values that different handlers set and clear, instead of one state with
-    named steps. Each can drift into a combination that should be impossible: a flag left set after an error, a reset
-    that one path skips, two async events that overwrite each other, a "busy" that never ends. For each, list its
-    states and what moves it between them, then the concrete way it can go wrong, how likely, and what an explicit
-    version would be (its state names). Rank them by how much they'd hurt; fix only the ones picked.
-- For an app or web interface with motion (transitions, animations, gestures), the check also runs the `ui-ux-design`
-  skill's motion clean-up (`references/motion-cleanup/`: review the motion code, find animations to remove, find why one
-  stutters). The same way: list first, change only what the user picks. Video and animation renders aren't part of this.
-- A project can keep its own mechanical pass (a script that lists unused names, exports nothing else uses and code
-  written twice) with a short guide beside its notes: run it first, then read the code for the rest.
-- Find first. List each finding with its file and line, the evidence (nothing calls it, where its twin is), how sure,
-  and the fix, grouped by kind, safest first.
-- Confirm each one at the source before listing it. Something can look unused yet be called by name from a hook, a
-  test, a page, a config, the engine or another tool.
-- Change only what the user picks. Back up first, and run the tests and check the thing still works after.
+- After a feature lands or a round of work is finished (a UI redesign above all): ask whether to run the check, as the
+  turn's closing question with a button that is a whole answer. Once per round, on everything the round changed, and
+  before any push or release.
+- Where the owner has a standing answer, follow it and don't ask again. The owner's standing answer is: **fix every
+  finding yourself; ask only about a fix that changes what the person sees or does; run it once per round, before the
+  push; in a project with its own rule (for example "only when I say"), that rule decides when.**
+
+## The nine steps
+
+1. **Scope.** Open the code's own ledger file. Take its last baseline (a pushed or tagged commit, or a saved copy) and
+   list what changed since. Files the last check marked *not covered* count as new. No baseline: everything is new; say
+   so. Size it: *small* (a few screens, one area: do it inline), *medium* (one reviewer who didn't write it), *large*
+   (a reviewer and a builder per area, one lead; findings that cross areas get an owner before work starts).
+2. **Baseline.** Before changing anything, run the tests on the code as it stands. Note every failure and its cause (a
+   stale test or a real bug). The backup, the brief, the lists and the tests themselves live in the project, never in a
+   temp or chat folder.
+3. **Script pass.** Run the project's clean-up script over the whole code: unused names, files and styles; messages and
+   keys with one end missing; repeated blocks; timers and listeners never stopped; dated markers; tests naming things
+   that are gone; files over the size limit; motion in the changed lines. Its output is candidates, not findings.
+4. **Read.** Read the changed parts, the function around each, and the older code they call, read, copy or sit beside
+   (found through the code's map or by search). Never read whole files for this. Look for nine kinds:
+   - **dead code:** never called or reached, or behind a switch that is always off;
+   - **duplicates:** the same work in two places, the same job done by different code, the same value or list kept twice;
+   - **unused things:** components, styles, assets, options, permissions, stored keys, messages;
+   - **needless complexity:** anything that can be removed or flattened with no caller noticing;
+   - **implicit state machines:** a mode held in several flags, timers or maybe-empty values: list its states, what
+     moves it, and the concrete way it goes wrong;
+   - **loose ends:** something started and not stopped on every path; an error nobody catches;
+   - **leftovers with a date:** one-time moves, old-version fallbacks, test hooks, traces: each gets the version it
+     can go in;
+   - **stale words:** comments, help, docs and names that no longer match; private details in anything that ships;
+   - **tests:** stale, flaky, testing what was removed, or missing for a changed behaviour.
+   For an interface, also run the `ui-ux-design` skill's motion clean-up, but only when the script found motion in the
+   changed lines, or on an interface's first clean-up. Video and animation renders are not part of this.
+5. **Confirm and list.** Confirm each finding at the source: search the name as text across code, tests, pages,
+   configs, installers and other tools, and think of names built at run time. Then one line each: id, kind, where
+   (file, function, line), evidence, **sure** (high / medium / low), **risk** (none / changes what the person sees /
+   needs a live check), **call** (*do* / *maybe* / *leave*) and the fix. Mark findings in older code reached through
+   the new code.
+6. **Decide.** Under the standing answer: fix every *do* and *maybe*; ask, together in one question at the end, only
+   about fixes whose risk is "changes what the person sees". *Leave* items and anything put off go in the code's backlog
+   file with the reason. Without a standing answer, the person picks from the list.
+7. **Fix.** In this order: bugs (smallest change), removals, loose ends and state machines, duplicates and simpler code,
+   words. One owner per file. After each group, run the tests for the areas touched. A fix that changes behaviour gets
+   a test that fails when the fix is undone. A style or markup that moved is compared before and after by script.
+   Edit by hand, never by a scripted replace; afterwards check that only the intended files changed.
+8. **Prove.** Run the full tests once, on the build that will ship, and compare with the baseline: nothing that passed
+   may fail. Do the live checks in one pass.
+9. **Record.** One short line in the code's ledger file: date, baseline before and after, what was covered and **not
+   covered**, counts (found / fixed / put off), tests. Update the backlog file and the code's map. A backlog item is
+   re-confirmed at the source before it is used again; one put off three times is decided with the person (do it or
+   drop it).
+
+## Code in area files
+
+- **Areas.** One area per file: one thing a person would name when asking for a change. The file can be described in
+  one line without "and".
+- **Size.** Aim for 300 to 600 lines. Over 800, plan a split at the next clean-up; over 1,000, the script reports it.
+  Never cut one state machine or one long function across two files.
+- **Names.** Named for the area in the owner's words, larger part first, so related files sort together; a folder per
+  larger part past about a dozen files.
+- **Shared helpers and state.** A helper moves to a shared file only when a second area uses it. Every piece of state
+  has one owning file; others use it through that file's named functions.
+- **Header and map.** Each file opens with three lines: what it holds, what it needs, what it gives. One `MAP.md` at the
+  top of the code, built by script from the headers: each area, its file, the load order, and which tests cover it,
+  plus a short "to change X, open Y" list.
+- **Working with it.** For any change, open the map, then only the file it names and the files its header says it needs.
+  A builder's brief names the files from the map. Tests are named after areas.
+- **Splitting.** A split is a move, never a change: no fix, rename or tidy-up in the same step; it is its own build,
+  proved unchanged before anything else is touched. Where a big file is one closed block whose pieces share variables
+  and nothing joins files, first cut it into ordered part files that a small script joins back byte for byte; make the
+  parts really separate files later, one at a time, where the gain is worth a full retest.

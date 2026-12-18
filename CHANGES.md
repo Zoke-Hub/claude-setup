@@ -3,6 +3,38 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-18.053138 · version 2026-12-18.053138
+
+- **Clean-up rule:** the house clean-up check is now a nine-step method (scope since the last check, baseline tests, a
+  script pass, nine kinds of problem, fixes in a set order, a ledger line), with code kept in area files and a map.
+- **Setup:** an update says the rules block was merged only when the merge changed something; older setup zips in
+  Downloads or Desktop are described as they are handled (listed for you to decide); unused code for memory and project
+  files removed; the update rules have their own test.
+- **MarkRoom:** videos attach to notes like pictures; "Whole video:" in Copy all notes; clearing a text mark's words
+  keeps the note; a shorter cue; fixes from a full clean-up.
+- **PulseWise and Folio:** fixes from a full clean-up (scroll hold, other chats' time left, late keep-warm and fold-note
+  costs, saving notes kept per session, stylesheet keywords no longer hidden as codes).
+
+## Build 2026-12-15.234452 · version 2026-12-15.234452
+
+- **PulseWise:** the task list survives an app restart and a compaction; the turn's end leaves steps that never
+  started open, Claude's own unfinished count shows as waiting rather than running, and Claude is told when it ticks a
+  step whose listed parts were left empty.
+
+## Build 2026-12-15.070640 · version 2026-12-15.070640
+
+- **The owner's edition** (full setup file only): its tool lock installs with a Mac's own python3 (3.9), and it now
+  blocks a shell command only when a locked tool is what the command writes to; commands that only read a locked file,
+  quote its path, or write a note that mentions it go through.
+
+## Build 2026-12-12.195636 · version 2026-12-12.195636
+
+- **PulseWise:** a step can no longer be ticked done if it never started; Claude has to start it with its count first.
+
+## Build 2026-12-12.181016 · version 2026-12-12.181016
+
+- **MarkRoom:** video tabs get a playback speed menu (0.25× to 2×, pitch kept) and N toggles 2× and back.
+
 ## Build 2026-12-12.075202 · version 2026-12-12.075202
 
 - **New skill real-sound:** the one place to start for sound effects. It says whether `real-sfx` (your own libraries,

@@ -91,8 +91,9 @@ Mac (macOS's own `python3` is 3.9), `py -3.12` on Windows (or `python` if that i
    left behind: retired skills (review-dashboard; redline, now markroom; animation-easing, after-effects-translation and
    puppet-rig, now merged into animation; aroll-zooms-and-cuts, retired; the 13 UI / UX skills, now merged into
    ui-ux-design), mods and house notes an older pack installed under an old name, the pack owner's own files an older
-   general pack put here (the setup builder, its house notes, the owner's old notes, also from `~/.claude/house-private/`),
-   and older setup zips in Downloads / Desktop go to `~/.claude/sync-backups/<time>/cleanup/`; on the owner's own
+   general pack put here (the setup builder, its house notes, the owner's old notes, also from `~/.claude/house-private/`)
+   go to `~/.claude/sync-backups/<time>/cleanup/`; older setup zips in Downloads / Desktop are listed for the user to
+   decide (on the owner's own computers they go there too); on the owner's own
    computers, house notes this pack no longer ships go to `~/.claude/house-private/`. Nothing is deleted for good. The house notes
    that moved into the animation skill are replaced by short pointers to it.
 5. **Old duplicates.** The older version's installs are already cleared by `install` (step 4). Then run

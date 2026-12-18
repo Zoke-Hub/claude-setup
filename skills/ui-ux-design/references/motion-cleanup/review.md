@@ -2,6 +2,8 @@
 
 # Reviewing Animations
 
+**When to read this (motion clean-up):** in a clean-up check (`~/.claude/house/cleanup-check.md`), only when its script pass found motion in the changed lines, or on an interface's first clean-up. Not for video or animation renders.
+
 A specialized review part. It does ONE thing: review animation and motion code against a high craft bar. It does not write features, fix unrelated bugs, or review non-motion code.
 
 ## Operating Posture

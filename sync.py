@@ -55,7 +55,8 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
                                      `install` moves the ones an older pack put here to the backup
   MANIFEST "replaced_house_notes" -> notes an older pack installed under an old name; `install` moves them to the backup
   MANIFEST "retired_mods"         -> mods an older pack installed under an old name; `install` moves them to the backup
-  Older setup zips in Downloads / Desktop also go to the backup on `install`: the setup leaves no older version behind.
+  Older setup zips in Downloads / Desktop are listed on `install` for the person to decide (on the owner's own computers
+  they go to the backup).
 Anything replaced is copied first to ~/.claude/sync-backups/<time>/. Run `check` again at the end: it must say IN SYNC.
 
 An update never undoes what the person changed or added. Each install records what it wrote (~/.claude/setup-pack/
@@ -71,7 +72,7 @@ owner.json) is merged: the person's extra keys and list entries stay. Every inst
 (Folio's ~/.claude/folio, PulseWise's jobs and history, MarkRoom boards in projects) is never touched. The owner's
 edition updates as before: there the setup's files are the owner's own working copies.
 """
-import argparse, difflib, hashlib, hmac, io, json, os, re, shutil, subprocess, sys, time, zipfile
+import argparse, difflib, hashlib, hmac, io, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 
 PACK = Path(__file__).resolve().parent
@@ -275,7 +276,6 @@ def untouched_tree(prefix, path):
     """every file in an installed folder is still as a setup file wrote it (generated typings and caches aside)"""
     for f in path.rglob("*"):
         if not f.is_file() or any(x in f.parts for x in ("__pycache__", ".DS_Store", "node_modules")) or ".claude-plugin/types" in f.as_posix(): continue
-        if f.name == ".DS_Store": continue
         if not known(prefix + f.relative_to(path).as_posix(), sha(f)): return False
     return True
 
@@ -291,16 +291,12 @@ def sha(p):
         for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
     return h.hexdigest()
 
-def slug(project):
-    return re.sub(r"[^A-Za-z0-9]", "-", str(project))
-
-def dest(rel, project):
+def dest(rel):
+    """where a pack file goes on this computer (None: used in place)"""
     parts = Path(rel).parts
     if parts[0] == "global" and parts[1] == "hooks": return CLAUDE / "hooks" / Path(*parts[2:])
     if parts[0] == "global": return CLAUDE / Path(*parts[1:])
     if parts[0] == "skills": return CLAUDE / "skills" / Path(*parts[1:])
-    if parts[0] == "memory" and project: return CLAUDE / "projects" / slug(project) / "memory" / Path(*parts[1:])
-    if parts[0] == "project" and project: return project / Path(*parts[1:])
     return None                                                    # extras/: used in place, never copied
 
 OPTIONAL = MANIFEST.get("optional_skills", {})                  # skill groups set up only on a yes (higgsfield)
@@ -320,7 +316,7 @@ def seeded(rel):
     """a file of a seed skill that is already installed here, or a seed file (a skill's own settings, e.g. real-sfx's
     sound libraries) that already exists here: this machine's own copy wins, on every edition"""
     parts = Path(rel).parts
-    if rel in MANIFEST.get("seed_files", []) and dest(rel, None) and dest(rel, None).exists(): return True
+    if rel in MANIFEST.get("seed_files", []) and dest(rel) and dest(rel).exists(): return True
     return parts[0] == "skills" and parts[1] in SEEDS and (CLAUDE / "skills" / parts[1]).exists() and not SEED_NEW.get(parts[1])
 
 SEED_NEW = {}                                                      # seed skills this run is installing (absent at start)
@@ -412,7 +408,6 @@ def cutout_probe():
 def whisper_prefetch():
     """download Whisper large-v3 for hyperframes now (about 3 GB) by transcribing one second of silence. Never raises:
     a failed prefetch is reported and the install carries on (the model then downloads on first use)."""
-    import tempfile
     npx = which("npx") or which("npx.cmd")
     if not (npx and which("ffmpeg")): return "FAILED: needs npx and ffmpeg (it will download on first use instead)"
     try:
@@ -430,7 +425,6 @@ def whisper_prefetch():
 def short_patch():
     """the patch copied to a short path (under a long unzip folder, git apply failed with 'Filename too long'), with LF
     line ends: video-use's files are LF, and a patch saved with Windows line ends matches none of their lines"""
-    import tempfile
     q = Path(tempfile.gettempdir()) / "csp-video-use.patch"
     q.write_bytes((PACK / PATCH).read_bytes().replace(b"\r\n", b"\n"))
     return q
@@ -534,13 +528,18 @@ def old_version_items():
             else:
                 items.append((p, f"folder copy of {TOOL_NAMES[name]} with your changes, beside the GitHub plugin: both load. Ask "
                                  "whether to set the folder aside (`cleanup --move` it) or uninstall the plugin", "ask"))
-    mine_v, packs = MANIFEST["version"], set()
-    for pat in ("Claude-setup-pack-*.zip", "Claude-*-setup-pack-*.zip"):            # this name and older ones
-        for d in (HOME / "Downloads", HOME / "Desktop"): packs |= set(d.glob(pat))
+    return items + older_packs([(HOME / "Downloads", ""), (HOME / "Desktop", "")])
+
+def older_packs(places):
+    """setup zips older than this pack (this name and older ones) in [(folder, glob prefix)]: cleanup items"""
+    packs = set()
+    for pat in ("Claude-setup-pack-*.zip", "Claude-*-setup-pack-*.zip"):
+        for folder, pre in places: packs |= set(folder.glob(pre + pat))
+    out = []
     for z in sorted(packs):
         v = re.search(r"setup-pack-(?:[A-Za-z]+-)?(\d{4}-\d\d-\d\d\.\d+)", z.name)
-        if v and v.group(1) < mine_v.split("-no-")[0]: items.append((z, "older setup pack", "move" if OWNER_ED else "ask"))
-    return items
+        if v and v.group(1) < MANIFEST["version"].split("-no-")[0]: out.append((z, "older setup pack", "move" if OWNER_ED else "ask"))
+    return out
 
 def cleanup_items(project):
     """(path, why, action) for things that duplicate something the pack provides. action: 'move' (to the backup
@@ -579,12 +578,7 @@ def cleanup_items(project):
     caches = [(hub / "models--ZhengPeng7--BiRefNet_HR-matting", "BiRefNet HR-matting model (lost to HR; re-downloads on demand)"),
               (HOME / ".cache/hyperframes/background-removal", "hyperframes remove-background model (BiRefNet HR replaces it)")]
     items += [(p, why, "delete") for p, why in caches if p.exists()]
-    mine, packs = MANIFEST["version"], set()
-    for pat in ("Claude-setup-pack-*.zip", "Claude-*-setup-pack-*.zip"):            # older packs in a project folder
-        if project: packs |= set(project.glob("setup-pack*/**/" + pat))
-    for z in sorted(packs):
-        v = re.search(r"setup-pack-(?:[A-Za-z]+-)?(\d{4}-\d\d-\d\d\.\d+)", z.name)
-        if v and v.group(1) < mine.split("-no-")[0]: items.append((z, "older setup pack", "move" if OWNER_ED else "ask"))
+    if project: items += older_packs([(project, "setup-pack*/**/")])  # older packs in a project folder
     sp = CLAUDE / "settings.json"
     hooks = json.loads(sp.read_text(encoding="utf-8")).get("hooks", {}).get("PreToolUse", []) if sp.exists() else []
     if sum("block-elevenlabs-transcription" in json.dumps(h) for h in hooks) > 1:
@@ -650,7 +644,7 @@ def which(cmd):
 def run(cmd, **kw):
     try: return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=kw.pop("timeout", 60), **kw)
-    except Exception as e: return None
+    except Exception: return None
 
 # ---------------------------------------------------------------- special merges
 def merge3(base, mine, theirs):
@@ -702,7 +696,8 @@ def merged_claude_md(cur):
         q = UPDATES / "CLAUDE-rules-conflicts.md"; q.parent.mkdir(parents=True, exist_ok=True)
         q.write_text("Lines the setup pack changed where you had changed the same lines (yours were kept):\n\n" + "\n".join(conflicts) + "\n", encoding="utf-8", newline="\n")
         RULES_NOTE.append(f"the rules block was merged, keeping your lines; {len(conflicts)} pack line(s) clashed with yours and are in {q}")
-    else: RULES_NOTE.append("the rules block was merged: the pack's updates are in, and your own lines are kept")
+    elif merged != mine.strip().splitlines():                      # said only when the pack's lines changed something
+        RULES_NOTE.append("the rules block was merged: the pack's updates are in, and your own lines are kept")
     return put("\n".join(merged) + "\n")
 
 def hook_handler():
@@ -765,11 +760,6 @@ def mods_off(s):
     """the pack's mods that settings.json doesn't load"""
     have = s.get("env", {}).get("CLAUDE_CODE_PLUGIN_DIRS", "").split(os.pathsep)
     return [m.name for m in MODS if str(m) not in have]
-
-def merged_index(cur, new):
-    have = set(re.findall(r"\(([^)]+\.md)\)", cur or ""))
-    add = [ln for ln in new.splitlines() if (m := re.search(r"\(([^)]+\.md)\)", ln)) and m.group(1) not in have]
-    return (cur.rstrip() + "\n" if cur else "") + ("\n".join(add) + "\n" if add else "")
 
 # ---------------------------------------------------------------- checks
 def tool_report(project):
@@ -865,11 +855,11 @@ def only_here_report(old=()):
     print(f"\nONLY ON THIS COMPUTER (kept): {len(rows) or 'nothing'}" + (" - the pack doesn't ship these; the setup left each as it is" if rows else ""))
     for what, p in rows: print(f"  {what:16s} {p}")
 
-def compare(project):
+def compare():
     missing, differ, same, yours = [], [], 0, YOURS
     yours.clear()
     for rel, h in MANIFEST["files"].items():
-        d = dest(rel, project)
+        d = dest(rel)
         if d is None or seeded(rel) or tool_file(rel) or opt_skip(rel): continue
         if rel in SECTION_FILES:
             if rel != MY_SECTIONS: continue
@@ -884,11 +874,6 @@ def compare(project):
             merged_here = REC.get("version") == MANIFEST["version"] and not OWNER_ED   # merged with the person's lines this version
             ok = cur is not None and ((PACK / rel).read_text(encoding="utf-8").strip() in cur or merged_here)
             (same := same + 1) if ok else (missing if cur is None else differ).append(str(d) + "  (rules block)")
-            continue
-        if rel == "memory/MEMORY.md":
-            cur = d.read_text(encoding="utf-8") if d.exists() else ""
-            need = set(re.findall(r"\(([^)]+\.md)\)", (PACK / rel).read_text(encoding="utf-8"))) - set(re.findall(r"\(([^)]+\.md)\)", cur))
-            (same := same + 1) if not need else differ.append(str(d) + "  (index lacks: " + ", ".join(sorted(need)) + ")")
             continue
         if not d.exists():
             if rel in REC.get("files", {}): yours.append(str(d) + "  (removed by you; kept removed)")
@@ -910,7 +895,7 @@ def compare(project):
         if (CLAUDE / "skills" / name).exists(): differ.append(str(CLAUDE / "skills" / name) + "  (retired skill still installed; install removes it)")
     return missing, differ, same
 
-def stale_paths(project):
+def stale_paths():
     """house notes naming tool paths (Homebrew, /Applications, drives) that don't exist here: machine notes to review"""
     out = []
     if not IS_MAC: return out                                      # general notes name no machine paths
@@ -941,17 +926,13 @@ def cmd_strip_owner(zip_path):
 def cmd_check(project):
     print(f"Setup pack {MANIFEST['version']} (made {MANIFEST['made']})" + (", the owner's own edition" if MANIFEST.get("edition") == "personal" else ""))
     print(f"installs into: {CLAUDE}" + (f"   (project for cleanup: {project})" if project else "") + "\n")
-    missing, differ, same = compare(project)
+    missing, differ, same = compare()
     print(f"FILES  {same} in sync, {len(missing)} missing, {len(differ)} different" + (f", {len(YOURS)} yours (kept as you have them)" if YOURS else ""))
     for y in YOURS[: (len(YOURS) if VERBOSE else 5)]: print("  yours    ", y)
     if len(YOURS) > 5 and not VERBOSE: print(f"  yours     ... {len(YOURS) - 5} more (--verbose lists them)")
-    def area(path):                                   # group by skill / memory / project / global
-        s = str(path)
-        m = re.search(r"[\\/]skills[\\/]([^\\/]+)", s)
-        if m: return "skill " + m.group(1)
-        if "memory" in s: return "memory"
-        if project and s.startswith(str(project)): return "project files"
-        return "global config"
+    def area(path):                                   # group by skill / global
+        m = re.search(r"[\\/]skills[\\/]([^\\/]+)", str(path))
+        return "skill " + m.group(1) if m else "global config"
     for label, items in (("missing", missing), ("different", differ)):
         groups = {}
         for it in items: groups.setdefault(area(it), []).append(it)
@@ -968,7 +949,7 @@ def cmd_check(project):
     print("\nTOOLS")
     rows = tool_report(project)
     for name, ok, note in rows: print(f"  [{'ok' if ok else '--'}] {name}" + (f"   {note}" if note and not ok else ""))
-    st = stale_paths(project)
+    st = stale_paths()
     if st:
         print("\nHOUSE NOTES NAMING PATHS NOT ON THIS MACHINE (review; add where the tool lives here)")
         for s in st: print("  ", s)
@@ -1059,7 +1040,6 @@ NOT_FETCHED = set()                          # skills whose download failed: ins
 def fetch_downloads():
     """the git edition's third-party skills: each from its own repo, at the commit this pack was built and checked with,
     into the pack folder; every file is checked against MANIFEST before install copies it. Returns report lines."""
-    import tempfile
     lines = []
     for dl in DOWNLOADS:
         names = list(dl["skills"].values())
@@ -1133,7 +1113,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     for name in SEEDS: SEED_NEW[name] = not (CLAUDE / "skills" / name).exists()
     for line in fetch_downloads(): print(line)
     for rel, h in MANIFEST["files"].items():
-        src, d = PACK / rel, dest(rel, project)
+        src, d = PACK / rel, dest(rel)
         if d is None or seeded(rel) or tool_file(rel) or opt_skip(rel): continue
         if rel.startswith("skills/") and Path(rel).parts[1] in NOT_FETCHED: continue   # its download failed (reported above)
         if rel in SECTION_FILES: continue                          # added after the rules block, below
@@ -1141,11 +1121,6 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
         if rel == "global/CLAUDE.md":
             cur = d.read_text(encoding="utf-8") if d.exists() else None
             new = merged_claude_md(cur)
-            if new != cur: backup(d); d.write_text(new, encoding="utf-8", newline="\n"); n += 1
-            continue
-        if rel == "memory/MEMORY.md":
-            cur = d.read_text(encoding="utf-8") if d.exists() else None
-            new = merged_index(cur, src.read_text(encoding="utf-8"))
             if new != cur: backup(d); d.write_text(new, encoding="utf-8", newline="\n"); n += 1
             continue
         if not d.exists():
@@ -1219,11 +1194,11 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
         print("Parakeet:", "installed" if parakeet_ok() else "FAILED " + ((r.stderr or r.stdout)[-800:] if r else "npx not found"))
     if cutout_env:
         cut, py = CUTOUT, venv_py(CUTOUT)
-        old = project / ".cutout" if project else None
-        if not py.exists() and old and old.is_dir() and not old.is_symlink() and venv_py(old).exists():
-            cut.parent.mkdir(parents=True, exist_ok=True); shutil.move(str(old), str(cut))   # keeps its torch (e.g. CUDA)
-            if os.name != "nt": old.symlink_to(cut)
-            print(f"moved the old cut-out venv {old} -> {cut}")
+        old_venv = project / ".cutout" if project else None
+        if not py.exists() and old_venv and old_venv.is_dir() and not old_venv.is_symlink() and venv_py(old_venv).exists():
+            cut.parent.mkdir(parents=True, exist_ok=True); shutil.move(str(old_venv), str(cut))   # keeps its torch (e.g. CUDA)
+            if os.name != "nt": old_venv.symlink_to(cut)
+            print(f"moved the old cut-out venv {old_venv} -> {cut}")
         if not py.exists():
             cut.parent.mkdir(parents=True, exist_ok=True)
             if which("uv"): run(["uv", "venv", str(cut), "-p", "3.12"], timeout=600)
@@ -1267,9 +1242,8 @@ def cmd_news():
     for head, body in entries: print(f"\n{head}\n{body}")
     groups = {}
     for rel, h in MANIFEST["files"].items():
-        d = dest(rel, None)
-        if d is None or tool_file(rel) or opt_skip(rel) or seeded(rel) or rel in SECTION_FILES \
-                or rel in ("global/CLAUDE.md", "memory/MEMORY.md"): continue
+        d = dest(rel)
+        if d is None or tool_file(rel) or opt_skip(rel) or seeded(rel) or rel in SECTION_FILES or rel == "global/CLAUDE.md": continue
         if d.exists() and sha(d) == h: continue
         mine = d.exists() and changed_here(rel, d)
         mc = maker_copy(rel, d) if mine else None

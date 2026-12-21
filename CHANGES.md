@@ -3,6 +3,20 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-22.040624 · version 2026-12-22.040624
+
+- **Rules:** eleven of the longest global rules are shorter, with their details in the house notes they name; the list of
+  house notes no longer repeats every file name. No rule was dropped.
+- **Folio and PulseWise:** ready for Opus 5.6 and Sonnet 5.6 (window, prices, estimates by model), and PulseWise reminds
+  Claude less often.
+- **MarkRoom:** its skill loads less than half as much text each time; the rest is in files read when needed.
+
+## Build 2026-12-22.033038 · version 2026-12-22.033038
+
+- **PulseWise:** a step Claude ticks done without first marking it started is now ticked when the turn ends, so the
+  bar no longer stays open over a finished list; a step not started yet shows its estimate ("estimate 8 min") instead
+  of a time counting down.
+
 ## Build 2026-12-18.053138 · version 2026-12-18.053138
 
 - **Clean-up rule:** the house clean-up check is now a nine-step method (scope since the last check, baseline tests, a

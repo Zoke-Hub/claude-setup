@@ -3,6 +3,13 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-22.101201 · version 2026-12-22.101201
+
+- **Checking cuts:** loudness alone can miss a word's soft ending, so the house note now says to listen for the voice itself, leave
+  about 0.1 s after it, and never split audio on loudness before transcribing.
+- **PulseWise:** Nudge writes nothing in the chat, and a bar no longer stays on "waiting" over a last count that was never sent.
+- **Updates:** a line the pack adds to a section your CLAUDE.md already has now arrives with an update; one you removed stays removed.
+
 ## Build 2026-12-22.040624 · version 2026-12-22.040624
 
 - **Rules:** eleven of the longest global rules are shorter, with their details in the house notes they name; the list of

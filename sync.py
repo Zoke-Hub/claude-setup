@@ -233,12 +233,13 @@ def merged_json(pack, here, where=""):
     return pack
 
 def kept_json(rel, d):
-    """a house-private JSON the pack ships, merged with this computer's copy: the text to write, or None to copy as usual"""
+    """a house-private JSON the pack ships, merged with this computer's copy: the text to write (the
+    pack's own when this computer holds nothing more), or None to copy as usual"""
     if not (rel.startswith("global/house-private/") and rel.endswith(".json") and d.exists()): return None
     try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError): return None
     n0 = len(EXTRA_ENTRIES); out = merged_json(pack, here, f"{d}  ")
-    return json.dumps(out, indent=2, ensure_ascii=False) + "\n" if len(EXTRA_ENTRIES) > n0 else None
+    return json.dumps(out, indent=2, ensure_ascii=False) + "\n" if len(EXTRA_ENTRIES) > n0 else (PACK / rel).read_text(encoding="utf-8")
 
 def merged_already(rel, d):
     """a house-private JSON that already holds every value the pack ships (plus entries of its own): nothing to update"""
@@ -248,15 +249,20 @@ def merged_already(rel, d):
     n0 = len(EXTRA_ENTRIES); same = merged_json(pack, here) == here; del EXTRA_ENTRIES[n0:]
     return same
 
+# the owner's skills that reached this pack from another of the owner's computers, as they were handed over: that computer
+# holds them with no record of an install, and an edit made there since must still be told apart
+HANDED = load_json(PACK / "global/house-private/setup-pack-owner.json", {}).get("handed_over", {}) if OWNER_ED else {}
+
 def known(rel, h):
-    """a setup file wrote exactly this content at this path (this pack, the last install, or an earlier pack)"""
-    return h == MANIFEST["files"].get(rel) or h == REC.get("files", {}).get(rel) or h in EARLIER.get("files", {}).get(rel, [])
+    """a setup file wrote exactly this content at this path (this pack, the last install, or an earlier pack), or it is
+    the copy the pack was given"""
+    return h == HANDED.get(rel) or h == MANIFEST["files"].get(rel) or h == REC.get("files", {}).get(rel) or h in EARLIER.get("files", {}).get(rel, [])
 
 def changed_here(rel, d):
     """the copy at d was changed on this computer after a setup file wrote it: it stays, and the new one is parked. The
     owner's edition has no fingerprints of earlier packs' owner files, so it can tell only where the last install recorded
     the path; anything else it updates as before (with a backup)"""
-    return not known(rel, sha(d)) and (not OWNER_ED or rel in REC.get("files", {}))
+    return not known(rel, sha(d)) and (not OWNER_ED or rel in REC.get("files", {}) or rel in HANDED)
 
 UPSTREAM = MANIFEST.get("upstream", {})          # every version a downloaded skill's maker published: {path: {git blob: time}}
 UPSTREAM_PINS = MANIFEST.get("upstream_pins", {})  # each such skill's pinned commit time
@@ -339,6 +345,31 @@ LABEL = re.compile(r"\s*- \*\*([^*]+)\*\*")
 WORDS = re.compile(r"[\w-]+(?:\.[\w-]+)*")      # words and file names (SKILL.md), without a sentence's full stop
 TICKED = re.compile(r"`([^`]+)`")
 
+def new_lines(cur):
+    """labelled lines ("- **Label:** ...") the pack added to a section this computer already has: [(heading, line, the
+    label of the pack's line before it)]. A line the last install already wrote here and that is gone was removed by the
+    person: it stays removed. With no record of that install's sections nothing is added, as the two can't be told apart"""
+    if not cur or not REC.get("sections") or not MY_SECTIONS or not (PACK / MY_SECTIONS).exists(): return []
+    label = lambda l: m.group(1) if (m := LABEL.match(l)) else None
+    here, had, out = sections(cur), sections(str(REC["sections"])), []
+    for head, sec in sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")).items():
+        if head not in here or head not in had: continue
+        old = {label(l) for l in (here[head] + had[head]).splitlines()}; before = None
+        for l in sec.splitlines():
+            if not label(l): continue
+            if label(l) not in old: out.append((head, l, before))
+            before = label(l)
+    return out
+
+def with_new_lines(cur):
+    """CLAUDE.md with new_lines put in, each after the line it follows in the pack (else at its section's end)"""
+    for head, line, before in new_lines(cur):
+        sec = sections(cur)[head]; rows = sec.rstrip().split("\n")
+        at = next((i for i, l in enumerate(rows) if before and (m := LABEL.match(l)) and m.group(1) == before), len(rows) - 1)
+        rows.insert(at + 1, line)
+        cur = cur.replace(sec, "\n".join(rows) + sec[len(sec.rstrip()):], 1)
+    return cur
+
 def retired_lines(cur):
     """lines of this OS's CLAUDE.md sections that still name a skill this pack retires (in backticks), with what to put in
     their place: [(old line, new line, how)]. Sections are only added when missing, so without this an update would keep
@@ -350,6 +381,7 @@ def retired_lines(cur):
     retired = MANIFEST.get("retired_skills", []); into = MANIFEST.get("retired_into", {})
     older = set(str(REC.get("sections", "")).splitlines())          # the pack lines the last install wrote here
     pack = sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")); out = []
+    shipped = {Path(r).parts[1] for r in MANIFEST["files"] if r.startswith("skills/")}
     for head, sec in sections(cur).items():
         if head not in pack: continue
         new = {m.group(1): l for l in pack[head].splitlines() if (m := LABEL.match(l))}
@@ -359,7 +391,9 @@ def retired_lines(cur):
             if not (m and gone and m.group(1) in new and new[m.group(1)] != l): continue
             p, rest = new[m.group(1)], l
             for n in gone: rest = rest.replace(f"`{n}`", "")
-            if l in older or set(WORDS.findall(rest)) <= set(WORDS.findall(p)):
+            # a line naming a skill the pack ships that the pack's line leaves out is never swapped for it
+            drops = {t for t in TICKED.findall(l) if t in shipped and f"`{t}`" not in p}
+            if not drops and (l in older or set(WORDS.findall(rest)) <= set(WORDS.findall(p))):
                 out.append((l, p, "pack")); continue
             fresh = [t for t in TICKED.findall(p) if f"`{t}`" not in l and t not in retired]   # names the pack's line adds
             renamed = l
@@ -865,6 +899,7 @@ def compare():
             if rel != MY_SECTIONS: continue
             cm = CLAUDE / "CLAUDE.md"
             for head in missing_sections(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (section '{head}')")
+            for head, l, _ in new_lines(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (new line in '{head}': {l.strip()[:60]}...)")
             for old, _, how in retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None):
                 differ.append(f"{cm}  (a line names a retired skill: {old[:60]}...; install " +
                               ("replaces it with the pack's line)" if how == "pack" else "renames the skill in it and keeps the rest)"))
@@ -1142,6 +1177,11 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if add:
         cur = cm.read_text(encoding="utf-8") if cm.exists() else ""
         backup(cm); cm.write_text(cur.rstrip() + "\n\n" + "\n".join(x.rstrip() + "\n" for x in add.values()), encoding="utf-8", newline="\n"); n += 1
+    cur = cm.read_text(encoding="utf-8") if cm.exists() else ""    # lines the pack added to a section that is already here
+    fresh = new_lines(cur)
+    if fresh:
+        backup(cm); cm.write_text(with_new_lines(cur), encoding="utf-8", newline="\n"); n += 1
+        print(f"CLAUDE.md: {len(fresh)} new line(s) added to sections already here")
     swap = retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None)
     if swap:                                     # a line still naming a retired skill: the pack's line, or only the name
         cur = cm.read_text(encoding="utf-8")

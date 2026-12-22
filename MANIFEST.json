@@ -1,7 +1,7 @@
 {
- "version": "2026-12-22.040624",
- "build": "2026-12-22.040624",
- "made": "2026-12-22 04:06",
+ "version": "2026-12-22.101201",
+ "build": "2026-12-22.101201",
+ "made": "2026-12-22 10:12",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "a898f43cfb472289bd079caf5f1bbe4f4c3f160a",
+   "commit": "2b841ff414d13e1a3009a2356c0e4f49a4de1d3d",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -4647,7 +4647,8 @@
    "e1afa657ef7214bc2327743e854d543e6b1af44b": 1794765548,
    "fca68e9d9b2272924392f3df19ec140de7fcea93": 1796187002,
    "99b24fb072b3a447803b8d8e87e921dcf3a305d5": 1797454002,
-   "3008ebc5644b676cd10a1b5f396d7d5471e57caf": 1797747226
+   "3008ebc5644b676cd10a1b5f396d7d5471e57caf": 1797747226,
+   "e855c3419f9df4d9ec87691c82249c946b34e2e7": 1797897410
   },
   "skills/hyperframes-cli/references/beats.md": {
    "da3c05f507d0f8f4485412135e15e71bd9d72f9d": 1784121554,
@@ -5196,7 +5197,8 @@
   "skills/hyperframes-cli/references/conventions.md": {
    "982f99527cdcb655fad85b7d6927638a35e8489b": 1792610371,
    "1340bdddca966405c9f8a15df16e26101290be33": 1796222831,
-   "12404c50a30e35e401a834cecdbf2d8b6a5dfe84": 1797747226
+   "12404c50a30e35e401a834cecdbf2d8b6a5dfe84": 1797747226,
+   "bd19382b7a07e590075c097866ec8a9ca1f174ef": 1797897410
   },
   "skills/hyperframes-cli/references/feedback.md": {
    "76e69ed0484fc5fb60f7280a5d365bb162f3a0c2": 1792610371,
@@ -7746,10 +7748,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1797890831,
-  "hyperframes-cli": 1797890831,
-  "hyperframes-registry": 1797890831,
-  "media-use": 1797890831,
+  "hyperframes": 1797909882,
+  "hyperframes-cli": 1797909882,
+  "hyperframes-registry": 1797909882,
+  "media-use": 1797909882,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7834,7 +7836,7 @@
   "global/house/ask-before-new-sessions.md": "c8efe03fda652f1b330fce58f2255612e57583af69e65a595ea97d4a026f4cd9",
   "global/house/ask-when-stuck.md": "47bb2f4e1e451e95a59b2decbf56190e6a8d8bb1a77152685d36de43cfa2b6be",
   "global/house/build-ae-export-alongside.md": "aea16852c4bdf0da799e531c1162e6fa38c55a4d098377e6aaf19bd54163d900",
-  "global/house/check-every-cut.md": "44aabc74f253d21efbf07018446eecee2f06d9fbc8e654cdd8bbfd06313c97c0",
+  "global/house/check-every-cut.md": "72371b44fe4f9e89c7e0944422d2d8e8948e4212192c7cb5c67303ed9d078c85",
   "global/house/check-symlinks-before-deleting.md": "c779a695aa8346332752104e63bbbed920633c4b839703f3f10baa3e7a729a3a",
   "global/house/cleanup-check.md": "8442f608d8c6a951d629e77fa23e2962f63250472181cba99b026b63913e2b01",
   "global/house/cutout-pieces-sheet.md": "0692e171afd4f7710aa8d7e8151bb49615784588f75862af21099ec95661e8bc",
@@ -8537,10 +8539,10 @@
   "skills/hyperframes/scripts/plugin-cli.test.mjs": "bcee4f4c604d009f319dc1457d1217d7a5c970cd430ae13513f9cf808a046bcd",
   "skills/hyperframes/SKILL.md": "3fcd3e5ce61a802211f37565cacf77e93ec20bb82a75c0f59d62a70b5b5927ea",
   "skills/hyperframes-cli/references/beats.md": "795f67b5c3fa680968a43e6482685fd55a0adb555d179643bfcb7989d251e69a",
-  "skills/hyperframes-cli/references/cloud.md": "a30a1e70379e5e3cef345055cb46b6c1554f6e851986c2c54cf64e91ade0bc75",
+  "skills/hyperframes-cli/references/cloud.md": "a4f4ee11a587858e9eeffc46e5aadd61dcbb6784d60db302f6d3b32adb8bd71e",
   "skills/hyperframes-cli/references/cloudrun.md": "55c9d6268aef573f08d09521c6da74b147fd7698fcc002c75945d6970ebce9ce",
   "skills/hyperframes-cli/references/compare-and-batch.md": "d17fa5a16707d981fa6473b99a28aa45abf41bca0fd96c5157c632abd0bfc222",
-  "skills/hyperframes-cli/references/conventions.md": "d7bb44257904496b4faba9b8faaac1316f2e73d42acbbf72a6b517d308275178",
+  "skills/hyperframes-cli/references/conventions.md": "478c20ce2bc6eabaf737b31ae36f04928a7e21360cc916bf7403edfa67ec6971",
   "skills/hyperframes-cli/references/doctor-browser.md": "b7fe93401b1230b3c5a44a7b9decfa9db3b89bf8a40ee443b301ae61539a8f61",
   "skills/hyperframes-cli/references/feedback.md": "d429363f8e7a88ecc2cc1001618b7358f22436537f2fc2c76c16b7a0813ecbf5",
   "skills/hyperframes-cli/references/init-and-scaffold.md": "048510d3db967334210aa49eac79b19bbc9c6d96ec7ef98ad20b06d7cedc51f8",

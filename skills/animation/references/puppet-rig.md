@@ -29,6 +29,11 @@ Scripts (Python 3.10+ with numpy, OpenCV and Pillow; the cut-out venv has them):
 
 - Ask the questions that change the cut, and say how each cut is decided: which parts move, which arm is in front of the
   body and which behind, where each hidden end goes (under a sleeve, a drape, a skirt), which hand keeps its pose.
+- **Held objects follow the hand:** a prop in the near hand is in front of the body, in the far hand behind it; a near arm
+  is in front of the torso, a far arm behind. The layer is worked out per frame from the hand, the view and any flip
+  (`~/.claude/house/held-objects-follow-the-hand.md`).
+- **A figure that turns needs its views:** side, three-quarter and front are drawings of their own; never squeeze one to
+  stand in for another (`~/.claude/house/never-squeeze-to-turn.md`).
 - Pieces that move are cut from the picked image itself. What a moving part uncovers comes from **generative fills**:
   edits of the same image with only that part removed (one with the arms removed, one with the lower legs removed).
   The difference between the image and a fill is the whole moving part; the fill is the drawn body behind it.

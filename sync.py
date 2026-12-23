@@ -16,6 +16,7 @@
   python3 sync.py unlock --owner-code '<code>'    # open the owner's edition right after unzipping (OWNER.md says what next)
   python3 sync.py strip-owner --zip "<the zip>"   # after a general install: take owner.bin out of the zip and this folder
   python3 sync.py tools                    # MarkRoom, PulseWise and Folio here: from this pack's folders, from GitHub, or not installed
+  python3 sync.py live --live yes|no|remove             # PulseWise Live, the optional app that shows PulseWise on the screen
   python3 sync.py tools --install folio,markroom   # the git edition: install the ones the user ticked, from GitHub
 Everything is machine-wide (~/.claude); no project folder is needed. --project "<folder>" is optional: it adds that
 folder's leftovers to the cleanup and lets --cutout-env reuse an old <folder>/.cutout venv.
@@ -72,7 +73,7 @@ owner.json) is merged: the person's extra keys and list entries stay. Every inst
 (Folio's ~/.claude/folio, PulseWise's jobs and history, MarkRoom boards in projects) is never touched. The owner's
 edition updates as before: there the setup's files are the owner's own working copies.
 """
-import argparse, difflib, hashlib, hmac, io, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse, difflib, hashlib, hmac, io, json, os, platform, re, shutil, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 
 PACK = Path(__file__).resolve().parent
@@ -979,6 +980,7 @@ def cmd_check(project):
     plugins = plugin_tools()
     print("THE THREE TOOLS  (optional; doesn't affect IN SYNC)")
     for t in TOOLS: print(f"  {TOOL_NAMES[t]:10s} {tool_state(t, plugins)}")
+    if live_part() or live_version(): print(f"  PulseWise Live  {live_status()}")
     if TOOL_SOURCE and not OWNER_ED and any(tool_state(t, plugins) == "not installed" for t in TOOL_SOURCE.get("tools", [])):
         print("  (this setup file installs them from GitHub on request: `sync.py tools --install <names>`)")
     print("\nTOOLS")
@@ -1006,6 +1008,132 @@ def cmd_check(project):
     bad = missing or differ or any(not ok for _, ok, _ in rows)
     print("\n" + ("NOT IN SYNC: fix the lines marked above, then run check again." if bad else "IN SYNC"))
     return 1 if bad else 0
+
+# ---------------------------------------------------------------- PulseWise Live (optional: PulseWise's pill, an app of its own)
+# extras/pulsewise-live/ holds the finished app for each system and live.json: {"mac"|"windows": {"version", "file", "sha256"}}
+LIVE_DIR = PACK / "extras" / "pulsewise-live"
+LIVE = load_json(LIVE_DIR / "live.json", {})
+LIVE_REC = CLAUDE / "progress" / "live-setup.json"             # the answer given here, and the version setup put in
+# Windows: not in AppData, where the Claude app's own programs see a private copy
+LIVE_APP = HOME / "Applications" / "PulseWise Live.app" if IS_MAC else CLAUDE / "apps" / "PulseWise Live" / "PulseWise Live.exe"
+
+def live_part():
+    """this system's app in the pack, or None (no such app for it, or a pack without it)"""
+    return LIVE.get("mac" if IS_MAC else "windows" if IS_WIN else "")
+
+def live_offer():
+    """the version this pack has for this system (each system's app has its own)"""
+    return (live_part() or {}).get("version") or "0"
+
+def live_unfit():
+    """why PulseWise Live can't be offered here, or '' when it can"""
+    if not live_part(): return "this setup file has no version for this computer"
+    if tool_state("pulsewise") == "not installed": return "it needs PulseWise, which isn't installed"
+    if IS_MAC and int((platform.mac_ver()[0] or "0").split(".")[0]) < 14: return "it needs macOS 14 or newer"
+    if IS_WIN:
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full") as k:
+                if winreg.QueryValueEx(k, "Release")[0] >= 528040: return ""
+        except OSError: pass
+        return "it needs .NET Framework 4.8 (part of Windows 10 since 2019, and of Windows 11)"
+    return ""
+
+def live_version():
+    """the version installed here, or '' """
+    if not LIVE_APP.exists(): return ""
+    if not IS_MAC: return load_json(LIVE_REC, {}).get("version") or "0"
+    import plistlib
+    try: return plistlib.loads((LIVE_APP / "Contents/Info.plist").read_bytes()).get("CFBundleShortVersionString", "0")
+    except (OSError, ValueError): return "0"
+
+def live_newer():
+    num = lambda v: [int(x) for x in re.findall(r"\d+", v or "0")]
+    return num(live_offer()) > num(live_version())
+
+def live_running():
+    """whether the copy setup put in runs (Windows: a program's own file can't be opened for writing while it does)"""
+    if IS_MAC: return bool((r := run(["pgrep", "-x", "PulseWiseLive"])) and r.returncode == 0)
+    if not LIVE_APP.exists(): return False
+    try:
+        with open(LIVE_APP, "r+b"): return False
+    except OSError: return True
+
+def live_start(*args):
+    """run the app outside the Claude app's own bubble, so its login entry lands where Windows reads it"""
+    if IS_MAC: return run(["open", str(LIVE_APP)])
+    line = " ".join([f'"{LIVE_APP}"', *args]).replace("'", "''")
+    return run(["powershell", "-NoProfile", "-Command",
+                f"Invoke-CimMethod Win32_Process Create -Arguments @{{CommandLine='{line}'}} | Out-Null"])
+
+def live_quit():
+    """close the running copy, and wait until it has gone: True when none runs"""
+    if not live_running(): return True
+    run(["pkill", "-x", "PulseWiseLive"]) if IS_MAC else run([str(LIVE_APP), "--quit"])
+    for _ in range(25):
+        if not live_running(): return True
+        time.sleep(0.2)
+    return False
+
+def live_save(**kw):
+    LIVE_REC.parent.mkdir(parents=True, exist_ok=True)
+    LIVE_REC.write_text(json.dumps({**load_json(LIVE_REC, {}), **kw}, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+def live_put():
+    """put the pack's app in (over an older one, kept in the backup): '' when done, else what went wrong"""
+    part, had = live_part(), live_running()
+    src = LIVE_DIR / part["file"]
+    if not src.exists() or sha(src) != part["sha256"]: return "the app in this setup file is damaged (its fingerprint doesn't match)"
+    if not live_quit(): return "the running copy didn't close: quit PulseWise Live from its menu, then run this again"
+    fresh = not LIVE_APP.exists()
+    top = LIVE_APP if IS_MAC else LIVE_APP.parent
+    if top.exists():
+        b = BACKUP / "pulsewise-live"; b.mkdir(parents=True, exist_ok=True); shutil.move(str(top), str(b / top.name))
+    top.parent.mkdir(parents=True, exist_ok=True)
+    if IS_MAC: run(["ditto", "-x", "-k", str(src), str(top.parent)])      # ditto keeps the app's signature and rights
+    else:
+        try:
+            with zipfile.ZipFile(src) as z: z.extractall(top)
+        except OSError: pass
+    if not LIVE_APP.exists():                                             # the older copy goes back to where it was
+        old = BACKUP / "pulsewise-live" / top.name
+        if old.exists():
+            shutil.rmtree(top, ignore_errors=True); shutil.move(str(old), str(top))
+            if had: live_start()
+        return "unpacking failed" + ("; the older copy is back in place" if LIVE_APP.exists() else "")
+    live_save(choice="yes", version=live_offer())
+    if IS_MAC and (q := run(["xattr", "-p", "com.apple.quarantine", str(LIVE_APP)])) and q.returncode == 0:
+        return ("it is in place, but macOS marks it as downloaded and will block it, as it isn't registered with Apple. The person can allow it "
+                "in System Settings > Privacy & Security > Open Anyway. Don't switch that protection off for them")
+    if fresh or had: live_start()
+    return ""
+
+def live_status():
+    if live_version(): return f"installed ({live_version()})" + (f"; this setup file has {live_offer()}" if live_part() and live_newer() else "")
+    why = live_unfit()
+    if why: return f"not installed ({why})"
+    return "not installed (the person said no; on a yes: sync.py live --live yes)" if load_json(LIVE_REC, {}).get("choice") == "no" \
+        else "not installed, not asked yet (ask the user, then sync.py live --live yes|no)"
+
+def cmd_live(want):
+    """PulseWise Live: its state; yes puts it in and opens it, no is remembered, remove takes it out (to the backup folder)"""
+    if want == "no": live_save(choice="no"); print("PulseWise Live: left out, and not asked again. To get it later: sync.py live --live yes"); return 0
+    if want == "remove":
+        if not LIVE_APP.exists(): live_save(choice="no"); print("PulseWise Live: not installed here"); return 0
+        if not live_quit(): print("PulseWise Live didn't close: quit it from its menu, then run this again"); return 1
+        if IS_WIN: live_start("--uninstall-login"); time.sleep(2)
+        top = LIVE_APP if IS_MAC else LIVE_APP.parent
+        b = BACKUP / "pulsewise-live"; b.mkdir(parents=True, exist_ok=True); shutil.move(str(top), str(b / top.name))
+        live_save(choice="no", version=""); print(f"PulseWise Live: removed (moved to {b})"); return 0
+    if want == "yes":
+        why = live_unfit() or ("" if not live_version() or live_newer() else "already here, as new as this setup file's")
+        why = why or live_put()
+        if why: print("PulseWise Live:", why); return 0 if live_version() else 1
+    print("PulseWise Live:", live_status()); return 0
+
+def live_update():
+    """an install run: a copy put in on a yes follows the pack's newer version"""
+    if live_version() and not live_unfit() and live_newer(): print("PulseWise Live:", live_put() or f"updated to {live_offer()}")
 
 def cmd_tools(want, set_aside=False):
     """the three tools: show where each comes from; with --install (git edition), put the ticked ones in from GitHub"""
@@ -1214,6 +1342,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if OWNER_PC and EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
     print(f"installed/updated {n} files (backups: {BACKUP if BACKUP.exists() else 'none needed'})")
     refresh_tools()
+    live_update()
     kept_report()
     only_here_report(old)
     vu = CLAUDE / "skills/video-use"
@@ -1342,7 +1471,7 @@ def cmd_earshot():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["check", "install", "cleanup", "unlock", "strip-owner", "tools", "earshot", "news"])
+    ap.add_argument("mode", choices=["check", "install", "cleanup", "unlock", "strip-owner", "tools", "live", "earshot", "news"])
     ap.add_argument("--project", help="optional: a project folder whose old leftovers (cut-out venv, tool copies, skill zips) to clean up or reuse")
     ap.add_argument("--cutout-env", action="store_true", help="also build ~/.claude/venvs/cutout and fetch the BiRefNet HR model")
     ap.add_argument("--parakeet", action="store_true", help="also install Parakeet TDT 0.6B v3 for hyperframes / local-transcribe (~640 MB)")
@@ -1356,6 +1485,7 @@ if __name__ == "__main__":
     ap.add_argument("--owner-code", help="the owner's code, exactly as they gave it: opens their own edition (owner.bin)")
     ap.add_argument("--zip", help="strip-owner: the setup zip this folder came from")
     ap.add_argument("--install", help="tools: the tools to install from GitHub, comma-separated (folio, pulsewise, markroom)")
+    ap.add_argument("--live", choices=["yes", "no", "remove"], help="live: PulseWise Live, the optional pill on the screen (ask the user)")
     ap.add_argument("--move", action="append", default=[], help="cleanup: move this listed 'ask' item to the backup (only on the person's yes)")
     ap.add_argument("--set-aside", action="store_true", help="tools --install: also set aside a tool folder with the person's changes (only on their yes)")
     a = ap.parse_args()
@@ -1365,6 +1495,7 @@ if __name__ == "__main__":
     if a.mode == "unlock": sys.exit(0 if MANIFEST.get("edition") == "personal" else 1)   # the message above says which
     if a.mode == "strip-owner": sys.exit(cmd_strip_owner(a.zip))
     if a.mode == "tools": sys.exit(cmd_tools(a.install, a.set_aside))
+    if a.mode == "live": sys.exit(cmd_live(a.live))
     if a.mode == "earshot": sys.exit(cmd_earshot())
     if a.mode == "news": sys.exit(cmd_news())
     if a.higgsfield: OPT_CHOICE["higgsfield"] = a.higgsfield == "yes"

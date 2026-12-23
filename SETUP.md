@@ -226,6 +226,15 @@ GitHub, or not installed.
   (`/plugin marketplace add Zoke-Hub/claude-tools`, then `/plugin install <tool>@zoke`, user scope).
   New chats load them. A tool folder with the user's changes is never replaced: the command says so and installs
   nothing on top; on the user's yes, `--set-aside` moves the folder to the backup first.
+- **PulseWise Live (optional).** Where PulseWise is installed, `PY sync.py tools` or `PY sync.py live` also says whether
+  its companion app can be offered. When it says "not asked yet", ask the user, with no as the default: "Also install
+  PulseWise Live, a small app that shows PulseWise's progress in a pill on your screen (at the top on a Mac, bottom left
+  on Windows)? It isn't registered with Apple or Microsoft, so your computer may warn about it the first time it opens."
+  Then run `PY sync.py live --live yes` or `--live no`. A no is remembered, so an update doesn't ask again. A yes puts it
+  in `~/Applications` (Mac) or `~/.claude/apps` (Windows) and opens it; opening at login stays off until the user turns
+  it on in the app's menu. `install` updates an installed copy. If the computer blocks it, tell the user how to allow it;
+  never switch a protection off for them. When the user removes PulseWise, offer to remove the app too:
+  `PY sync.py live --live remove`.
 - **What each needs:** MarkRoom: Node, Python 3.10+ with Pillow (the shared cut-out venv has it), ffmpeg, and a
   claude.ai account whose artifacts allow a database, comments and file uploads. PulseWise and Folio: the Claude desktop
   app; Folio Claude Code 2.1.308 or newer, and its summaries use Haiku on the user's own usage.
@@ -349,6 +358,7 @@ In `~/.claude/skills`: abilities Claude loads when a task needs them.
 - Click a segment to open its own bar. Claude counts its own work on each point, so the bar fills from real counts; background jobs (renders, agents, scripts) each get a bar under Tracks, long scripts report real counts through `~/.claude/progress/progress.py`, and servers or watchers left running stay off the bar.
 - Other pulses shows the other chats open on this computer (local ones, from any project), marked "needs input" in amber when one is waiting on you. Done lists what finished and how long it took, and Nudge reminds Claude to bring its task list and counts up to date.
 - It runs by itself and uses very little Claude usage: a few short notes to Claude (its counts, a new list's estimate), and a Haiku call for a name too long for the bar.
+- **PulseWise Live** (optional app: <installed | not installed>): the same progress in a small pill on the screen, for every working chat at once; hover to see them all, click one to open it.
 
 **Folio** (a mod: new chats in the Claude desktop app, Claude Code 2.1.308 or newer)
 

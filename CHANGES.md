@@ -3,6 +3,16 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-23.073708 · version 2026-12-23.073708
+
+- **New skill figure-drawing:** people, hands, heads and poses drawn in code come out right: pose first, measured against a
+  reference, checked side by side before you see them. It never sets the look.
+- **Two new rules:** a held object follows the hand that holds it (near hand in front of the body, far hand behind), and a
+  drawing is never squeezed to show it turning.
+- **PulseWise Live (optional):** a small app that shows PulseWise's progress in a pill on the screen: on Windows,
+  and on a Mac where the setup file carries its Mac version.
+  Setup asks, with no as the default. It isn't registered with Apple or Microsoft, so the computer may warn about it.
+
 ## Build 2026-12-22.101201 · version 2026-12-22.101201
 
 - **Checking cuts:** loudness alone can miss a word's soft ending, so the house note now says to listen for the voice itself, leave

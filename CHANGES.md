@@ -3,7 +3,13 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
-## Build 2026-12-24.082508 · version 2026-12-24.082508
+## Build 2026-12-24.093449 · version 2026-12-24.093449
+
+- **Renders are protected:** a small check now stops Claude when a command would delete a render or preview for good. Copying,
+  moving and the Trash or Recycle Bin still work. Setup adds it on Windows and Mac; delete `~/.claude/hooks/keep-renders.py`
+  to turn it off.
+
+## Build 2026-12-24.082800 · version 2026-12-24.082800
 
 - **First stills:** where a video has no set look yet, the first stills differ in style, styles are never ranked against each
   other, and a look that is set stays as it is.

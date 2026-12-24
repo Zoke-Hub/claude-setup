@@ -10,7 +10,9 @@ Save every render as its own file, drafts and previews included, and never delet
 - Number outputs `rNN_<what>` (r01, r02, …) and add one line per render to the `RENDERS.md` in the folder the renders are in (number, date, what
   changed, settings).
 - Preview stills are numbered too.
-- Never run `rm` on render outputs. For one-off ffmpeg exports or frame grabs the user will see, use new filenames
+- Never run `rm` on render outputs. A hook (`~/.claude/hooks/keep-renders.py`) stops a command that would; it reads the
+  command, so it catches slips, not every way a script could delete a file. When the user asks for a render to go, send it
+  to the Trash or Recycle Bin. For one-off ffmpeg exports or frame grabs the user will see, use new filenames
   rather than `-y` over an existing deliverable.
 - Scratch frames in a scratch folder are fine to overwrite.
 - **Handoff notes are versions too.** Give each handoff (the note that lets a new chat carry on the work) a dated name,

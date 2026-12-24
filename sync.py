@@ -200,6 +200,7 @@ LANG_TEXT = {
 }
 HOOK_SH = "block-elevenlabs-transcription.sh"     # macOS / Linux: bash + jq
 HOOK_PY = "block-elevenlabs-transcription.py"     # Windows: same rules in Python, also covers the PowerShell tool
+RENDERS_PY = "keep-renders.py"                      # both: stops a command that deletes renders for good
 PATCH = "extras/video-use-windows-paths.patch"
 # skill folders with no SKILL.md of their own that belong where they are: video-use (a clone) and the Claude app's own
 # synced-skills folder, which clean-up never lists
@@ -775,6 +776,10 @@ def merged_settings(cur):
                     if not ("block-elevenlabs-transcription" in json.dumps(h) and h != want)]
         s.setdefault("env", {}).setdefault("PYTHONUTF8", "1")      # video-use's helpers print and write non-ASCII
     if not any("block-elevenlabs-transcription" in json.dumps(h) for h in hooks): hooks.append(want)
+    if (CLAUDE / "hooks" / RENDERS_PY).exists() and RENDERS_PY not in json.dumps(hooks):   # deleted here: it stays off
+        # run through a one-liner: Python's own "no such file" exit is 2, which would block every command if the file went
+        hooks.append({"matcher": "Bash|PowerShell", "hooks": [{"type": "command", "command": sys.executable, "timeout": 10, "args": [
+            "-I", "-c", "import os, runpy, sys; p = sys.argv[1]; os.path.exists(p) and runpy.run_path(p, run_name='__main__')", str(CLAUDE / "hooks" / RENDERS_PY)]}]})
     plugin_dirs(s, MODS)                                           # each mod this pack carries loads in every chat from its folder
     return s
 
@@ -848,6 +853,11 @@ def tool_report(project):
     hub = Path(os.environ.get("HF_HOME", HOME / ".cache/huggingface")) / "hub"
     for m in MODELS:
         add("model " + m, (hub / ("models--" + m.replace("/", "--"))).exists(), "fetched by --cutout-env (about 450 MB)")
+    kr = CLAUDE / "hooks" / RENDERS_PY
+    if kr.exists():
+        codes = [r.returncode if (r := run([sys.executable, "-I", str(kr)], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "cwd": "/w"}))) else None
+                 for c in ("rm Renders/r01_a.mp4", "ls Renders")]
+        add("hook stops deleting renders", codes == [2, 0], "")
     hk = CLAUDE / "hooks" / (HOOK_PY if IS_WIN else HOOK_SH)       # test the one this OS registers
     runner = [sys.executable, str(hk)] if IS_WIN else ["bash", str(hk)]
     if hk.exists() and (IS_WIN or (which("jq") and which("bash"))):
@@ -944,6 +954,7 @@ def compare():
     sp = CLAUDE / "settings.json"
     s = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
     if "block-elevenlabs-transcription" not in json.dumps(s.get("hooks", {})): differ.append(str(sp) + "  (ElevenLabs hook not registered)")
+    if (CLAUDE / "hooks" / RENDERS_PY).exists() and RENDERS_PY not in json.dumps(s.get("hooks", {})): differ.append(str(sp) + "  (the renders block isn't registered)")
     if mods_off(s): differ.append(str(sp) + f"  (mods not loaded: env CLAUDE_CODE_PLUGIN_DIRS doesn't name {', '.join(mods_off(s))})")
     for name in MANIFEST.get("retired_skills", []):
         if (CLAUDE / "skills" / name).exists(): differ.append(str(CLAUDE / "skills" / name) + "  (retired skill still installed; install removes it)")

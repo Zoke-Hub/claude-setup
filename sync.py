@@ -265,7 +265,8 @@ def changed_here(rel, d):
     """the copy at d was changed on this computer after a setup file wrote it: it stays, and the new one is parked. The
     owner's edition has no fingerprints of earlier packs' owner files, so it can tell only where the last install recorded
     the path; anything else it updates as before (with a backup)"""
-    return not known(rel, sha(d)) and (not OWNER_ED or rel in REC.get("files", {}) or rel in HANDED)
+    was_seed = rel.startswith(tuple(f"skills/{s}/" for s in MANIFEST.get("once_seeds", [])))   # each computer had its own copy: never recorded
+    return not known(rel, sha(d)) and (not OWNER_ED or rel in REC.get("files", {}) or rel in HANDED or was_seed)
 
 UPSTREAM = MANIFEST.get("upstream", {})          # every version a downloaded skill's maker published: {path: {git blob: time}}
 UPSTREAM_PINS = MANIFEST.get("upstream_pins", {})  # each such skill's pinned commit time

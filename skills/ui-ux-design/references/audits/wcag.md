@@ -2,6 +2,9 @@
 
 # WCAG Accessibility Audit
 
+*`scripts/check_page.mjs` measures contrast, names and labels, headings, language, zoom, reflow at 320 px, target size and
+focus rings (Step 2 and part of Step 3); what it can't see is the rest of Step 3.*
+
 This audit is a comprehensive **web accessibility evaluation** using the **Web Content Accessibility Guidelines (WCAG) 2.1 and 2.2** standards, ensuring digital products are usable by people with disabilities.
 
 WCAG is the international standard for web accessibility. WCAG 2.2 is a W3C Recommendation and was approved as ISO/IEC 40500:2025; WCAG 3 is still a working draft and should not be used as a conformance target.

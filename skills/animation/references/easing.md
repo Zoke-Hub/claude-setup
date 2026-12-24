@@ -2,7 +2,11 @@
 # Animation easing: rules for motion graphics
 
 Rules learned on client reels and approved by the user. Apply them to every animated graphic unless a brief says
-otherwise. The look of entrances is summarised in `references/house/motion-rules.md`; this file holds the full rules.
+otherwise. This file holds all of them: what the house notes on motion, voiceover timing, the first frame and spacing say is
+in here (sections 2, 5, 9), so none of those needs opening too.
+
+In a HyperFrames scene, `scripts/house_motion.js` already does what is marked **(helper)** below: call it instead of writing
+it (`building-a-scene.md`). In anything else, build it as described.
 
 
 ## 1. The house curve
@@ -47,7 +51,7 @@ Never use overshoot, bounce or elastic: the user rejected them, along with out-o
 ## 2. Timing
 
 - **25 fps, always.** Do not change the frame rate to get smoothness. Smoothness comes from the curve plus frame-exact rendering: seek the scene to `i / 25` for every output frame.
-- **Durations ×1.5, minimum 0.75 s.** The curve front-loads the move, so durations written for an in-out ease look rushed. Have the timing helper apply `d × 1.5` (min 0.75 s) automatically.
+- **Durations ×1.5, minimum 0.75 s.** The curve front-loads the move, so durations written for an in-out ease look rushed. **(helper)**
 
   Typical durations as written in scene code (×1.5 on screen):
 
@@ -59,9 +63,17 @@ Never use overshoot, bounce or elastic: the user rejected them, along with out-o
   | count-up | 1.6 |
   | highlight | 0.7–1.3 |
 
-- **Sync to the voice.** Cue times are written in A-roll seconds, taken from word-level timestamps (the `local-transcribe` skill). An element starts on its word.
+- **Sync to the voice.** Under a voiceover, transcribe it first (word-timed, locally: the `local-transcribe` skill) and take
+  every time from it, in A-roll seconds; `scripts/beats.py` turns words into beat frames. Keep the transcript with the animation.
+  - A name or label lands on its spoken word, not before the sentence and not after it.
+  - A title starts about 0.4 s before its word, so it has finished unfolding as the word is heard.
+  - Things said in quick succession (a list of places) can come in as one overlapping burst over those words.
+  - A pause in the read is a hold. If the voiceover is re-cut, retime the beats to the new words; never stretch the old timing.
   - When the user asks for things to arrive earlier, shift the cue. Example: "circles appear 0.5 s early" means cue = word start − 0.5.
-- **Scene start on a cut.** Begin entrances 0.2–0.35 s *before* the scene's first frame, so the first frame after the cut already shows content and is never blank.
+- **The first frame is never empty.** Frame 0 already shows the shot taking shape: the title, a chart's axes and labels, the
+  main objects, a first part of the data. Begin entrances 0.2–0.35 s *before* the scene's first frame, or take a moment early
+  in the build where the layout reads and stretch only the opening, so the first voiceover beat and everything after it keep
+  their frames. A short push-in can open the shot when the user asks for one.
 - **Scene start mid-shot.** A hard cut, with the first frame already built. No wipes unless the user asks for one or the video's style works with it; then a circle wipe opens from the centre over the A-roll: clip the **whole stage** to the wipe circle, not just the background. Otherwise headers and other elements show over the presenter before the wipe reaches them.
 - **Scene end.** Graphics end on an A-roll cut with a hard cut. No exit animation is needed at a cut.
 
@@ -70,16 +82,16 @@ Never use overshoot, bounce or elastic: the user rejected them, along with out-o
 
 **Titles and single words unfold word by word from their baseline.** Each word starts as a flat line sitting on its
 baseline and opens upward to full height: scale from about **58 % wide × 0 % tall to 100 %**, with opacity
-0 → 100 %, on the default curve. Stagger is **~0.045 s** per word.
+0 → 100 %, on the default curve. Stagger is **~0.045 s** per word. **(helper)**
 
 **Paragraphs unfold line by line** the same way: each line from about **40 % × 0 % to 100 %**, a quick start and a
-soft settle, stagger **~0.1–0.15 s** per line (or ~0.018–0.03 s per word when a paragraph is split by word).
+soft settle, stagger **~0.1–0.15 s** per line (or ~0.018–0.03 s per word when a paragraph is split by word). **(helper)**
 
 - Set `transform-origin` to the baseline (bottom of the line box), so the text grows up from where it sits.
 - **Text scales only while it enters.** The unfold must end at exactly scale 1 with the transform removed; text never
   scales after it has landed (see section 4).
-- Each word (or line) is its own `inline-block` span. A small helper should walk the DOM and wrap every word at any
-  depth.
+- Each word (or line) is its own `inline-block` span, at any depth of the text.
+- **Typewriters** reveal letters without fading each one in.
 
 Splitting rules:
 - Do **not** put word spans directly inside a `display:flex` box. Flex items drop the spaces between them, so "30 min" becomes "30min". Wrap the text in a `<div>` first.
@@ -95,7 +107,7 @@ The user saw text "wiggle slightly after it animates in". There were three cause
 | Cause | Fix |
 |---|---|
 | Labels inside circles were scaled with the circle, so they re-rasterised during the long settle | Labels are **separate fixed-width boxes** placed over the circle and centred on whole pixels. They are never children of a scaling element. |
-| Fractional `translateY` or scale during the settle (sub-pixel text) | The transform helper **rounds translations to whole pixels**, snaps the scale to exactly 1 above 0.998, and returns `none` once landed |
+| Fractional `translateY` or scale during the settle (sub-pixel text) | **(helper)** **Round translations to whole pixels**, snap the scale to exactly 1 above 0.998, transform `none` once landed |
 | Opacity of 0.999 or a blur of 0.03 px keeps the layer alive | Snap opacity to exactly **1** above 0.996; quantise blur to 0.25 px and set it to `none` when sharp |
 
 More rules:
@@ -115,7 +127,7 @@ geometricPrecision`. A camera on a CSS-transformed div with `will-change: transf
 bitmap; don't use it for text.
 
 - **Any text that moves, scales or sits inside a moving camera group is outlined into SVG paths at build time**, with
-  `scripts/outline_text.cjs` (fontkit, kerning and ligatures applied; usage in its header). It writes
+  `scripts/outline_text.cjs` (fontkit, kerning and ligatures applied; usage in its header; `--words` for word-by-word builds). It writes
   `window.GLYPHS[key] = {d, adv, upm, asc, desc}` in font units; place each with
   `<path d=… transform="translate(x y) scale(size/upm, -size/upm)">`, anchors from `adv`.
 - Live text is fine only in a frame that never moves.
@@ -123,22 +135,23 @@ bitmap; don't use it for text.
 - The outlines are for the browser render only: an After Effects export keeps live text, as its rules say.
 - Check: step through a few frames of the move at 100 %: text and drawing move together, no 1 px hops.
 
-**Verify before every render:**
-- A DOM check of every word on every frame: once a word has landed (opacity 1, no transform), its box, opacity and blur must not change until it fades out. Expected result: "0 words move after landing" for every scene.
-- A pixel check of the last 1.6 s of each scene: only intentional graphic motion may remain (a ring that "breathes", drifting dots).
+**Verify before every render:** `scripts/check_motion.cjs <project>` reads every word on every frame ("0 words move after
+landing") and names live text that travels. Where the page isn't HyperFrames, do the same by hand: once a word has landed its
+box, opacity and blur don't change until it fades out, and in the last 1.6 s of a scene only intended motion remains.
 
 
 ## 5. Photos, pieces, lines and the camera
 
 Photos and pieces **slide in from some distance, often turning a little as they land, on a strong ease-out**
 (`cubic-bezier(0, 0, 0, 1)` or close: they leave at full speed and spend the move settling), about 15–30 frames. A
-fade on the same span is the base; a style may cut them in with the motion and no fade. Several pieces are staggered
+fade on the same span is the base; a style may cut them in with the motion and no fade. **(helper)** Several pieces are staggered
 (background, then the main photo, then side pieces, then small props); the stagger and the length come from the
 voiceover and the time the frame has. Some can slide out from behind a photo. Photos may scale during a camera push.
 Grade each picture (curves, levels, tint) so pieces from different sources sit together on the paper.
 
 **Lines draw on** wherever there is a line (stems, rings, rules, routes, axes): a draw of 14–30 frames that eases into
-its end (about `cubic-bezier(0.4, 0, 0.2, 1)`; long routes can settle longer).
+its end (about `cubic-bezier(0.4, 0, 0.2, 1)`; long routes can settle longer). **(helper)** An axis can grow in steps as the story
+covers more of it.
 
 **A growing line keeps its shape at its moving tip, and what rides on the tip is fixed to it** (user, across projects:
 a connector's tip that tapers and fades as it extends; an arrow whose head lagged its line). While a line extends, it
@@ -156,23 +169,30 @@ parented to the tip, so it can never lag, lead or leave a gap. How:
 
 **Camera moves** start gently and settle long (about `cubic-bezier(0.47, 0, 0.26, 1)`); a push-in on a frame can be an
 even S-curve (about `cubic-bezier(0.68, 0, 0.31, 1)`). Frame tight; no zoom-out dip mid-pan; two moves in a row become
-one curved move; a slight drift on the first frame rather than a dead-still one; a section change can be a cut.
+one curved move; a slight drift on the first frame rather than a dead-still one; a section change can be a cut. Each move is one
+smooth move from start to end: the camera holds or jumps only between two voiceover pieces or at a cut.
+
+- **Keep it flowing across a frame change:** what's on the next stop starts while the camera is still arriving.
+- **Each frame shows only its own elements:** nothing of the previous stop's content is in view; only background carries across.
+- **Texture lies on the world plane:** the paper texture moves and zooms with the camera, just above the background paper and
+  under the pieces, and covers the frame at every framing. The project's finish (grain, Posterize Time) is in the preview too:
+  `ae-finishing-pass.md`.
 
 These numbers are starting points: pick each move's curve and length for that move and its voiceover.
 
 ## 6. Highlighter (paper lines)
 
-- **A solid bar wipes across the phrase**, one continuous bar per text line, not word-by-word fills. Per-word fills made the sweep step.
+- **(helper)** **A solid bar wipes across the phrase**, one continuous bar per text line, not word-by-word fills. Per-word fills made the sweep step.
 - The bars are measured with `getClientRects()` of the highlight span, **after** the words are split, because splitting can change the line breaks.
 - The sweep runs across the total length of all lines on the same curve. A soft leading edge (about 22 px) appears only on the bar that is still filling.
-- The bar sits behind the text, about 80% of the line height, starting about 13% from the top. Its colour comes from the project's palette; the text under it can turn from dark to light as the bar passes.
+- The bar sits behind the text, about 80% of the line height, starting about 13% from the top. A style can give it a crooked, roughened edge. Its colour comes from the project's palette; the text under it can turn from dark to light as the bar passes.
 - Give sweeps enough time to glide: about 1.0–1.5 s written (×1.5 on screen) for a 60-character phrase. Cue the sweep on the spoken words.
 - Use a highlight only where there is a lot of text, to pull attention to one word or line.
 
 
 ## 7. Numbers and counters
 
-- Count up on the same curve: fast at first, then a long settle on the final value.
+- **(helper)** Count up on the same curve: fast at first, then a long settle on the final value.
 - Use **fixed-width digit slots** (the widest digit's width) so digits don't jitter while they change. Keep the decimal point fixed. When a tens digit appears, it grows to the left.
 - Keep the number on screen as the hero, then FLIP it into its place in the next chart.
 - Time any colour change on the number to when a wipe reaches it.
@@ -188,11 +208,16 @@ These numbers are starting points: pick each move's curve and length for that mo
 - **Swaps and paths**: items travel along a small arc (e.g. two items swapping places) with a 0.028 s stagger.
 
 
-## 9. Checklist before sending a preview
+## 9. Spacing on the frame
 
-1. Every move has a calm curve picked for that move. Search the scene code for any bounce, elastic or overshoot easing.
-2. Titles unfold word by word and paragraphs line by line from the baseline, landing at exactly scale 1; no text sits inside a scaling element.
-3. The text-wiggle check reports 0 for every scene, and every text under a camera move or slow scale is outlined to paths (section 4).
-4. Contact sheets of each scene look right: no blank first frame on a cut, no element showing over the A-roll before a wipe.
-5. The render is 25 fps and frame-exact.
-6. On-screen figures and quotes trace back to the source document.
+Decide the groups first (a label with its value, a title with its subtitle, a chart with its caption). Every gap comes from one
+small fixed scale; the gap between groups is always clearly larger than any gap inside them (two steps apart is a good start),
+and the same kind of gap has the same value across the whole piece.
+
+
+## 10. Before sending a preview
+
+`check_motion.cjs` (or `check_render.py` on a finished video) covers the first frame, still text, uncovered edges, the frame rate
+and the beats. Then look at one contact sheet of each scene for what no script sees: a curve that suits each move (no bounce,
+elastic or overshoot), nothing showing over the A-roll before a wipe, spacing, and figures and quotes that trace back to the
+source.

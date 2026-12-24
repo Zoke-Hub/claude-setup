@@ -3,6 +3,18 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-24.233717 · version 2026-12-24.233717
+
+- **Transcripts:** `local-transcribe` reads a clip out, finds every take of a line with its cut points on the real sound, cuts a voiceover
+  piece with its word times, and checks a script against what was said. Transcripts themselves are as before. An update now brings this skill up to date too;
+  a copy you changed yourself stays yours.
+- **Interface reviews:** `ui-ux-design` has a page check: stills at several widths, light and dark, with contrast, text and button sizes
+  measured. Its longest notes are split, so a review opens one short file.
+- **Animation:** a HyperFrames scene starts with the house moves in it, and every frame is checked for drifting text, an empty first frame
+  and beats that miss their word. `frames_sheet.py` puts frames of videos, or stills, on one captioned sheet.
+- **Logo recreation:** finding a mark's symmetry is about 3.5 times faster, and `--order 1` works for lopsided marks.
+- **MarkRoom:** a long video goes on a board after one encode instead of up to four.
+
 ## Build 2026-12-24.180430 · version 2026-12-24.180430
 
 - **Video rules in their own file:** the rules only video work needs moved from CLAUDE.md to `~/.claude/rules/video.md`. Claude

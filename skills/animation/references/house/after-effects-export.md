@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-The full working guide is `references/after-effects.md`.
+The working guide is `references/after-effects.md`: it holds everything below and more, so read that one for a job; this note keeps the reasons.
 
 When an animation is moved to After Effects (usually a generated ExtendScript `.jsx` that builds the project):
 

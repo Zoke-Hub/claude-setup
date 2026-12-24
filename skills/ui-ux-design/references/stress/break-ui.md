@@ -2,6 +2,9 @@
 
 # Breaking UI
 
+*Phase 4 at every width, light and dark, is one `scripts/check_page.mjs` call per data set; `--longer` adds translated-length
+labels on top. Neither replaces the worst-case data itself.*
+
 An adversarial pass. It does ONE thing: take a piece of UI that looks right with demo data, find the realistic worst case for every value it renders, put both datasets behind a toggle, and report what broke. It does not redesign the component, critique its taste (that's `references/interaction/design-engineering.md`), or review its motion (that's `references/motion-cleanup/review.md`).
 
 ## Operating Posture

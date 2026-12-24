@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-How things enter and move in every motion graphic. The `references/easing.md` skill holds the full technical rules
+How things enter and move in every motion graphic. `references/easing.md` holds the full technical rules
 (25 fps, durations, the no-wiggle checks, splitting text, counters); this note is the look.
 
 - **Titles and single words** unfold **word by word from their baseline**: each word starts as a flat line on the
@@ -50,7 +50,7 @@ How things enter and move in every motion graphic. The `references/easing.md` sk
 
 **Why:** these are the user's settled decisions for how motion should feel: calm, precise entrances with curves chosen per move.
 
-**How to apply:** read this and `references/easing.md` before the first tween. If a project's brief or reference
+**How to apply:** `references/easing.md` holds these with the numbers; read that one before the first tween. If a project's brief or reference
 says otherwise, the brief wins for that project. Related: [[reference-study-scope]].
 
 **From studying finished After Effects comps (2026-10-30):** entrances travel further and settle longer than a small rise,

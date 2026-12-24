@@ -1,5 +1,5 @@
 """Shared helpers for the logo-recreation scripts. Needs only pillow + numpy (+ Chrome for rendering).  (logo-recreation by Zoke)"""
-import json, math, os, shutil, subprocess, sys
+import math, os, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, PngImagePlugin
@@ -29,7 +29,8 @@ def sample(im, xs, ys):
     xs = np.clip(xs, 0, w - 1.001); ys = np.clip(ys, 0, h - 1.001)
     x0 = np.floor(xs).astype(int); y0 = np.floor(ys).astype(int)
     fx = (xs - x0)[..., None]; fy = (ys - y0)[..., None]
-    return im[y0, x0] * (1 - fx) * (1 - fy) + im[y0, x0 + 1] * fx * (1 - fy) + im[y0 + 1, x0] * (1 - fx) * fy + im[y0 + 1, x0 + 1] * fx * fy
+    flat = im.reshape(-1, im.shape[2]); i = y0 * w + x0; at = lambda j: flat.take(j, axis=0)      # take: far quicker than im[y, x]
+    return at(i) * (1 - fx) * (1 - fy) + at(i + 1) * fx * (1 - fy) + at(i + w) * (1 - fx) * fy + at(i + w + 1) * fx * fy
 
 def symmetrise(im, cx, cy, R, order, N, half):
     """Average the `order` rotated copies of im about (cx, cy). Output is N x N covering +-half*R."""

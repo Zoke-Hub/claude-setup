@@ -3,6 +3,8 @@
 
   python3 local_transcribe.py <video|folder> [...] [--edit-dir DIR] [--language CODE]
                               [--engine auto|parakeet|whisper] [--whisper-model large-v3] [--audio-track N] [--force]
+                              [--read]      # also print what is said, as timed lines
+                              [--from S --to S]   # only this stretch; times stay the file's own, saved as <stem>.S-S.json
 
 Output: <edit_dir>/transcripts/<video_stem>[.trackN].json (edit_dir defaults to <video_parent>/edit), the same path and
 layout video-use's own Scribe helper wrote: {"language_code", "text", "words": [{"type": "word"|"spacing", "text",
@@ -45,13 +47,14 @@ def run(cmd, **kw):
     return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
-def transcript_path(edit_dir: Path, video: Path, track: int) -> Path:
-    """Same naming as video-use's transcribe.py, so its cache and helpers find the file."""
-    return edit_dir / "transcripts" / f"{video.stem}{'' if track == 0 else f'.track{track}'}.json"
+def transcript_path(edit_dir: Path, video: Path, track: int, part: tuple | None = None) -> Path:
+    """Same naming as video-use's transcribe.py, so its cache and helpers find the file; a stretch adds its times."""
+    stretch = f".{part[0]:g}-{part[1]:g}" if part else ""
+    return edit_dir / "transcripts" / f"{video.stem}{'' if track == 0 else f'.track{track}'}{stretch}.json"
 
 
-def extract_audio(video: Path, dest: Path, track: int) -> None:
-    r = run(["ffmpeg", "-y", "-i", video, "-map", f"0:a:{track}", "-vn", "-ac", "1", "-ar", "16000",
+def extract_audio(video: Path, dest: Path, track: int, part: tuple | None = None) -> None:
+    r = run(["ffmpeg", "-y", *(["-ss", part[0], "-t", part[1] - part[0]] if part else []), "-i", video, "-map", f"0:a:{track}", "-vn", "-af", "aresample=async=1:min_hard_comp=0.005:first_pts=0", "-ac", "1", "-ar", "16000",
              "-c:a", "pcm_s16le", dest])
     if r.returncode:
         last = (r.stderr.strip().splitlines() or ["no output"])[-1]
@@ -175,22 +178,28 @@ def to_video_use(raw: list, gaps: list, language: str | None, result: dict, vide
 
 
 def transcribe_one(video: Path, edit_dir: Path, engine: str, language: str | None, model: str, track: int,
-                   force: bool) -> Path:
-    out = transcript_path(edit_dir, video, track)
+                   force: bool, part: tuple | None = None) -> Path:
+    out = transcript_path(edit_dir, video, track, part)
     if out.exists() and not force:
         print(f"cached: {out}")
+        made_from = Path(json.loads(out.read_text(encoding="utf-8")).get("source") or video).name
+        if made_from != video.name:             # A001.mp4 and A001.wav share one transcript name
+            print(f"  note: made from {made_from}, not {video.name}; give {video.name} its own --edit-dir")
         return out
     t0 = time.time()
     print(f"transcribing {video.name} ({engine})", flush=True)
     # Windows can briefly lock the folder (a virus scan of the new files); a leftover temp folder is harmless.
     with tempfile.TemporaryDirectory(prefix="local-transcribe-", ignore_cleanup_errors=True) as tmp:
         wav = Path(tmp) / "audio.wav"          # work on a copy: hyperframes writes transcript.json beside its input
-        extract_audio(video, wav, track)
+        extract_audio(video, wav, track, part)
         peak = peak_dbfs(wav)
         if peak < -60:
             raise RuntimeError(f"audio track {track} is silent (peak {peak:.1f} dBFS); try --audio-track")
         result, raw = transcribe_wav(wav, engine, language, model)
         gaps = pauses(wav)
+    if part:                                       # back to the file's own clock
+        raw = [{**w, "start": float(w["start"]) + part[0], "end": float(w["end"]) + part[0]} for w in raw]
+        gaps = [(x + part[0], y + part[0]) for x, y in gaps]
     payload = to_video_use(raw, gaps, language, result, video, track)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")   # ASCII: video-use reads it
@@ -221,8 +230,14 @@ def main() -> None:
     ap.add_argument("--whisper-model", default="large-v3", help="whisper engine only (default large-v3)")
     ap.add_argument("--audio-track", type=int, default=0, help="zero-based audio track, as in video-use")
     ap.add_argument("--num-speakers", type=int, help="accepted for video-use compatibility; ignored (no diarization)")
+    ap.add_argument("--read", action="store_true", help="also print what is said, as timed lines")
+    ap.add_argument("--from", dest="start", type=float, help="transcribe only from here, in seconds (with --to)")
+    ap.add_argument("--to", type=float, help="and up to here")
     ap.add_argument("--force", action="store_true", help="re-transcribe even if the transcript exists")
     a = ap.parse_args()
+    part = (a.start or 0.0, a.to) if a.to is not None else None
+    if (a.start is not None and part is None) or (part and part[1] <= part[0]):
+        sys.exit("--from and --to go together, the end after the start")
 
     lang = a.language.lower().split("-")[0].split("_")[0] if a.language else None
     engine = a.engine
@@ -232,10 +247,18 @@ def main() -> None:
         print(f"warning: Parakeet doesn't cover '{lang}'; use --engine whisper", file=sys.stderr)
 
     failed = 0
-    for f in collect(a.inputs):
+    files = collect(a.inputs)
+    for n, f in enumerate(files, 1):
+        if len(files) > 1:
+            print(f"{n}/{len(files)}", end=" ", flush=True)
         try:
-            transcribe_one(f, (a.edit_dir or f.parent / "edit").resolve(), engine, lang, a.whisper_model,
-                           a.audio_track, a.force)
+            out = transcribe_one(f, (a.edit_dir or f.parent / "edit").resolve(), engine, lang, a.whisper_model,
+                           a.audio_track, a.force, part)
+            if a.read:
+                from transcript_words import load, sentences, stamp, utf8
+                utf8()
+                for line in sentences(load(out)["words"], 0.5):
+                    print(f"[{stamp(line[0]['start'])}-{stamp(line[-1]['end'])}] {' '.join(w['text'] for w in line)}")
         except Exception as exc:  # keep going through a folder; report at the end
             failed += 1
             print(f"FAILED {f.name}: {exc}", file=sys.stderr)

@@ -58,7 +58,7 @@ python $SK/scripts/symmetry.py source.png --radius 85.2 --centre 76,74 --out log
   Every later number is in R, so pick something you can also find in the other sources.
 - The script scores each repeat count from 0 (chance) to 1 (perfect) and picks the highest count that still
   scores well. The real count and its divisors all score high (an 8-fold logo also passes 2 and 4).
-  Below 0.5 it reports no symmetry; text and lopsided marks land around 0.3 to 0.4.
+  Below 0.5 it reports no symmetry; text and lopsided marks usually land around 0.3 to 0.4.
 - It searches for the centre itself. Do not assume the art is centred on its surrounding ring or badge:
   in real logos it can sit 5 to 10 px off, and that alone smears everything. Give `--centre` a rough guess
   when the image holds more than the emblem (a wordmark beside it pulls the search off centre).
@@ -66,7 +66,9 @@ python $SK/scripts/symmetry.py source.png --radius 85.2 --centre 76,74 --out log
 - Look at `sym.png`. Sharp edges mean the centre and count are right. A smear means they are not: pass
   `--centre` or `--order` and try again.
 - With a second source measured using the same R: `symmetry.py --average out.png a/sym.png b/sym.png`.
-- No rotational symmetry (wordmarks, mascots, asymmetric marks): the script says so. Skip the averaging and
+- No rotational symmetry (wordmarks, mascots, asymmetric marks): run it with `--order 1` and `--centre`, which
+  writes the plain enlarged view for the grid at once. Left to search, the script mostly says there is no
+  symmetry, but it can take a lopsided mark for a 3-fold one: `sym.png` then shows overlaid copies. Skip the averaging and
   measure the sharpest source directly, using mirror symmetry and repeated elements wherever they exist.
 
 ## 3. Read the geometry off a grid

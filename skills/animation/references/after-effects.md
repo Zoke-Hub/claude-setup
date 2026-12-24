@@ -4,8 +4,8 @@
 *By Zoke.*
 
 The aim is a project an editor can pick up and finish in After Effects' graph editor: clean, editable, and opening
-with every file found, wherever it is moved. Everything here applies to every project. The house notes behind it:
-`references/house/after-effects-export.md` and `build-ae-export-alongside.md`. If this computer keeps the editor's own AE
+with every file found, wherever it is moved. Everything here applies to every project, and holds everything the two
+house notes say (`house/after-effects-export.md`, `house/build-ae-export-alongside.md`): no need to open them too. If this computer keeps the editor's own AE
 settings in a personal note (its CLAUDE.md Personal section says where), read that too: it adds their measured values,
 presets, fonts and the path to their build framework, and wins over the starting values here.
 
@@ -27,11 +27,12 @@ presets, fonts and the path to their build framework, and wins over the starting
   there; the AE project's folders mirror `Footage/`. The working originals stay where they are.
 - **4K (3840×2160), 25 fps.** When designs are 1080p, every position, size, stroke and font size is × 2.
 - **Everything on whole frames:** every key, layer in / out point, marker, section start and the comp length is a multiple
-  of 0.04 s. Snap times written in seconds; stop the export if anything lands between frames. No roving keys. Time beats
+  of 0.04 s. Snap times written in seconds; stop the export if anything lands between frames, place each
+  section on a whole frame, and merge keys that land on the same one. No roving keys. Time beats
   on whole frames when building the animation in the first place.
 - The segment's voiceover / A-roll goes in for sound only (video off), as the **very bottom layer** of the comp, under the
   paper and everything else, never at the top. Leave out the texture overlay and Posterize Time when the editor adds them
-  (see the finishing pass in section 11).
+  (see `ae-finishing-pass.md`).
 
 ## 3. Layers
 
@@ -75,7 +76,7 @@ Read each move from the animation's own data (start, end, curve) and write exact
 - **A move with an arc** (hop, throw, swing): 2 Position keys on a curved motion path; the arc lives in the spatial
   handles (about a third of the way along, raised 4/3 of the arc's height), the timing in the temporal ease.
 - **Travel along a long curve** / one thing following another: a motion path through as few points as hold the curve within
-  a pixel or two; only the ends eased, the middle keys on whole frames with continuous speed. Follow with keys, not
+  a pixel or two; only the ends eased, the middle keys on whole frames with continuous speed; its rotation along the curve is a few keys at the bends. Follow with keys, not
   expressions (unless the editor asks).
 - **A move already under way at frame 0** (a remapped opening): its 2 keys carry the tail of its curve (split the
   cubic-bezier with de Casteljau and renormalise), not a fresh ease.
@@ -151,85 +152,11 @@ once.
 then Blurriness ≈ 2.8 × σ. Glow, Turbulent Displace and the rest likewise: AE's own effect wherever one does the job.
 
 **Chromatic aberration** (RGB split): AE's VR Chromatic Aberrations, on its own adjustment layer under the finishing layer, never
-baked into footage. Its measured behaviour, properties and browser recipe are with the finishing pass (section on what the editor
-does); the library call is `L.chroma(comp, P, settings)`.
+baked into footage. Its measured behaviour, properties and browser recipe are in `ae-finishing-pass.md`; the library call is `L.chroma(comp, P, settings)`.
 
-## 8. The build framework
+## 8, 9, 10. The build framework, the script runner, ExtendScript pitfalls, why sampled exports go wrong
 
-One framework builds one or more comps per project from each animation's own exporter. Its parts:
-
-- **An exporter per animation** (`<animation>/tools/export_ae.mjs`, Node) reads the animation's scene data and guards the
-  layout numbers it copies from its `index.html` (stops with an error if the HTML changed them), builds a list of layer
-  specs in 4K units, checks every key (whole frames, 2 per move, in order, inside the comp), and writes a part
-  (`parts/<id>.jsx`) holding that data plus the builder code. Builder code is ES3 (guarded: no arrows, let/const,
-  template strings).
-- **A shared ExtendScript library** with one call per job: a comp, text, shape, image, null, audio, marker, keys
-  (cubic-bezier → AE ease, linear, hold), path keys, setting an ease, Roughen Edges, Drop Shadow, a slider, chromatic aberration (`L.chroma`), queued
-  expressions (set after every layer exists), parenting (keeping values or screen place), footage folders, and checks.
-  Shared JS helpers beside it: the frame rate, the ×2 factor, snapping to frames, colour conversion, the named curves,
-  fonts and `roughenFor`.
-- **A build step** runs the exporters, collects every file into `ae/<Name>/Footage/`, rewrites the parts to import the
-  copies, and writes one master `build.jsx`. Register each new exporter there.
-- **A test harness** opens After Effects, waits until it answers, and runs the master script through a guarded runner:
-  it builds only into a new project, refuses if the open project isn't one of its own builds or has unsaved changes, and
-  suppresses dialogs. It writes a report (layers, key counts, off-frame keys, missing footage) and saves check frames per
-  comp at listed times. The harness can return while AE is still writing the check frames: look for them again (or do
-  another step first) before comparing.
-- **Check** the frames against the HTML at the same times (frames from the render with ffmpeg `-ss`, or the page's
-  `#f=<frame>` still) side by side; fix and rebuild until they match. Log the build in `BUILDS.md`.
-- **A layout number the HTML measures at run time** (a text's `getBBox().width` placing the next label, say) is measured once
-  in Chrome from the page's own font: a scratch page with the same `@font-face` that writes the value into the DOM, read
-  with `--headless=new --dump-dom`. Put it in the exporter as a named constant with where it came from; never use
-  `sourceRectAtTime` during the build.
-- **A cell or bar that fills only in part** (a waffle cell at 0.8): one shape layer with the ellipse and a rectangle of the
-  filled width, then Merge Paths (Intersect), then the Fill; its ring stays on its own layer, as in the HTML.
-
-## 9. ExtendScript pitfalls
-
-**Run every script through the skill's runner, never a bare `DoScript`:** on a Mac `scripts/ae_run.sh <script.jsx> [--timeout s] [--set name=value]`, on Windows `powershell -ExecutionPolicy Bypass -File scripts/ae_run.ps1 <script.jsx> [--timeout s] [--set name=value]` (same flags, same exit codes). Both need AE's "Allow Scripts to Write Files and Access Network" preference on: with it off, every run ends in a timeout with an empty log. The editor
-can't sit by AE to click OK. It suppresses AE's dialogs, catches every error and prints it as text, and refuses scripts with an
-unguarded `alert()`, `confirm()` or `prompt()`, which nothing can suppress. It keeps a lock instead of pinging AE, because a second
-script sent while one is waiting raises its own warning dialog. On exit 3 (not open, or an earlier script still running) or 4 (timed
-out), AE is waiting on something: stop, tell the editor exactly what to click or close, and wait. Never send AE anything more
-meanwhile. If any AE problem isn't fixed in 1–2 minutes, do the same.
-- **Never call `app.newProject()` on unsaved work:** AE opens a Save box that nothing suppresses. Use `$.global.__AE_NEW_PROJECT(/comp name pattern/)` from `ae_safe.jsx`; the runner refuses the raw call. `close(CloseOptions.DO_NOT_SAVE_CHANGES)` never asks.
-- Closing a project can hang for a long time while a frame renders in the viewer, and a heavy comp may never finish. Ask the editor
-  to close it; don't wait on it.
-- `comp.saveFrameToPng` returns before the file is written: wait for the files, not the script's end.
-- On a Mac `DoScript` answers 0, not the script's result; on Windows `AfterFX.com -r` returns before the script ends. Read results from a file.
-- **Text presets go on by script with `L.preset()`** (no keys: their timing comes from the layer's in-point). A preset with compiled expressions doesn't run on AE's JavaScript engine, so use a Text Animator with the same look instead (`unfold` on `L.text()`: 2 keys on Offset). A script's `sourceRectAtTime()` can't confirm a preset's text shows: look at a rendered frame.
-- **Setting a temporal ease turns both sides of a key Bezier.** Set the interpolation type again afterwards, or a linear side comes back eased (`L.keys()` does this now).
-- **After every build, audit the keys against a list the exporter wrote**: counts, whole frames, no hold or roving keys, eases. Then compare AE's frames with the preview: the audit can't see hidden text or a wrong size.
-- **In a `catch`, write `e.toString()`, never `"text" + e`.** AE can't turn its own errors into text that way: the handler itself fails with "Object of type Error found where a Number, Array, or Property is needed" and raises a dialog, even inside `try`.
-- Reading `maxValue` on a dropdown effect property raises an error; a `File` log needs `lineFeed = "Unix"`.
-
-
-- **A chained conditional `a ? b : c ? d : e` is misread** as `(a ? b : c) ? d : e`: write if / else. It once turned every
-  linear key into Hold.
-- ES3 only in builder code: `var`, `function`, no arrows, `let`/`const`, template strings, spread, classes.
-- A new shape layer's Position defaults to the comp centre: set `[0,0]` when its paths are in comp pixels.
-- A property reference goes stale once its layer gains more properties: queue expressions by property path and set them
-  after every layer exists.
-- `sourceRectAtTime` can be wrong while the script runs (fonts not settled): don't lay out from it.
-- Deterministic noise in JavaScript needs 32-bit integer maths (`Math.imul`), or it silently returns a constant.
-- An alert stops scripting until someone clicks it: wrap test queries in `app.beginSuppressDialogs()` and try/catch, write
-  results to a file, never call methods that alert on the wrong property type (e.g. `keyRoving` on a non-spatial property).
-- `setTemporalEaseAtKey` wants as many eases as the property has dimensions (Scale is 3-D even on a 2-D layer): try the
-  lengths.
-- Torn edges baked into paths need the source filter's fine noise for their white rims, or the rims read as outlines.
-
-## 10. Why sampled exports put keys on the first and last frame
-
-An exporter that checks each value on every frame of a window and thins the samples to the fewest keys within a tolerance
-puts keys on a layer's ends in four ways:
-1. The thinning always keeps the first and last sample, so every sampled property starts and ends with a key, even where
-   nothing moves.
-2. Windows that run from 0 to the comp's end (camera, line widths, fades) put those end keys on the layer's first and last
-   frames.
-3. Values kept a fixed size on screen while the camera zooms (line widths, label sizes) change whenever the camera moves,
-   so they really are keyed across the whole layer. (Better: an expression dividing by the camera's scale, with a slider.)
-4. Padding each move's window by a step adds a key just before and after every move.
-This is why section 4 forbids sampling: write each move's own 2 keys from the data.
+In `ae-scripts.md`: read it before writing or running any ExtendScript, or an exporter.
 
 ## 11. What an editor changes in After Effects (learned from finished comps)
 
@@ -287,79 +214,6 @@ together, used when it helps, not a fixed structure. Voiceover pieces sit under 
 - Zoom-compensating expressions (a line's width or a label's size divided by the camera's scale, so it stays the same
   size on screen while the camera zooms) are worth keeping. They read the camera layer's Scale every frame, so they follow
   whatever keys the editor sets; they don't see a zoom made by another layer (a null above the camera, a precomp's scale).
-- **The project's finishing pass, as one adjustment layer on top, with native effects** (for example Add Grain and
-  Posterize Time; a chromatic aberration gets its own adjustment layer directly under it, see below): the editor gives the settings per project (`L.applyFinish()` builds it; read them from the comp that matters,
-  since a project can hold two versions, such as a colour-grain template). The previews carry the same finish, measured:
-  - **Posterize Time** at rate r shows, at comp time t, the scene at `floor(t × r) / r`, counted from the comp's start whatever
-    the adjustment layer's in point, and keys are read at that exact sub-frame time. Outside the layer's span, time runs true.
-    In a preview, draw each frame at that time.
-  - **Add Grain, any settings** (every control tested): render it once in AE, per settings, and use that frame as the plate;
-    it is one fixed field for a given size and settings, the same in every comp. Then match its Blending Mode. Mode numbers are
-    the menu's order (scripts can't read the names). All five matched AE in Chrome, mean under 0.25 of 255, a rare few pixels up
-    to 5. Plate = AE on flat grey 128 (mode 4: on black), kept in full colour:
-
-    | Mode | What it does | In a browser (SVG `feImage` + `feComposite arithmetic`, c = 128 / 255, sRGB) |
-    |---|---|---|
-    | 1 | Strong in darks, none on white, pattern flipped: out = L − g(1 − L) | k1 1, k2 1 − c, k3 −1, k4 c |
-    | 2 | Strong in lights, none on black: out = L + gL | k1 1, k2 1 − c, k3 0, k4 0 |
-    | 3 | Plain addition, same strength on every level: out = L + g, clipped | k1 0, k2 1, k3 1, k4 −c |
-    | 4 | One-sided, lightens darks: screen of a plate rendered on black | `mix-blend-mode: screen` |
-    | 5 | Strongest in midtones, none at black or white | `mix-blend-mode: overlay` |
-
-    - Strength: **Intensity** is linear. **Size** enlarges the grain and multiplies strength with it (2 → ×2, 4 → ×4). **Softness**
-      blurs the grain, strength unchanged (0 = single pixels). **Aspect Ratio** stretches it sideways above 1. **Presets** (14) each set
-      the R, G, B strengths and grain size; those are the base Intensity multiplies. **Random Seed** gives a different field.
-    - **Monochromatic on:** one pattern, at the preset's channel ratio, and the per-channel controls do nothing. **Off:** separate
-      R, G, B patterns, about 1.7× stronger; Red / Green / Blue Intensity and Highlights etc. work, Saturation pulls it towards
-      mono. **Tint** colours the grain through the channel strengths.
-    - **Shadows / Midtones / Highlights** scale strength along a straight line: Shadows at black, Midtones at Midpoint, Highlights at
-      white. At 1 / 1 / 1 Midpoint does nothing. Other values need a strength curve in the preview (not built or tested yet).
-    - **Animation Speed** runs 0 to 1: 0 is static, 0.5 a new field every 2 frames, 1 a new field every frame. Animate Smoothly changed
-      nothing at 1. Moving grain needs a loop of plates, not one (not built or tested yet).
-    - **Blend with Original** (Amount) only protects colours near its Matching Color. Viewing Mode must be Final Output.
-    - A 1080p review shows 4K grain weaker (about 61 % at Size 1), since pixels average.
-  - **VR Chromatic Aberrations** (`Mettle SkyBox Chromatic Aberrat`, bundled with AE) on its own adjustment layer, directly under
-    the finishing layer (`L.chroma()`, called by `L.applyFinish` from a `chroma.settings` entry). It **needs GPU rendering**: under
-    Mercury Software Only it draws only a red "This effect requires GPU acceleration" banner, so the project must be Metal / CUDA
-    (`L.chroma` switches it). Set the properties by matchName, `…Aberrat-0009` Auto VR Properties, `-0002` Frame Layout, `-0010` /
-    `-0011` Horizontal / Vertical FOV, `-0003` Point of Interest, `-0004/5/6` Aberration R / G / B, `-0007` Falloff Distance,
-    `-0008` Falloff Invert (defaults R −10, B 10, Falloff Distance 50). Measured at Frame Layout 1, FOV 360 × 180, 8 bpc:
-    - It treats the frame as a 360 × 180 panorama and moves each channel straight towards or away from the Point of Interest **on
-      that sphere** (the angle around the POI never changes). Flattened, that's mostly radial but bent, with sideways parts away
-      from the centre lines. Positive Aberration = outward, negative = inward; linear in the amount; every channel alike.
-    - Output at angle θ (radians) from the POI samples the channel at θ · (1 − a·e^(−1.387·θ^2.2)), **a = 0.00895 × Aberration**.
-      It peaks about 34° out and is gone by 120°: strongest a third of the way to the edge and fading towards it, unlike a lens
-      aberration. At ±2 on a 4K frame: 1.8 px at 100 px from the POI, **4.2 px at its peak, 364 px out** (4.7 px vertically,
-      409 px out), 1.9 px at 700, 0.6 at 900, 0.15 at 1080, about 0 beyond.
-    - Falloff Distance hardly matters from 0 to 8. Falloff Invert turns it into a ring (none in the middle, signs flipped) and a
-      Horizontal FOV of 180 roughly doubles and spreads it; neither is modelled. It's static: Posterize Time doesn't touch it.
-    - The top and bottom rows are the panorama's poles: AE smears them sideways (strong on fine detail, fading over ~100 rows).
-    - **In a browser:** the move is fixed, so precompute maps (`make_chroma.py`) and apply them with an SVG filter
-      (`Finish.chroma(el)`, chained before the grain). Chrome's `feDisplacementMap` takes the **nearest pixel** (round(x + d)), so
-      each moved channel is 4 whole-pixel taps blended by fraction maps with `feComposite arithmetic`: exact bilinear. Chrome vs AE
-      at 4K: mean 0.24–0.33 of 255, 99.9 % under 3; 1080p reviews about 1.1–1.4, most of it the browser's own downscale of the picture. The pole smear isn't matched (the top and bottom few
-      rows stay put). Study: `ae-study/chroma-test/FINDINGS.md` (the editor's study folder).
-  - **Vivid Light**, where a style uses it, in a browser: colour burn with 2t below mid grey, colour dodge with 2t − 1 above, stacked at
-    the layer's opacity. AE scales the texture first and blends after, so split it after the camera's scale: two copies, each
-    with an SVG `feComponentTransfer` table (`0 1 1` for burn, `0 0 1` for dodge). Splitting the file beforehand goes wrong when zooming.
-  - **A shrinking texture** needs smoothing a browser's own scaling doesn't give: it stays too strong on zoom-outs. Draw it as a
-    repeating fill on a frame-sized canvas from halved copies of the tile, blending the two nearest sizes. That also means no edge can show.
-  - Compare against AE with a lossless render (`--format png-sequence`): plain headless Chrome stills can capture before the plate loads.
-
-**The texture lies on the world plane.** The texture file changes per project and style; the placement doesn't:
-- **Parented to the camera** (the camera null, or the frame's push-in null), so it pans and zooms with the pieces, as if
-  the camera filmed one flat sheet. Never fixed to the screen.
-- **No edge ever shows:** either one still sized to cover the widest framing with a margin (at 100 % under a push-in that
-  only zooms in; scaled up under a camera that pulls out, keeping about 90 px spare at the widest), or a tile with
-  **CC RepeTile** expanded in every direction far enough for the whole camera path (thousands of pixels on a long strip).
-  Check coverage at every frame from the camera's keys before handing over.
-- **Where in the stack:** usually just above the background paper (and its patterns), under the pieces, so the paper is
-  textured and the cut-outs stay clean; a second, lighter copy can sit higher (over a map's land, under its labels and
-  routes). Sometimes it goes on top of everything.
-- **Blend and opacity belong to the texture and the style,** not to this rule: ask for them per project. (One finished style used Vivid Light at 20–50 %, for that texture only.)
-- **Where the camera zooms in and out a lot** (8–12×, say), key the texture's Scale on the same keys as the
-  camera's zooms so it is never too small or too big on screen; on ordinary moves it just rides the camera.
-- **A tile must be seamless:** a plain texture repeated with CC RepeTile shows a line at each join (tested). Make the tile
-  seamless first, or overlap copies with feathered Subtract masks, as one finished comp does (120 px feather).
-- `L.texture()` reads the camera on every frame to set the RepeTile expansion, and `L.applyFinish()` adds texture and finishing layer from the project's settings file.
-- In the preview HTML the same: the texture is a tiled layer inside the camera's world group, not a screen overlay.
+- **The project's finishing pass** (grain, Posterize Time, a chromatic aberration, a texture that rides the camera): one
+  adjustment layer on top with native effects, the settings given per project, the preview carrying the same finish. The
+  measured behaviour, the browser recipe and the texture's placement are in `ae-finishing-pass.md`.

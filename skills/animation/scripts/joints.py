@@ -146,3 +146,31 @@ def extend_limb(shape, mask, joint, r_joint, at, length, grow=1.15):
     out = np.zeros((H, W), np.uint8)
     cv2.fillConvexPoly(out, cv2.convexHull(np.array(pts, np.float32)).astype(np.int32), 1)
     return out.astype(bool)
+
+
+def taper(size, a, ra, b, rb):
+    """a limb built from its structure: the hull of a circle at each end (radius ra at a, rb at b), as an antialiased
+    alpha (H, W) in the drawing's pixels; size = (W, H)"""
+    import cv2
+    a, b = np.asarray(a, float), np.asarray(b, float); t = np.linspace(0, 2 * np.pi, 240, endpoint=False); ring = np.stack([np.cos(t), np.sin(t)], 1)
+    hull = cv2.convexHull(np.vstack([a + ring * ra, b + ring * rb]).astype(np.float32))[:, 0]
+    big = np.zeros((size[1] * 2, size[0] * 2), np.uint8); cv2.fillPoly(big, [np.round(hull * 2 * 256).astype(np.int32)], 255, cv2.LINE_AA, 8)
+    return cv2.resize(big, tuple(size), interpolation=cv2.INTER_AREA)
+
+
+def get_piece(rig_dir, name):
+    """a piece as RGBA at the drawing's full size, where it sits"""
+    import json, os
+    from PIL import Image
+    rig = json.load(open(os.path.join(rig_dir, "rig.json"))); p = rig["pieces"][name]; full = Image.new("RGBA", tuple(rig["size"]))
+    full.paste(Image.open(os.path.join(rig_dir, name + ".png")).convert("RGBA"), (p["x"], p["y"])); return np.array(full)
+
+
+def put_piece(rig_dir, name, full):
+    """crops a full-size RGBA piece to its box and writes it and the box into the rig (work on a copy of the rig)"""
+    import json, os
+    from PIL import Image
+    f = os.path.join(rig_dir, "rig.json"); rig = json.load(open(f)); ys, xs = np.nonzero(full[..., 3])
+    x0, y0 = max(int(xs.min()) - 2, 0), max(int(ys.min()) - 2, 0); im = full[y0:ys.max() + 3, x0:xs.max() + 3]
+    Image.fromarray(im).save(os.path.join(rig_dir, name + ".png")); rig["pieces"][name].update(x=x0, y=y0, w=im.shape[1], h=im.shape[0])
+    json.dump(rig, open(f, "w"), indent=1)

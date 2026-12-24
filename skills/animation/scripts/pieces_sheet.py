@@ -32,9 +32,10 @@ def layout(rig, ims, only, spread, sc, paper, names, nudge=None):
     for k in sorted(only, key=lambda k: P[k]["z"]):
         x, y = ((pos[k] - lo) * sc).astype(int)
         img.alpha_composite(ims[k].resize((max(1, int(P[k]["w"] * sc)), max(1, int(P[k]["h"] * sc))), Image.LANCZOS), (x, y))
-        marks.append((k, x, y, (np.array(P[k]["pivot"]) - [P[k]["x"], P[k]["y"]]) * sc + [x, y]))
+        pv = P[k].get("pivot")                    # a piece that nothing turns (the body) has none, so it gets no dot
+        marks.append((k, x, y, None if pv is None else (np.array(pv) - [P[k]["x"], P[k]["y"]]) * sc + [x, y]))
     for k, x, y, pv in marks:
-        d.ellipse([pv[0] - 9, pv[1] - 9, pv[0] + 9, pv[1] + 9], fill=(220, 40, 40), outline=(255, 255, 255), width=3)
+        if pv is not None: d.ellipse([pv[0] - 9, pv[1] - 9, pv[0] + 9, pv[1] + 9], fill=(220, 40, 40), outline=(255, 255, 255), width=3)
         d.text((x + 4, max(y - 40, 4)), names.get(k, k), font=f, fill=(25, 25, 25), stroke_width=4, stroke_fill=paper)
     return img
 

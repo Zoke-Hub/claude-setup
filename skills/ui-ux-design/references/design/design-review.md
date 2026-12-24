@@ -2,6 +2,8 @@
 
 # UI Design Review
 
+*For a scored review or a written report. The check before showing a screen is in SKILL.md and needs none of these files.*
+
 This is a comprehensive **visual design and aesthetics evaluation** of digital interfaces, analyzing elements like typography, color palettes, spacing, visual hierarchy, and overall design quality.
 
 While the usability audits in `references/audits/` focus on functionality and usability, this review evaluates the **visual polish, aesthetic appeal, and design craftsmanship** that makes interfaces feel professional, trustworthy, and delightful.

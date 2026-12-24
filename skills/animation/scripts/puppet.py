@@ -55,15 +55,16 @@ class Puppet:
     def layer(self, M, W2C, size):
         """all pieces back to front; W2C = world -> canvas (camera and scale). Limbs listed under a cloth's hem show only
         below that cloth's hem line (in After Effects: a track matte parented to the cloth)."""
-        L = np.zeros((size[1], size[0], 4), np.float32); hem = self.rig.get("hem")
+        L = np.zeros((size[1], size[0], 4), np.float32); hem = self.rig.get("hem"); m = None
         for k in sorted(self.pieces, key=lambda k: self.pieces[k]["z"]):
             if hem and k in hem["limbs"]:
                 tmp = np.zeros_like(L); self.draw(tmp, k, W2C @ M[k])
+                if m is not None: tmp *= m; L[:] = tmp + L * (1 - tmp[..., 3:4]); continue
                 A = W2C @ M[hem["cloth"]]; (x1, y1), (x2, y2) = [(A @ np.array([*p, 1.0]))[:2] for p in hem["line"]]
                 bx, by = (A @ np.array([*hem["below"], 1.0]))[:2]
-                yy, xx = np.mgrid[0:size[1], 0:size[0]]
+                yy, xx = np.ogrid[0:size[1], 0:size[0]]
                 sd = lambda px, py: (x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)
-                m = np.clip(sd(xx, yy) * np.sign(sd(bx, by)) / np.hypot(x2 - x1, y2 - y1) + 0.5, 0, 1)[..., None]
+                m = np.clip(sd(xx, yy) * np.sign(sd(bx, by)) / np.hypot(x2 - x1, y2 - y1) + 0.5, 0, 1)[..., None].astype(np.float32)
                 tmp *= m; L[:] = tmp + L * (1 - tmp[..., 3:4])
             else: self.draw(L, k, W2C @ M[k])
         return L
@@ -150,7 +151,7 @@ def push_cloth(M, piece, pivot, base, edge_pt, probes, reach, parent="body", cap
 def qa(P, pose, frames, W2C_of, size, min_cover=0.995):
     """Check every frame: the silhouette is one connected shape, and every joint circle (85 % of its radius) is fully
     covered. pose(f) -> M; W2C_of(f, M) -> world->canvas matrix. Returns (worst cover, [(frame, pieces, cover, joint)])."""
-    child = {p["joint"]: k for k, p in P.rig["pieces"].items() if p.get("parent")}
+    child = {p["joint"]: k for k, p in P.rig["pieces"].items() if p.get("parent") and p.get("joint")}
     joints = [j for j in P.R if j in child and j in P.J]
     bad, worst = [], 1.0
     for f in frames:

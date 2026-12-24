@@ -5,36 +5,39 @@ description: House rules for every animation, in one place - how things move (a 
 
 # Animation
 
-One skill for how animations are built, moved, rigged and exported. The rules are in `references/`.
+One skill for how animations are built, moved, rigged and exported.
 
 **Do only what's asked, one step at a time.** If the ask is easing for one title, read the easing rules and do that. Don't also rig, export or restyle anything unless asked.
 
 **House rules win** over any other skill's easing, motion and frame-rate defaults (motion-graphics, motion-broll, the explainer skills, hyperframes-animation).
 
-## Which file to read
+## For this job, run and read this
 
-| The task | Read |
-|---|---|
-| Any motion: curves, timing, titles, photos, lines, camera, highlights, counters, the preview checklist | `references/easing.md` and `references/house/motion-rules.md` |
-| Timing beats under a voiceover | `references/house/time-to-the-voiceover.md` |
-| The opening frame of an animation | `references/house/first-frame-never-empty.md` |
-| Spacing on a frame or in an interface | `references/house/spacing-groups.md` |
-| A cut-out character: pieces, joints, cloth, walks, checks | `references/puppet-rig.md` and `references/house/cutout-pieces-sheet.md` |
-| Exporting to After Effects, or keeping an exporter current while building | `references/after-effects.md`, `references/house/after-effects-export.md` and `references/house/build-ae-export-alongside.md` |
-| A project's finishing pass in the HTML preview and in AE: Posterize Time, Add Grain, texture, VR Chromatic Aberrations (the measured browser recipe for each, and how the export stacks them) | `references/after-effects.md` (the finishing pass, in the section on what the editor does), and the project's finish kit if it has one |
-| Planning a video's animations: how much, which device, the graphic world, chapter cards, history through a person, sound per element | `references/from-the-studies.md` |
+Read the row's file before the first tween, the first cut or the first ExtendScript line; the rest stays closed. Scripts are in
+`scripts/`, each with `--help`, so run them without reading their code; the puppet ones, `check_render.py` and `frames_sheet.py` run with the cut-out venv's Python
+(`~/.claude/venvs/cutout/`: `Scripts/python.exe` on Windows, `bin/python` on a Mac), which has the numpy and OpenCV they need.
 
-Read the file that fits before writing the first tween, cutting the first piece or writing the first ExtendScript line.
+| The job | Run | Read |
+|---|---|---|
+| A title, chart, card, map or text animation in HyperFrames | `new_scene.cjs` starts the scene with the house moves in it (`house_motion.js`); `check_motion.cjs` checks every frame in 2 s | `references/building-a-scene.md`; `references/easing.md` as well when a move isn't one of the helper's, or a brief is about the motion itself |
+| Any motion built another way (own code, Remotion, a review of someone's motion) | `check_render.py <video>` | `references/easing.md`: curves, timing, text, photos, lines, camera, highlights, counters, spacing |
+| Timing to a voiceover | `beats.py`: spoken words to beat frames | `references/easing.md` section 2 |
+| Checking a finished video: first frame, black edges, frame rate, what moves when | `check_render.py <video> [--beats beats.json]` | |
+| Several moments of a HyperFrames page or any HTML still at once | `npx hyperframes snapshot <project or page.html> --no-end --at 0,1.2,3.4`: labelled contact sheets, so no sheet to build | |
+| **Looking at frames:** moments of a render, two rounds under each other, a close up, a folder of stills | `frames_sheet.py r03.mp4 --at 0 1.2 4.4` (`r02.mp4 r03.mp4` for two rounds, `--count 12`, `--from 2 --to 3 --every 0.1`, `--crop x,y,w,h`): one captioned sheet, never built by hand | |
+| A cut-out character: pieces, joints, cloth, walks | `pieces_sheet.py` | `references/puppet-rig.md` |
+| Text that moves, scales or sits under a camera | `outline_text.cjs` | `references/easing.md` section 4 |
+| Exporting to After Effects, or keeping an exporter current while building | `ae_frames.py <folder> --at 0 1.2`: frames of the open comp, to compare with the preview | `references/after-effects.md` |
+| Writing or running any ExtendScript | `ae_run.sh` (Mac), `ae_run.ps1` (Windows): never a bare DoScript; `ae_safe.jsx` is their wrapper | `references/ae-scripts.md` |
+| A project's finish (grain, Posterize Time, chromatic aberration) or its texture, in the preview and in AE | | `references/ae-finishing-pass.md`, and the project's finish kit if it has one |
+| Planning a video's animations: how much, which device, the graphic world, chapter cards, history through a person | | `references/from-the-studies.md` |
 
-## Scripts
+The notes in `references/house/` are the decisions these files were built from, with their reasons. Everything in them is in the
+files above.
 
-- `scripts/ae_run.sh` (Mac) and `scripts/ae_run.ps1` (Windows): run every After Effects script through these, never a bare DoScript. `scripts/ae_safe.jsx` is their wrapper.
-- `scripts/joints.py`, `scripts/one_dark.py`, `scripts/pieces_sheet.py`, `scripts/rest_match.py`, `scripts/puppet.py`: the cut-out puppet tools described in `references/puppet-rig.md`.
-- `scripts/outline_text.cjs`: outlines text into SVG paths at build time (fontkit, kerning and ligatures), for any text that moves, scales or sits under a camera move in an HTML / HyperFrames animation (`references/easing.md`, section 4).
+## The rules that always apply
 
-## The rules most often needed
-
-- 25 fps, durations ×1.5, a curve picked for each move; the house curve only where it suits.
+- 25 fps, durations ×1.5, a curve picked for each move; the house curve only where it suits. Never bounce, elastic or overshoot.
 - Titles unfold word by word from the baseline, paragraphs line by line; text is perfectly still once it lands.
 - In HTML / HyperFrames, text that moves, scales or sits under a camera move is outlined to SVG paths (`scripts/outline_text.cjs`): live text snaps to whole pixels and jitters during slow moves.
 - A growing line is the real line, shorter: its taper or tip shape travels with the moving end every frame (never a flat masked cut), its start meets its source, and an arrowhead or dot on its end is parented to that tip.

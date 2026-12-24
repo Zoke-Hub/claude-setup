@@ -3,6 +3,28 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-24.082508 · version 2026-12-24.082508
+
+- **First stills:** where a video has no set look yet, the first stills differ in style, styles are never ranked against each
+  other, and a look that is set stays as it is.
+- **Wipes:** scenes start on a hard cut; a wipe comes only when you ask for one or the video's style works with it.
+- **Rules that hold by themselves:** when breaking a rule can't be undone, or the same mistake keeps coming back, Claude offers
+  an automatic check instead of more written rules.
+- **Updates:** a line of the pack in your own CLAUDE.md sections that you never changed now takes its new words; one you changed
+  or removed stays as you left it.
+- **Owner's code:** on an owner's computer one right code counts for 30 minutes, in every chat, and a timer keeps the time.
+
+## Build 2026-12-23.185616 · version 2026-12-23.185616
+
+- **PulseWise Live for the Mac:** this setup file now carries the Mac app too (0.9.2, macOS 14 or newer, Apple silicon and
+  Intel), beside the Windows one. A chat that finishes stays green in the pill until it is opened, for up to 2 hours, on
+  both systems.
+- **Lighter rules for Opus 5.6:** a new rule says to test once by risk and to give the goal, not every step. Rules said
+  twice or against each other are settled: where to take a cut's edges from, and the size of vertical clips.
+- **Skills:** the animation, cutout, figure-drawing, logo-recreation and markroom skills lose old history, doubled lines and
+  dead pointers. Picture searches are told to stay narrow.
+- **PulseWise:** truer times after a list is cut short, and shorter notes to Claude.
+
 ## Build 2026-12-23.073708 · version 2026-12-23.073708
 
 - **New skill figure-drawing:** people, hands, heads and poses drawn in code come out right: pose first, measured against a

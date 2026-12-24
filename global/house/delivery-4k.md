@@ -7,7 +7,8 @@ metadata:
 
 **Build for 4K, review at 1080p, render 4K only on request.**
 
-- **Delivery:** the final file is always 4K, 3840 × 2160, 16:9, 25 fps. Compositions, renders and After Effects exports
+- **Delivery:** the final file is always 4K, 3840 × 2160, 16:9, 25 fps (a vertical reel, Short or clip takes the size its
+  own skill gives). Compositions, renders and After Effects exports
   are built at that size, or must survive a 2× upscale with nothing soft.
 - **Review rounds:** render previews and drafts at 1080p. Render the 4K master only when the user asks for it; the
   composition stays built for 4K either way.

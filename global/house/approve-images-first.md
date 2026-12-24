@@ -9,6 +9,9 @@ Before any sourced picture goes into an animation:
 
 - Source only Public Domain, CC0 or GODL-India images, with the licence checked on the source page, at the largest
   file available. Keep a small sidecar (source URL, licence, size) with each file.
+- **Search narrowly.** Use narrow search terms and keep each tool output small: print only the few lines or the one
+  section you need (the size, the licence, the date), and widen only if the first look misses. Give a search agent the
+  same line. Checking facts is the exception: read as much as the fact needs.
 - Show the candidates as a **numbered contact sheet** plus a `SOURCES.md` table: what it is, how directly it relates
   to the line, date, licence, pixel size. Suggest a set.
 - **Post the sheet in the MarkRoom** (the project's board, a tab of its own per sheet, one per group or frame) as well

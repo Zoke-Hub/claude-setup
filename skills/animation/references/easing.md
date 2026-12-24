@@ -5,7 +5,7 @@ Rules learned on client reels and approved by the user. Apply them to every anim
 otherwise. The look of entrances is summarised in `references/house/motion-rules.md`; this file holds the full rules.
 
 
-## 1. One default curve
+## 1. The house curve
 
 **Ease in 33 / ease out 90**, as the user calls it. It is a cubic-bezier with zero velocity at both keyframes:
 
@@ -29,15 +29,6 @@ Progress values to sanity-check against:
 | value | 4% | 40% | 83.5% | 97% | 99.6% | 100% |
 
 Most of the movement happens in the first half; the second half is the settle.
-
-```js
-// JS: binary-search the bezier x, return y
-const ease = bezier(.33, 0, .10, 1);
-```
-```python
-# Python (A-roll snap zooms use the same curve)
-EASE = bezier(.33, 0, .10, 1)
-```
 
 ### Where it fits
 **Pick each move's curve for that move; the house curve is one option, not the answer to every move (user, 2026-10-22).** It suits:
@@ -71,7 +62,7 @@ Never use overshoot, bounce or elastic: the user rejected them, along with out-o
 - **Sync to the voice.** Cue times are written in A-roll seconds, taken from word-level timestamps (the `local-transcribe` skill). An element starts on its word.
   - When the user asks for things to arrive earlier, shift the cue. Example: "circles appear 0.5 s early" means cue = word start − 0.5.
 - **Scene start on a cut.** Begin entrances 0.2–0.35 s *before* the scene's first frame, so the first frame after the cut already shows content and is never blank.
-- **Scene start mid-shot.** Use a circle wipe that opens from the centre over the A-roll. Clip the **whole stage** to the wipe circle, not just the background. Otherwise headers and other elements show over the presenter before the wipe reaches them.
+- **Scene start mid-shot.** A hard cut, with the first frame already built. No wipes unless the user asks for one or the video's style works with it; then a circle wipe opens from the centre over the A-roll: clip the **whole stage** to the wipe circle, not just the background. Otherwise headers and other elements show over the presenter before the wipe reaches them.
 - **Scene end.** Graphics end on an A-roll cut with a hard cut. No exit animation is needed at a cut.
 
 
@@ -187,19 +178,19 @@ These numbers are starting points: pick each move's curve and length for that mo
 - Time any colour change on the number to when a wipe reaches it.
 
 
-## 8. Graphic building blocks (all on the default curve)
+## 8. Graphic building blocks
 
 - **Grow from a dot**: a small pin becomes a sphere, scaling from 0.12 to 1. The icon and label rise in about 0.1–0.2 s later.
 - **Mask reveals** for bars and blocks (`clip-path: inset`), e.g. chart bars filling and timetable blocks filling from the bottom.
 - **Focus pull**: whatever is not being talked about drops into soft focus (blur + fade back).
-- **Wipes**: a circle wipe from the element being discussed (paper → slate cover, A-roll → graphic).
+- **Wipes** (only when asked for, or when the style works with them): a circle wipe from the element being discussed (paper → slate cover, A-roll → graphic).
 - **Particles**: dotted circles gather from scattered dots (per-particle curve) and drift linearly afterwards.
 - **Swaps and paths**: items travel along a small arc (e.g. two items swapping places) with a 0.028 s stagger.
 
 
 ## 9. Checklist before sending a preview
 
-1. Every move uses the default curve, or a different calm curve chosen for that move. Search the scene code for any bounce, elastic or overshoot easing.
+1. Every move has a calm curve picked for that move. Search the scene code for any bounce, elastic or overshoot easing.
 2. Titles unfold word by word and paragraphs line by line from the baseline, landing at exactly scale 1; no text sits inside a scaling element.
 3. The text-wiggle check reports 0 for every scene, and every text under a camera move or slow scale is outlined to paths (section 4).
 4. Contact sheets of each scene look right: no blank first frame on a cut, no element showing over the A-roll before a wipe.

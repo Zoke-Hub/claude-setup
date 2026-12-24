@@ -22,7 +22,7 @@ These findings come from studying four finished long-form explainer videos frame
 
 ## How it moves and enters
 
-- **Every animation enters and leaves on a hard cut.** No wipes, dissolves or exit animations; the first frame is never empty.
+- **Every animation enters and leaves on a hard cut.** No wipes, dissolves or exit animations, unless the user asks for one or the video's style works with it; the first frame is never empty.
 - **Animations built to the voiceover keep their length** to within a frame or two in the final edit, so time them to the VO from the start.
 
 ## History and procedure

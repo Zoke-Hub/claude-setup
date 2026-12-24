@@ -10,7 +10,7 @@ the type is FF, the ADD. column says FF, or the row's notes say "ADD FF: …" or
 headlines. That footage is part of the beat, not something to fill in later in the edit.
 
 1. **Before the first still,** read the row's type, its ADD. column and its notes for footage.
-2. **If it asks for footage, start sourcing it at once,** alongside the idea stills, and say so: Public Domain, CC0 or
+2. **If it asks for footage, start sourcing it at once,** before any still, and say so: Public Domain, CC0 or
    GODL-India only, licence read on the source page, largest file found ([[approve-images-first]]). Text-only finds
    (headlines, quotes) are checked word for word on their own page and their licence stated honestly.
 3. **Post the options as a numbered sheet** in the MarkRoom with its licence table, and wait for the picks.

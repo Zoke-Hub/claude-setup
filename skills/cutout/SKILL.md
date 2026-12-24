@@ -17,7 +17,7 @@ On Windows the Python is `~/.claude/venvs/cutout/Scripts/python.exe`. If the ven
 `uv pip install -p <its python> torch "transformers>=4.57,<5" timm kornia einops opencv-python pillow numpy`).
 
 - **Full size, always.** The output is the original's exact width and height: original pixels plus an alpha channel.
-  Never downscale the source first, and always start from the largest file that exists (museum TIFF/print, Commons
+  Don't downscale the source first (the one exception: very large sources, below), and always start from the largest file that exists (museum TIFF/print, Commons
   original). A guided-filter edge snap and an edge-colour cleanup are built in.
 - **Memory and speed are set per computer.** At 2048 the model needs about 16–18 GB of GPU memory in full precision and
   about 9 GB in half precision (the mattes look the same). The machine check, `scripts/probe_machine.py` (the setup runs
@@ -38,6 +38,6 @@ On Windows the Python is `~/.claude/venvs/cutout/Scripts/python.exe`. If the ven
   Stamps stay as plain rectangular prints (keying punches holes in them).
 - Only cut out images the user has picked (house rule: show numbered options and wait for picks first).
 - **A character to be rigged:** the cut-out is only the start. Each piece is then shaped on purpose into the body part it
-  is (the `puppet-rig` skill): the tool's output is pixels, not limbs.
+  is (the `animation` skill's `references/puppet-rig.md`): the tool's output is pixels, not limbs.
 
 The same Python has Pillow, so other skills (markroom's `render_marks.py`) can use it too.

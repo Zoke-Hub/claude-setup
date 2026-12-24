@@ -53,10 +53,6 @@ How things enter and move in every motion graphic. The `references/easing.md` sk
 **How to apply:** read this and `references/easing.md` before the first tween. If a project's brief or reference
 says otherwise, the brief wins for that project. Related: [[reference-study-scope]].
 
-**Use the house curve selectively (user, 2026-10-22):** don't reach for it on every move or cite it as the answer to every
-motion question. Pick each move's curve for that move (entrance, exit, distance, speed) and use the house curve only where
-it actually suits.
-
 **From studying finished After Effects comps (2026-10-30):** entrances travel further and settle longer than a small rise,
 lines draw on, the camera frames tighter and joins consecutive moves into one curved move, and each picture is graded to
 blend in. The numbers in any one project are starting points: the motion and the voiceover decide each move.

@@ -14,7 +14,6 @@ set the lettering as live text in a matched typeface, and prove the result by ov
 
 Why not trace: an auto-trace of a 200 px logo copies the blur. Small text becomes blobs and thin lines merge.
 Why not eyeball: guessed proportions look "like a logo" but not like *this* logo, and the owner sees it at once.
-Both were tried on the logo this skill was built from; both were rejected. Measuring is what worked.
 
 Everything is in this folder. `$SK` below means this skill's folder.
 

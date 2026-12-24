@@ -19,4 +19,9 @@ project's names and story misleads work elsewhere and leaks that project's detai
   a style-only note in `~/.claude/house-private/` when it is the user's personal look rather than a working rule.
 - What is true only for one project (its numbering, file locations, decisions on its shots) goes in that project's memory,
   never in the general rules.
+- **A rule or a check:** a written rule is still up to the model. When breaking it once can't be undone (something
+  deleted, published or given away), or the same mistake has come back after it was written down, offer a check that
+  runs by itself (a hook, a deny rule, a test, a step in the script) and keep one plain sentence here. What can be undone
+  or needs judgement stays a rule.
+- Say why the rule is there, in normal sentences: no capitals for weight, no step-by-step where the goal is enough.
 - After writing, search the rule files for the project's names to make sure nothing slipped in.

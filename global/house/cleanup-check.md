@@ -14,16 +14,15 @@ fixes them, once per round, without losing anything that works.
 - After a feature lands or a round of work is finished (a UI redesign above all): ask whether to run the check, as the
   turn's closing question with a button that is a whole answer. Once per round, on everything the round changed, and
   before any push or release.
-- Where the owner has a standing answer, follow it and don't ask again. The owner's standing answer is: **fix every
-  finding yourself; ask only about a fix that changes what the person sees or does; run it once per round, before the
-  push; in a project with its own rule (for example "only when I say"), that rule decides when.**
+- Where the owner has a standing answer (their Personal section or private notes), follow it and don't ask again. A
+  project with its own rule (for example "only when I say") decides when.
 
 ## The nine steps
 
 1. **Scope.** Open the code's own ledger file. Take its last baseline (a pushed or tagged commit, or a saved copy) and
    list what changed since. Files the last check marked *not covered* count as new. No baseline: everything is new; say
-   so. Size it: *small* (a few screens, one area: do it inline), *medium* (one reviewer who didn't write it), *large*
-   (a reviewer and a builder per area, one lead; findings that cross areas get an owner before work starts).
+   so. Size it: *small* (a few screens, one area: do it inline), *medium* (a reviewer who didn't write it, where a
+   fresh read is worth it), *large* (split by area among reviewers and builders, one lead; findings that cross areas get an owner before work starts).
 2. **Baseline.** Before changing anything, run the tests on the code as it stands. Note every failure and its cause (a
    stale test or a real bug). The backup, the brief, the lists and the tests themselves live in the project, never in a
    temp or chat folder.
@@ -54,7 +53,8 @@ fixes them, once per round, without losing anything that works.
    about fixes whose risk is "changes what the person sees". *Leave* items and anything put off go in the code's backlog
    file with the reason. Without a standing answer, the person picks from the list.
 7. **Fix.** In this order: bugs (smallest change), removals, loose ends and state machines, duplicates and simpler code,
-   words. One owner per file. After each group, run the tests for the areas touched. A fix that changes behaviour gets
+   words. One owner per file. After a group that changes behaviour or removes code, run the tests
+   for the areas touched. A fix that changes behaviour gets
    a test that fails when the fix is undone. A style or markup that moved is compared before and after by script.
    Edit by hand, never by a scripted replace; afterwards check that only the intended files changed.
 8. **Prove.** Run the full tests once, on the build that will ship, and compare with the baseline: nothing that passed

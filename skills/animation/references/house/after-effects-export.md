@@ -89,7 +89,7 @@ second or so and can't be eased in the graph editor; a transform key can. This h
 the comp.
 
 **Typewriter and letter builds are two keys:** a title or label that appears letter by letter is one Text Animator
-(Opacity 0) with a Range Selector based on characters, shape Square, whose Start goes from 0 to the letter count with 2
+(Opacity 0) with a Range Selector based on characters, shape Square, whose Start goes from 0 to 100 in Percent units with 2
 keys covering the whole line. Never one hold key per letter: the user retimes the reveal by moving two keys,
 exactly as AE's own Typewriter preset works. **Ease those two keys** with AE's own keyframe easing (temporal ease,
 speed 0 and the influence values of the reveal's curve; the house curve, for example, is out influence 33 % / in

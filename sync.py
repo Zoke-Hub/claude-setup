@@ -362,8 +362,25 @@ def new_lines(cur):
             before = label(l)
     return out
 
+def reworded_lines(cur):
+    """labelled lines the pack words anew in a section this computer has: [(heading, the line here, the pack's line)]. Only
+    a line still exactly as the last install wrote it; one the person changed or removed is theirs"""
+    if not cur or not REC.get("sections") or not MY_SECTIONS or not (PACK / MY_SECTIONS).exists(): return []
+    here, had, out = sections(cur), sections(str(REC["sections"])), []
+    for head, sec in sections((PACK / MY_SECTIONS).read_text(encoding="utf-8")).items():
+        mine, last = here.get(head, "").splitlines(), had.get(head, "").splitlines()
+        for l in sec.splitlines():
+            m = LABEL.match(l)
+            if not m or l in mine: continue
+            same = [x for x in mine if (n := LABEL.match(x)) and n.group(1) == m.group(1)]
+            if len(same) == 1 and same[0] in last: out.append((head, same[0], l))
+    return out
+
 def with_new_lines(cur):
-    """CLAUDE.md with new_lines put in, each after the line it follows in the pack (else at its section's end)"""
+    """CLAUDE.md with reworded_lines swapped in, then new_lines, each after the line it follows in the pack (else at its
+    section's end)"""
+    for head, old, line in reworded_lines(cur):
+        sec = sections(cur)[head]; cur = cur.replace(sec, "\n".join(line if x == old else x for x in sec.split("\n")), 1)
     for head, line, before in new_lines(cur):
         sec = sections(cur)[head]; rows = sec.rstrip().split("\n")
         at = next((i for i, l in enumerate(rows) if before and (m := LABEL.match(l)) and m.group(1) == before), len(rows) - 1)
@@ -901,6 +918,7 @@ def compare():
             cm = CLAUDE / "CLAUDE.md"
             for head in missing_sections(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (section '{head}')")
             for head, l, _ in new_lines(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (new line in '{head}': {l.strip()[:60]}...)")
+            for head, _, l in reworded_lines(cm.read_text(encoding="utf-8") if cm.exists() else None): missing.append(f"{cm}  (newer wording in '{head}': {l.strip()[:60]}...)")
             for old, _, how in retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None):
                 differ.append(f"{cm}  (a line names a retired skill: {old[:60]}...; install " +
                               ("replaces it with the pack's line)" if how == "pack" else "renames the skill in it and keeps the rest)"))
@@ -1306,10 +1324,11 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
         cur = cm.read_text(encoding="utf-8") if cm.exists() else ""
         backup(cm); cm.write_text(cur.rstrip() + "\n\n" + "\n".join(x.rstrip() + "\n" for x in add.values()), encoding="utf-8", newline="\n"); n += 1
     cur = cm.read_text(encoding="utf-8") if cm.exists() else ""    # lines the pack added to a section that is already here
-    fresh = new_lines(cur)
-    if fresh:
+    fresh, worded = new_lines(cur), reworded_lines(cur)
+    if fresh or worded:
         backup(cm); cm.write_text(with_new_lines(cur), encoding="utf-8", newline="\n"); n += 1
-        print(f"CLAUDE.md: {len(fresh)} new line(s) added to sections already here")
+        if fresh: print(f"CLAUDE.md: {len(fresh)} new line(s) added to sections already here")
+        if worded: print(f"CLAUDE.md: {len(worded)} line(s) you hadn't changed brought up to date in sections already here")
     swap = retired_lines(cm.read_text(encoding="utf-8") if cm.exists() else None)
     if swap:                                     # a line still naming a retired skill: the pack's line, or only the name
         cur = cm.read_text(encoding="utf-8")

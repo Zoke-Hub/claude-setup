@@ -61,7 +61,8 @@ presets, fonts and the path to their build framework, and wins over the starting
   place). A jointed character: one shape layer per rigid part, parented joint to joint (second pass for parents made later).
 - **Name layers plainly** ("Waffle 2 · label", "CAMERA · Anchor = zoom point, Scale = zoom") and colour-label groups.
 - **Many identical marks** (waffle cells, dots): one shape layer per group of marks that change on the same frames; the
-  pops are in / out points, not keys. Brute-force check the grouping against the HTML's per-frame logic.
+  pops are in / out points, not keys. Brute-force check every mark on
+  every frame against the HTML's per-frame logic, and stop the export on any difference.
 
 ## 4. Keys as authored
 
@@ -182,9 +183,6 @@ One framework builds one or more comps per project from each animation's own exp
   `sourceRectAtTime` during the build.
 - **A cell or bar that fills only in part** (a waffle cell at 0.8): one shape layer with the ellipse and a rectangle of the
   filled width, then Merge Paths (Intersect), then the Fill; its ring stays on its own layer, as in the HTML.
-- **Grouped pops** (waffle cells, dots, ticks that pop on a beat): one shape layer per set of items that change on the same
-  frames, no keys, the pops as in / out points; check every item on every frame against the HTML's own per-frame logic in
-  the exporter and stop on any difference.
 
 ## 9. ExtendScript pitfalls
 
@@ -201,7 +199,7 @@ meanwhile. If any AE problem isn't fixed in 1–2 minutes, do the same.
 - On a Mac `DoScript` answers 0, not the script's result; on Windows `AfterFX.com -r` returns before the script ends. Read results from a file.
 - **Text presets go on by script with `L.preset()`** (no keys: their timing comes from the layer's in-point). A preset with compiled expressions doesn't run on AE's JavaScript engine, so use a Text Animator with the same look instead (`unfold` on `L.text()`: 2 keys on Offset). A script's `sourceRectAtTime()` can't confirm a preset's text shows: look at a rendered frame.
 - **Setting a temporal ease turns both sides of a key Bezier.** Set the interpolation type again afterwards, or a linear side comes back eased (`L.keys()` does this now).
-- **After every build, audit the keys against a list the exporter wrote** (`key-test/tools/audit.py` is the pattern): counts, whole frames, no hold or roving keys, eases. Then compare AE's frames with the preview: the audit can't see hidden text or a wrong size.
+- **After every build, audit the keys against a list the exporter wrote**: counts, whole frames, no hold or roving keys, eases. Then compare AE's frames with the preview: the audit can't see hidden text or a wrong size.
 - **In a `catch`, write `e.toString()`, never `"text" + e`.** AE can't turn its own errors into text that way: the handler itself fails with "Object of type Error found where a Number, Array, or Property is needed" and raises a dialog, even inside `try`.
 - Reading `maxValue` on a dropdown effect property raises an error; a `File` log needs `lineFeed = "Unix"`.
 
@@ -266,7 +264,7 @@ motion, and the voiceover and the time a frame has decide lengths. A sensible ba
 - Every line draws on (stems, rings, boxes, rules, routes, axes) with Trim Paths End; an axis grows in steps with the story
   (holds between). Tick marks pop with Scale.
 - Camera: tighter framing (about 1.1–1.3× a first export's zoom); no zoom-out dip mid-pan; two moves in a row become one
-  curved move (a roving middle key); a slight opening drift rather than a still first frame; section changes are cuts
+  curved move (a continuous middle key on a whole frame, never roving); a slight opening drift rather than a still first frame; section changes are cuts
   (Hold keys jumping the camera at once), or in templates stepped zooms (Hold keys at 100, 97.6, 95.6 …). Hold keys only
   at a cut or between two voiceover pieces, never inside a move.
 - Timing to the voiceover: a title starts on its first spoken word or up to 0.5 s before it. Moves already under way at

@@ -12,6 +12,10 @@ For a new animation the user usually shares a storyboard (photos, sketches or a 
 2. Ask the questions that change the build first: what the borders or data come from, the look, the framing, where the
    images come from, anything ambiguous in the storyboard.
 3. Show quick still previews of the candidate looks side by side, as numbered stills (never overwritten).
+   - Where the look isn't set yet, let them differ in style (a flat graphic one beside a detailed, realistic one). Styles
+     are a choice, not a better and a worse: never rank one style against another.
+   - Claude keeps visuals plain unless asked, so bring each to its own best with the line "Make visuals look better,
+     within this style." It polishes a style; it never picks or changes one. A look that is set stays as it is.
 4. Only when the user has picked and tuned a look, build the animation.
 
 ## Working from a script

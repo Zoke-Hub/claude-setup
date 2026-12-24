@@ -14,8 +14,6 @@ while building, not afterwards.
 - Never put words in quotation marks unless the person actually said them; quotes are often misattributed or
   paraphrased. Offer the real wording instead.
 - Record the verified facts and their sources in the project's notes so later shots can reuse them.
-- When the full script is available, read the lines around the one being animated: what comes before and after can
-  change the shot.
 
 **Why:** a wrong date or a made-up quote on screen is the most expensive kind of mistake to ship.
 

@@ -108,7 +108,7 @@ and the average proportions to compare with.
 2. **A proportion check against real proportions**: the measured ratios on the drawing beside the reference's
    and beside the average (`references/figure.md`, `references/hands.md`), each difference explained as the
    pose, the person, the style or an error.
-3. **A blind read**: a fresh agent sees only the rendered drawing (not the reference, not the code) and
+3. **A blind read** (for a new pose, not a small fix): a fresh agent sees only the rendered drawing (not the reference, not the code) and
    describes what the hand or figure is doing, as a paragraph. It must describe the same action as the
    reference. A wrong reading is a true diagnosis; a right one only proves it is recognisable.
 4. **Fix at the stage that made the fault**, not with a patch on top: a wrong proportion goes back to the

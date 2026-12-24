@@ -1,11 +1,11 @@
 ---
 name: animation
-description: House rules for every animation, in one place - how things move (a curve picked per move, the house curve cubic-bezier(0.33, 0, 0.10, 1), 25 fps, titles word by word, photo entrances, no wiggle, bar-wipe highlights, counters), timing to the voiceover, first frame never empty, spacing, cut-out puppets (pieces, ball joints, limbs under cloth, walks), After Effects export (clean editable projects, keys as authored, native effects, the script runner), a project's finishing pass matched between the HTML preview and AE (Posterize Time, Add Grain, texture, chromatic aberration), and what finished videos showed about animation (one graphic world per video, chapter cards inside it, the device for what can't be filmed, a sound for every element). Use whenever building, animating, timing, reviewing or exporting any animated graphic, title, chart, map, collage, puppet or AE project. Replaces animation-easing, after-effects-translation and puppet-rig.
+description: House rules for every animation, in one place - how things move (a curve picked per move, the house curve cubic-bezier(0.33, 0, 0.10, 1), 25 fps, titles word by word, photo entrances, no wiggle, bar-wipe highlights, counters), timing to the voiceover, first frame never empty, spacing, cut-out puppets (pieces, ball joints, limbs under cloth, walks), After Effects export (clean editable projects, keys as authored, native effects, the script runner), a project's finishing pass matched between the HTML preview and AE (Posterize Time, Add Grain, texture, chromatic aberration), and what finished videos showed about animation (one graphic world per video, chapter cards inside it, the device for what can't be filmed, a sound for every element). Use whenever building, animating, timing, reviewing or exporting any animated graphic, title, chart, map, collage, puppet or AE project.
 ---
 
 # Animation
 
-One skill for how animations are built, moved, rigged and exported. It replaces three earlier skills (animation-easing, after-effects-translation, puppet-rig) and the animation house notes; their rules are kept word for word in `references/`.
+One skill for how animations are built, moved, rigged and exported. The rules are in `references/`.
 
 **Do only what's asked, one step at a time.** If the ask is easing for one title, read the easing rules and do that. Don't also rig, export or restyle anything unless asked.
 

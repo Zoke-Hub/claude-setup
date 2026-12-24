@@ -7,7 +7,7 @@ metadata:
 
 Save every render as its own file, drafts and previews included, and never delete or overwrite older ones.
 
-- Number outputs `rNN_<what>` (r01, r02, …) and add one line per render to `renders/RENDERS.md` (number, date, what
+- Number outputs `rNN_<what>` (r01, r02, …) and add one line per render to the `RENDERS.md` in the folder the renders are in (number, date, what
   changed, settings).
 - Preview stills are numbered too.
 - Never run `rm` on render outputs. For one-off ffmpeg exports or frame grabs the user will see, use new filenames

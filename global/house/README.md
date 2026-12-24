@@ -7,7 +7,7 @@ read when. Notes link to each other with [[name]]. Keep this list in step when a
 - [4K delivery](delivery-4k.md) — deliver 3840×2160 at 25 fps; review rounds at 1080p; 4K renders only on request; sources and cut-outs at full resolution
 
 **Motion rules**
-- [Motion rules](motion-rules.md) — titles unfold word by word from the baseline, paragraphs line by line, photos a quick fade + small rise, staggered; each move's curve picked for it (house curve only where it suits); bar-wipe highlights
+- [Motion rules](motion-rules.md) — titles unfold word by word from the baseline, paragraphs line by line, photos slide in from some distance on a strong ease-out, staggered; each move's curve picked for it (house curve only where it suits); bar-wipe highlights
 - [First frame never empty](first-frame-never-empty.md) — frame 0 opens on a partly built shot; the opening is retimed so later beats keep their frames
 - [Time to the voiceover](time-to-the-voiceover.md) — transcribe the voiceover first; a name lands on its spoken word, a title starts a little before it, pauses are holds
 - [Spacing shows groups](spacing-groups.md) — gaps inside a group are smaller than gaps between groups, from one fixed scale, in interfaces and animation frames
@@ -38,6 +38,7 @@ read when. Notes link to each other with [[name]]. Keep this list in step when a
 - [Ask when stuck](ask-when-stuck.md) — a blocked step not fixed in 1–2 minutes: stop, say what's needed, ask, wait
 - [Small changes directly](small-changes-directly.md) — a few lines in a known place: make it in the chat with a quick check, not through a subagent
 - [Notify when waiting](notify-when-waiting.md) — work stopped on the person's input: send a notification and open with what's needed, numbered, with the suggested answer
+- [Test once](test-once.md) — checks by risk: what changed once, the full suite once at the end; briefs give the goal, not every step; visual rounds and release tests keep their own rules
 - [Clean-up check](cleanup-check.md) — after a feature or a finished round, once per round before any push: the nine-step check (scope since the code's ledger, baseline tests, script pass, read only the changed parts for nine kinds of problem, confirm, fix in order, prove against the baseline, ledger line); code kept in area files with a MAP.md
 - [Releases reach every package](release-every-package.md) — a change several packages or editions share goes into every one that carries it, in the same release, each tested with a first install and an update over edited, deleted and added files; a package left out is named and asked about; ask when unsure
 - [Answer buttons are complete](answer-buttons-complete.md) — a reply button sends at once, so its message is a whole answer; never a half-sentence for the user to finish

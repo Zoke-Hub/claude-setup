@@ -16,7 +16,7 @@ Five tools in this setup are Zoke's own work:
 - **animation** (formerly after-effects-translation, merged on 2026-11-03 with animation-easing and puppet-rig): the `animation` skill (`~/.claude/skills/animation/`); its After Effects rules are `references/after-effects.md`.
 
 **On Zoke's own computer** (its `# Personal (not packed)` section in `~/.claude/CLAUDE.md` says so) they are the owner's
-tools: change, fix and add to them as asked. Everything below applies only on other computers.
+tools: change, fix and add to them as asked, unless that section keeps such changes to one computer (then follow it). Everything below applies only on other computers.
 
 **On anyone else's computer, fixes only.** Claude may:
 - fix what stops a tool working on that computer: a path, a version, a missing dependency, an error;

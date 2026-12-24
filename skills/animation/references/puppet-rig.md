@@ -165,7 +165,7 @@ never by eye:
 - Arms swing opposite the legs, the forearm trailing a little behind the upper arm; a weighted hand (carrying
   something) swings less. Gestures are gentle, eased and in time with the words and the steps.
 - Keep the pace the user approved; change stride and cadence only when asked.
-- Smooth 25 fps. No stepped timing or Posterize Time in renders: it is added in After Effects if wanted.
+- Smooth 25 fps. No stepped timing or Posterize Time in renders, unless the project has a finishing pass: then the preview carries it.
 
 ## 6. Checks before every render
 

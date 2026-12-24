@@ -25,6 +25,5 @@ on them.
 **Why:** animations and footage edits built only to the voiceover kept leaving a few frames of the neighbouring shot
 showing just before an animation started or just after it ended, because the picture cuts weren't recorded with the
 voiceover pieces.
-**How to apply:** every time voiceover pieces are cut from an edit for animations or footage inserts, record the edit's
-cuts with them, build each insert to those frames, and check both edges before a round is shown. Related:
-`check-every-cut.md`, `time-to-the-voiceover.md`.
+
+Related: `check-every-cut.md`, `time-to-the-voiceover.md`.

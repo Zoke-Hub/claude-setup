@@ -75,7 +75,7 @@ A fresh agent that has not seen the reference, the code or your notes is shown *
 touches what, which way each part faces, and the expression. Ask it the same about the reference. Then compare.
 
 - Ask it to describe, never to judge: asked "is anything wrong", it excuses everything as style.
-- It varies from run to run: run it twice and keep only what both runs say.
+- It varies from run to run: where the first read is unclear, run it again and keep only what both say.
 - Run it on part crops too (a hand alone): a hand can read at full size and read as a paw or a claw at 4x.
 - A wrong reading ("a claw", "a bunch of bananas", "a paw") is a true diagnosis: that part's stage failed.
 - A right reading only proves the part is recognisable, not that it is right.
@@ -83,7 +83,7 @@ touches what, which way each part faces, and the expression. Ask it the same abo
 
 ## The critic
 
-A second fresh agent sees both images, told which is which, and is asked for the **few** worst ways the drawing
+Where the side-by-side leaves a doubt, a second fresh agent sees both images, told which is which, and is asked for the **few** worst ways the drawing
 falls short as a drawing of the same thing, naming the part and what each image does there. No style comments,
 no praise, no guesses about how it was made or how to fix it.
 

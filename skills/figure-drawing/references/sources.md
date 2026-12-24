@@ -17,4 +17,3 @@ checks. No text, script or picture from the sources is copied in.
   where the body bends, and matching the project's style direction rather than setting one. Its topology,
   edge-loop, UV and Blender steps do not carry over to 2D and are left out.
 
-Both sources were read in full before this skill was written.

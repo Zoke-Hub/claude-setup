@@ -8,8 +8,8 @@ metadata:
 A cut on a speaker must never show them starting the next sentence, and no cut may carry a stray frame of another shot.
 
 - **Find each line's real edges in the audio.** A transcript's word times can run a word long: the last word's end often swallows
-  the breath, or even the first sound of the next word ("…paradox, b-"). Take the start and end of speech from the audio's own
-  level (the quiet before the first word, the quiet after the last), and cut both sound and picture there.
+  the breath, or even the first sound of the next word ("…paradox, b-"). Take the start and end of speech from the audio itself,
+  judged as in the next point, and cut both sound and picture there.
 - **Loudness alone isn't enough.** A word's soft ending (a trailing vowel, "-n", "-tion") can be as quiet as the room or a rustle, so a level
   threshold calls it silence and the word is cut before it ends. Look for the voice itself (its pitch) as well as the level, leave about
   0.1 s after it dies away, and when in doubt cut later. Never split audio on loudness before transcribing it: the lost endings then
@@ -24,5 +24,3 @@ A cut on a speaker must never show them starting the next sentence, and no cut m
 
 **Why:** a reviewer spotted a speaker visibly starting her next sentence before a cut, a doubled "But" where a line ran into the
 next word, and stray one-frame flashes of other shots. Each came from trusting transcript times or unchecked cut points.
-**How to apply:** in every edit (trailers, reels, long-form), take line edges from the audio, end speaker shots on the real end
-of speech, and check every cut on its frames before showing a round.

@@ -27,6 +27,3 @@ script, a rule file, a shared library, a template) goes into every package that 
 **Why:** a fix that reached one edition but not another left a known bug in the released one, and a test that only edited
 files never showed a deleted file being reported wrong. Shared code has to move together, and the tests have to cover
 everything a person can do to their copy.
-
-**How to apply:** at the start of any release, write down the packages and which changed files each carries; at the
-end, check every package on that list was rebuilt, tested and released, or named and asked about.

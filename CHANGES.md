@@ -3,6 +3,16 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-24.165834 · version 2026-12-24.165834
+
+- **PulseWise Live for Windows 0.9.3:** Nudge and the button that tucks the list away now sit down the right side of the open list,
+  instead of along its top. The Mac app is unchanged.
+
+## Build 2026-12-24.122217 · version 2026-12-24.122217
+
+- **Owner's code on the Mac:** on an owner's Mac the code window now floats on the screen, as it does on Windows, instead of
+  opening in the side panel.
+
 ## Build 2026-12-24.093449 · version 2026-12-24.093449
 
 - **Renders are protected:** a small check now stops Claude when a command would delete a render or preview for good. Copying,

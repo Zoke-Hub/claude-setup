@@ -1,7 +1,7 @@
 {
- "version": "2026-12-24.093449",
- "build": "2026-12-24.093449",
- "made": "2026-12-24 09:34",
+ "version": "2026-12-24.165834",
+ "build": "2026-12-24.165834",
+ "made": "2026-12-24 16:58",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "c3a02bc6efdff303b8d18d56399493cce6443bf2",
+   "commit": "d0c96cb60d8c83783ff49b0837c5fd13f59e276f",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -3745,7 +3745,8 @@
    "07b4fb6dd8e9a78202bd6495e91da8d9c0f71b7f": 1794033931,
    "8b0eeed56a777f3e0e6cfeef0fe573febb7b6ba4": 1795933498,
    "43a08f3666da35b467386992cdf93ab0f176324e": 1796956983,
-   "d103c41aaa22894a51be35ce8dddea012bd686eb": 1796993081
+   "d103c41aaa22894a51be35ce8dddea012bd686eb": 1796993081,
+   "5deab5f4101266438acc0ed9fafbfe1f839bea37": 1798092252
   },
   "skills/hyperframes-cli/references/preview-render.md": {
    "02dce4e07a8672dacee542d5637f2beabcbaa6bb": 1781404283,
@@ -5691,7 +5692,8 @@
    "0c221ae1456fcaa20f871fa7fbf59456a884059b": 1796403159
   },
   "skills/media-use/scripts/lib/consent-region.mjs": {
-   "936e47d2c101e6f097c9f595d285ab47e2fb3e15": 1797982009
+   "936e47d2c101e6f097c9f595d285ab47e2fb3e15": 1797982009,
+   "adf446849be64ceaaca22ec980d489bd1bbd30e4": 1798098268
   },
   "skills/higgsfield-generate/SKILL.md": {
    "e83775ad19a52f93ec415902a12d3eb80e8d0021": 1777911404,
@@ -7762,10 +7764,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1798080588,
-  "hyperframes-cli": 1798080588,
-  "hyperframes-registry": 1798080588,
-  "media-use": 1798080588,
+  "hyperframes": 1798110148,
+  "hyperframes-cli": 1798110148,
+  "hyperframes-registry": 1798110148,
+  "media-use": 1798110148,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7840,9 +7842,9 @@
  ],
  "files": {
   "extras/cutout-test.jpg": "bd9a78030f18d267ccc74dceec08b8e9b9d4bf8a1ccd0aca821d556b47e78b8b",
-  "extras/pulsewise-live/live.json": "322db5df0e5f50e63a5f891caa67a6c3b88b0ba66a3cf7a27994e9764d097b90",
+  "extras/pulsewise-live/live.json": "45b853f219c3a6334bcfaf6eaf586dbe52d4c7364007523cc04148de79e30465",
   "extras/pulsewise-live/PulseWise-Live-mac.zip": "fd025ed53b18c265d80ba6e48bc69b173a4f370e5b2f379a2a0a0629377fc64f",
-  "extras/pulsewise-live/PulseWise-Live-windows.zip": "5206f0cca0157f86596d70dfb6572efa365368d7f5038cddec19c09804b939f1",
+  "extras/pulsewise-live/PulseWise-Live-windows.zip": "b46165939475cad037ca5a4cdc0113ba3385cd84be54047961e37c9f45e6dd65",
   "extras/video-use-windows-paths.patch": "6f48568d3d90079cb6d6df714d8055313791907e29d78e290329897400768145",
   "global/CLAUDE-sections-mac.md": "d964c428796097cd3b0e41e0c28602e4bf9857f7271780a8359592ab64f0bd60",
   "global/CLAUDE-sections-windows.md": "f859fbc7285b7cf34b87131cb40bb640298777f4de6da1f2422a4c4d0c83ea50",
@@ -8578,7 +8580,7 @@
   "skills/hyperframes-cli/references/feedback.md": "d429363f8e7a88ecc2cc1001618b7358f22436537f2fc2c76c16b7a0813ecbf5",
   "skills/hyperframes-cli/references/init-and-scaffold.md": "048510d3db967334210aa49eac79b19bbc9c6d96ec7ef98ad20b06d7cedc51f8",
   "skills/hyperframes-cli/references/lambda.md": "39afd65cdc7a8e50badbf55d2b5ab091b30c24846d1e1c99b2bee598dc7e440b",
-  "skills/hyperframes-cli/references/lint-validate-inspect.md": "c3178e11791b2ee160e54091c3fc5c0336756aca24b080cf6e714c5259bfce6e",
+  "skills/hyperframes-cli/references/lint-validate-inspect.md": "301d2f85db372657dcef740f7b1544ad82cbfec4a14d38f0e29f60485764ad47",
   "skills/hyperframes-cli/references/preview-render.md": "184b4759a1af24f0b43f25132ac7dd3480cb45fa075c248eb8b447d3c5d9b2dd",
   "skills/hyperframes-cli/references/unattended.md": "37d0fdda467582a3a8d8cd9d173d1f0012d6b7ce7c9d4f4ed1ea635587870217",
   "skills/hyperframes-cli/references/upgrade-info-misc.md": "e59b7ebe54e094f58b426246c5cf575fec4a93ccb1585395e4c2e27af2d7ac07",
@@ -8703,7 +8705,7 @@
   "skills/media-use/scripts/dither.test.mjs": "9a1e3c6ce0d9544bcf191e7fbbd5457c21b3a663da35eb4d06aa859f78f24b2f",
   "skills/media-use/scripts/eval.mjs": "7627a734cad20cbe2c66af1c7530feac3f7152e7eb70b41aef0aee1ac7e4eb7f",
   "skills/media-use/scripts/lib/config-lock.mjs": "d61752f4920447a350d878293b59e9aa2b9bc59631b0f2ea8796ff2091b06292",
-  "skills/media-use/scripts/lib/consent-region.mjs": "40543e5232850b987039ad3239039a2c64af5a82a43216298eef50b632f5ee61",
+  "skills/media-use/scripts/lib/consent-region.mjs": "c180fa69b39b3263c1afe7cd343b78d2be4b7c65bc2c5c3c9e3de68c322c029f",
   "skills/media-use/scripts/lib/credit-limit.mjs": "99a43d9a4609c64d07ea5af39ad0a74c23f356b38baff78755a2145a77a13a8c",
   "skills/media-use/scripts/lib/cutlist.mjs": "c395f49bdb602b29dfc1ea98b7f6d0d5d8781f00eca1c16d009d10e7ef0205be",
   "skills/media-use/scripts/lib/duck.mjs": "0930aea672a8cb204d344902cb90442491a8979f9f554f9c7c61cd13666a6846",

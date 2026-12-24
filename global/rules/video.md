@@ -1,0 +1,48 @@
+---
+paths:
+  - "**/*.{mp4,mov,mxf,mkv,webm,aep,aepx,prproj,mogrt,srt,vtt,ass}"
+  - "**/{Animations,Renders,Storyboards,Segments,Footage}/**"
+  - "**/{RENDERS,STYLE,frame}.md"
+  - "**/hyperframes.json"
+---
+
+# Video rules
+
+For any work on a video, animation, footage, pictures for a video, subtitles, cut-outs, puppets, logos, maps, thumbnails, Premiere
+or After Effects. They load by themselves when a file of that kind is opened; read them first when none is open yet. The full notes
+behind them are in `~/.claude/house/`. The rules in `~/.claude/CLAUDE.md` count here too: transcribing, keeping every version,
+spacing, icons, credits, review pages.
+
+## Which skill wins
+
+- House rules win. `animation` overrides every other skill's easing, motion and frame-rate defaults, including motion-broll, the `explainer-*` skills and hyperframes-animation.
+- Sound effects and music are real recorded files only: sound-effects' bundled library, `real-sfx` with a library of real recordings, media-use, or a track the user gives. Never synthesise them in code, even where an `explainer-*` skill defaults to `buildAudio` synthesis; `earshot` only listens and measures (its made-in-code sounds stay out), and `real-sfx` always runs with `--ui library` (its UI pack is made in code). For sound-effects work, start at `real-sound`: it says whether `real-sfx` or `sound-effects` does the job.
+- For a new video or animation, default to hyperframes unless the user names a style or skill (`explainer-default`, `explainer-engaging`, `explainer-high-energy`, `motion-broll`, ...).
+- Use video-use only to cut raw, uncut footage. Once the A-roll is locked (cut in an editor such as Premiere), it is never retimed.
+
+## Before building
+
+- **New animation:** read the storyboard, ask the questions that change the build first, show numbered still previews of the candidate looks side by side, then build. Working from a script: build only the lines the user sends; read the lines around each in the newest full script for context and flag mismatches (`ask-before-building.md`).
+- **Footage rows first:** when a breakdown row asks for found footage or archival pictures (type FF, FF in its ADD. column, or footage named in its notes), source them and get the user's picks from a numbered sheet before the first still; if it's unclear whether the footage goes inside the animation or beside it in the edit, ask in the first message (`footage-rows-first.md`).
+- **Sourced pictures:** only Public Domain, CC0 or GODL-India, licence checked on the source page, largest file available. Show numbered options (contact sheet + `SOURCES.md` licence table) and wait for the user's picks before cutting out or placing anything. Post every sheet the user picks from in the MarkRoom, a tab per sheet (in the chat where MarkRoom isn't installed); finished object cut-outs only when the user asks (`approve-images-first.md`).
+- **References:** when studying a reference video, study only the motion, framing, design and how each element enters, not its subject. When studying the user's own finished edit of handed-over work, note only their real changes, against the round that was handed over (`reference-study-scope.md` says what to ignore).
+- **Facts on screen:** verify every date, quote, attribution and filler line with sources while building; report verdicts with links; flag mismatches with the script instead of silently changing it; never put words in quotation marks the person didn't say.
+
+## Motion and drawing
+
+- **Motion:** every animation follows the `animation` skill (word-by-word titles, lines that draw on, a curve picked for each move, bar-wipe highlights); the first frame is never empty, and under a voiceover it is transcribed first and every beat timed to it (`motion-rules.md`, `first-frame-never-empty.md`, `time-to-the-voiceover.md`).
+- **No black edges, ever:** a scaled, moved or reframed picture (footage, stills or an animation's camera) covers the whole frame on every frame. Work out its edges before keying, check the smallest and most-moved frames, the editor's later changes too, and report any uncovered edge with its time (`no-black-edges.md`).
+- **Turns:** never squeeze or stretch a drawing to show it turning. A turn goes through real views (side, three-quarter, front, back), one to three drawings of each, with at most about 5 % narrowing on the drawing next to a change to smooth it; if the in-between view doesn't exist, draw it first. The same for objects: a phone, a letter or a page changes drawing, it isn't flattened (`never-squeeze-to-turn.md`).
+- **Held objects:** an object held in a figure's near hand (the hand nearer the camera) is drawn in front of the body, in the far hand behind it; a near arm and hand are in front of the torso, a far arm behind. Decide the layer from which hand holds it and the view on every frame (turns and flips swap near and far), never once for the whole shot; check every prop on the frames either side of a turn, flip or hand-over before a round (`held-objects-follow-the-hand.md`).
+- **Cut-out characters:** the `animation` skill's `references/puppet-rig.md`: at its own pose the puppet is exactly the drawing, checked before every render.
+- **Cut-out pieces sheet:** for rigged or character animation, ask whether the user wants a pieces sheet; if yes, follow `cutout-pieces-sheet.md` (in the `animation` skill) and animate only once the pieces are approved; a note changes only what it marks or refers to.
+- **Cut-outs:** the `cutout` skill (BiRefNet HR). Never hyperframes remove-background for final pieces. Check each at 100 % on the paper colour, with no cast shadow or floor left under or behind the object.
+- **Logos:** the `logo-recreation` skill: measure and rebuild with live text; never trace or redraw by eye.
+- **Maps of India:** never crop the north (all of J&K, Ladakh, Aksai Chin); keep Lakshadweep and the Andaman & Nicobar Islands; no modern borders on historical maps.
+
+## Editing and delivery
+
+- **Cuts:** take each line's start and end from the audio's real speech, not the transcript's word times; a speaker's shot ends when their sentence does; check the frames either side of every cut before showing a round (`check-every-cut.md`). When cutting voiceover pieces out of an edit, note the edit's picture cuts too, on whole frames, and start and end every animation and footage (FF) insert exactly on them (`note-the-edit-cuts.md`).
+- **Subtitles:** sentence subtitles (SRT files, editor caption tracks, burnt-in; not word-by-word animated captions) stay on screen at least 1 second (25 frames at 25 fps): hold a short line into a pause first, otherwise join it with a neighbour and re-break into whole phrases. Keep the words, the style and the user's hand fixes, and check the timing and full text before handing over (`subtitle-timing.md`).
+- **Resolution:** the delivered file is always 4K (3840×2160, 16:9, 25 fps; a vertical reel, Short or clip takes its own skill's size): build for 4K, keep images at the best resolution found, make cut-outs at the original's full size, never downscale sources. Review rounds render at 1080p; render 4K only when the user asks.
+- **After Effects:** export only when the user says go, and follow the `animation` skill's `references/after-effects.md` for everything that goes to AE. Never run a script in the user's open project unless they ask. Keep each animation's exporter current while building it (`after-effects-export.md`, `build-ae-export-alongside.md`).

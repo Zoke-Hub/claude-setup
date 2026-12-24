@@ -3,6 +3,22 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-24.180430 · version 2026-12-24.180430
+
+- **Video rules in their own file:** the rules only video work needs moved from CLAUDE.md to `~/.claude/rules/video.md`. Claude
+  loads them when a video file is opened, and reads them first for any video work, so other chats start lighter. A video rule
+  you changed yourself stays in your CLAUDE.md as you wrote it.
+- **Project notes:** what Claude keeps between chats is now grouped by project, holds only the current state, and is filed as it
+  is written; finished history goes to an archive, never deleted.
+- **House notes:** their list is grouped by job, each group saying when to open it.
+- **Clean-ups:** a clean-up check now splits every code file over 800 lines by area in the same round.
+- **Updates:** where you changed one rule in CLAUDE.md, only that rule stays as you wrote it; the ones beside it take the pack's
+  update. The check at the end of an update no longer calls your own rules a difference.
+- **PulseWise:** its panel scrolls after you click in it, instead of jumping back to the top, and its time left goes by what was
+  measured, so one odd step no longer shows hours for a job that is minutes from done.
+- **Folio:** after a fold, every rule set in the chat stays in view, and what you are working on is kept in full. In Automatic it
+  folds a little before the ceiling, so a long reply no longer runs far past it.
+
 ## Build 2026-12-24.165834 · version 2026-12-24.165834
 
 - **PulseWise Live for Windows 0.9.3:** Nudge and the button that tucks the list away now sit down the right side of the open list,

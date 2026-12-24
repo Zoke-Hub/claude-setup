@@ -33,7 +33,8 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
                                      built with, into the pack folder, checks every file against MANIFEST, then installs
                                      them like the pack's own files (a failed download is reported; the rest installs)
   Fetch MCP (mcp-server-fetch)    -> user-level MCP server "fetch" in ~/.claude.json (run with uvx; free, local)
-  global/house/*.md               -> ~/.claude/house/   (general working notes; CLAUDE.md says when to read each)
+  global/house/*.md               -> ~/.claude/house/   (general working notes; its README groups them by job)
+  global/rules/*.md               -> ~/.claude/rules/   (rules for one kind of work, loaded when a matching file is opened)
   global/mods/...                 -> ~/.claude/mods/      (the PulseWise progress bar and the Folio archive; loaded in every
                                      chat through two env lines in ~/.claude/settings.json, plus the "local-mods" marketplace)
   The three tools (MarkRoom, PulseWise, Folio) are optional. A zip setup file carries them as folders; the git edition
@@ -704,7 +705,14 @@ def merge3(base, mine, theirs):
     """a line-by-line three-way merge: the pack went base -> theirs, the person base -> mine. The person's lines win where
     both changed the same lines; those pack lines come back as conflicts. Returns (merged lines, conflicting pack lines)."""
     def hunks(a, b, who):
-        return [(i1, i2, b[j1:j2], who) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != "equal"]
+        out = []
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag == "equal": continue
+            # a run of lines removed, or changed one for one, is taken line by line: a change to one of them must not keep
+            # its neighbours, which the person never touched
+            if tag == "delete" or i2 - i1 == j2 - j1: out += [(i, i + 1, b[j1 + i - i1:j1 + i - i1 + 1] if j2 > j1 else [], who) for i in range(i1, i2)]
+            else: out.append((i1, i2, b[j1:j2], who))
+        return out
     hs = sorted(hunks(base, mine, "you") + hunks(base, theirs, "pack"), key=lambda h: (h[0], h[1]))
     out, conflicts, pos, i = [], [], 0, 0
     while i < len(hs):
@@ -889,6 +897,7 @@ def only_here(old=()):
     shipped = lambda pre: {Path(r).relative_to(pre).parts[0] for r in files if r.startswith(pre + "/")}
     have = shipped("skills") | {"video-use"} | APP_SKILL_FOLDERS
     for where, pre, what in ((CLAUDE / "skills", None, "skill"), (CLAUDE / "house", "global/house", "house note"),
+                             (CLAUDE / "rules", "global/rules", "rules file"),
                              (CLAUDE / "house-private", "global/house-private", "private note")):
         names = have if pre is None else shipped(pre)
         if where.is_dir():
@@ -1413,6 +1422,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if cutout_env or (venv_py(CUTOUT).exists() and not (CUTOUT / "machine.json").exists()):
         print("cut-out machine check:", cutout_probe())
     print()
+    REC.clear(); REC.update(load_json(REC_FILE, {}))                # the check goes by what this install just recorded
     return cmd_check(project)
 
 def news_entries(since):
@@ -1451,7 +1461,7 @@ def cmd_news():
                 "updated (an older copy from its maker)" if mc == "older" else "kept (a newer copy from its maker)" if mc == "newer"
                 else "yours, kept (the new one is parked)")
         parts = Path(rel).parts
-        area = f"skill {parts[1]}" if parts[0] == "skills" else "house notes" if parts[1:2] == ("house",) else "/".join(parts[:2])
+        area = f"skill {parts[1]}" if parts[0] == "skills" else "house notes" if parts[1:2] == ("house",) else "rules files" if parts[1:2] == ("rules",) else "/".join(parts[:2])
         groups.setdefault(area, {}).setdefault(kind, []).append(rel)
     print("\nFILES THIS INSTALL WOULD CHANGE (by contents, against this computer's copies):" if groups else
           "\nFILES: every file of this setup file is already here as it ships.")

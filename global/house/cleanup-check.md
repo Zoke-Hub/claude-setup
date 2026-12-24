@@ -53,10 +53,17 @@ fixes them, once per round, without losing anything that works.
    about fixes whose risk is "changes what the person sees". *Leave* items and anything put off go in the code's backlog
    file with the reason. Without a standing answer, the person picks from the list.
 7. **Fix.** In this order: bugs (smallest change), removals, loose ends and state machines, duplicates and simpler code,
-   words. One owner per file. After a group that changes behaviour or removes code, run the tests
+   words, then **splits**. One owner per file. After a group that changes behaviour or removes code, run the tests
    for the areas touched. A fix that changes behaviour gets
    a test that fails when the fix is undone. A style or markup that moved is compared before and after by script.
    Edit by hand, never by a scripted replace; afterwards check that only the intended files changed.
+   **Splits** are part of every clean-up, never put off: every file the script finds over 800 lines is split in this
+   round, along its areas (see "Code in area files"), once the other fixes are in. A split only moves code: whole
+   sections go unchanged into the new files (a partial class, a module or an include, whatever the language allows),
+   a script checks that no line was lost or changed, and the tests or a before-and-after comparison of the output
+   prove nothing behaves differently. Each new file gets its header and the map is rebuilt in the same step. Where a
+   file can't be cut without splitting one state machine or one long function, that piece stays whole and the reason
+   goes in the ledger line.
 8. **Prove.** Run the full tests once, on the build that will ship, and compare with the baseline: nothing that passed
    may fail. Do the live checks in one pass.
 9. **Record.** One short line in the code's ledger file: date, baseline before and after, what was covered and **not
@@ -68,7 +75,7 @@ fixes them, once per round, without losing anything that works.
 
 - **Areas.** One area per file: one thing a person would name when asking for a change. The file can be described in
   one line without "and".
-- **Size.** Aim for 300 to 600 lines. Over 800, plan a split at the next clean-up; over 1,000, the script reports it.
+- **Size.** Aim for 300 to 600 lines. Over 800, the script reports it and the same clean-up splits it (step 7).
   Never cut one state machine or one long function across two files.
 - **Names.** Named for the area in the owner's words, larger part first, so related files sort together; a folder per
   larger part past about a dozen files.

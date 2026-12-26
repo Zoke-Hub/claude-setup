@@ -10,6 +10,7 @@ adding a note: under the group of the job that needs it.
 - [Approve images first](approve-images-first.md) — numbered contact sheet + licence table, posted in the MarkRoom (every pick sheet goes there, finished object cut-outs don't); wait for picks before any cut-out or use
 - [Reference study scope](reference-study-scope.md) — study a reference's motion, framing, design and entrances only, not its subject; in the user's own finished edit, only their real changes
 - [Verify facts on screen](verify-facts-on-screen.md) — check every date, quote and claim with sources while building; flag script mismatches
+- [Other makers' skills](other-makers-skills.md) — HyperFrames, media-use and the like: no feedback reports, no AI-made music unless asked, the tool for video cut-outs, and their known slips
 
 **Video: motion and drawing (anything that moves)**
 - [Motion rules](motion-rules.md) — titles unfold word by word from the baseline, paragraphs line by line, photos slide in from some distance on a strong ease-out, staggered; each move's curve picked for it (house curve only where it suits); bar-wipe highlights

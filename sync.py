@@ -15,9 +15,9 @@
   python3 sync.py install --owner-code '<code>'   # the owner's own edition (owner.bin); give the same code to every command
   python3 sync.py unlock --owner-code '<code>'    # open the owner's edition right after unzipping (OWNER.md says what next)
   python3 sync.py strip-owner --zip "<the zip>"   # after a general install: take owner.bin out of the zip and this folder
-  python3 sync.py tools                    # MarkRoom, PulseWise and Folio here: from this pack's folders, from GitHub, or not installed
+  python3 sync.py tools                    # MarkRoom and PulseWise here: from this pack's folders, from GitHub, or not installed
   python3 sync.py live --live yes|no|remove             # PulseWise Live, the optional app that shows PulseWise on the screen
-  python3 sync.py tools --install folio,markroom   # the git edition: install the ones the user ticked, from GitHub
+  python3 sync.py tools --install pulsewise,markroom   # the git edition: install them from GitHub
 Everything is machine-wide (~/.claude); no project folder is needed. --project "<folder>" is optional: it adds that
 folder's leftovers to the cleanup and lets --cutout-env reuse an old <folder>/.cutout venv.
 
@@ -37,10 +37,11 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
   global/rules/*.md               -> ~/.claude/rules/   (rules for one kind of work, loaded when a matching file is opened)
   global/mods/...                 -> ~/.claude/mods/      (the PulseWise progress bar and the Folio archive; loaded in every
                                      chat through two env lines in ~/.claude/settings.json, plus the "local-mods" marketplace)
-  The three tools (MarkRoom, PulseWise, Folio) are optional. A zip setup file carries them as folders; the git edition
-  carries none and `tools --install` puts the ticked ones in from GitHub (MANIFEST "tool_source"). Where a tool is already
+  The tools: MarkRoom and PulseWise go with the setup. A zip setup file carries them as folders; the git edition
+  carries none and `tools --install` puts them in from GitHub (MANIFEST "tool_source"). Where a tool is already
   installed as a plugin from GitHub, its folder copy is never installed and an older one is moved to the backup, with its
-  settings line, so it can't load twice. The owner's edition keeps the folders, its working copies, and never does this.
+  settings line, so it can't load twice. Folio is installed on its own, from the tools page (only the owner's edition
+  carries it); one already here stays, and one from GitHub is kept up to date. The owner's edition keeps the folders, its working copies, and never does this.
   global/house-private/*.md       -> ~/.claude/house-private/  (the owner's edition only: their private notes)
   global/setup-pack/...           -> ~/.claude/setup-pack/  (the owner's edition only: the builder, make_pack.py; every
                                      install keeps its records there, installed.json and updates/)
@@ -143,7 +144,7 @@ VIDEO_USE = "https://github.com/browser-use/video-use"
 # the pack's mods (PulseWise, Folio), each loaded in every chat from its folder (env CLAUDE_CODE_PLUGIN_DIRS)
 MODS = [CLAUDE / "mods" / m for m in sorted({Path(r).parts[2] for r in MANIFEST["files"] if r.startswith("global/mods/")} - {".claude-plugin"})]
 OLD_MODS = [CLAUDE / "mods" / m for m in MANIFEST.get("retired_mods", [])]   # an older pack's names (Pulse)
-# the three tools, each optional: where its files sit in the pack, and its folder here
+# the tools: where each one's files sit in the pack, and its folder here (Folio is only in the owner's edition)
 TOOLS = {"folio": ("global/mods/folio/", CLAUDE / "mods" / "folio"),
          "pulsewise": ("global/mods/pulsewise/", CLAUDE / "mods" / "pulsewise"),
          "markroom": ("skills/markroom/", CLAUDE / "skills" / "markroom")}
@@ -155,7 +156,7 @@ OWNER_ED = MANIFEST.get("edition") == "personal"      # the owner's computers: t
 OWNER_PC = OWNER_ED or (CLAUDE / "house-private" / "setup-pack-owner.json").exists()
 
 def plugin_tools():
-    """the three tools installed as plugins from a marketplace (GitHub), not loaded from their folders"""
+    """the tools installed as plugins from a marketplace (GitHub), not loaded from their folders"""
     found = set()
     for f, key in ((CLAUDE / "settings.json", "enabledPlugins"), (CLAUDE / "plugins" / "installed_plugins.json", "plugins")):
         try: ids = json.loads(f.read_text(encoding="utf-8")).get(key) or {}
@@ -178,6 +179,14 @@ def tool_state(t, plugins=None):
     if t in plugins and not OWNER_ED: return "installed from GitHub (plugin)"
     if TOOLS[t][1].exists(): return "installed as a folder" + (" (the working copy)" if OWNER_ED else " (from a setup file)")
     return "not installed"
+
+def tool_rows(plugins=None):
+    """(name, where it comes from here) for each tool this setup installs, and for any other of them already here"""
+    plugins = plugin_tools() if plugins is None else plugins
+    ours = set((TOOL_SOURCE or {}).get("tools", [])) | {t for t in TOOLS if any(r.startswith(TOOLS[t][0]) for r in MANIFEST["files"])}
+    rows = [(t, tool_state(t, plugins)) for t in TOOLS]
+    return [(TOOL_NAMES[t], state) for t, state in rows if t in ours or state != "not installed"]
+
 CUTOUT = CLAUDE / "venvs" / "cutout"           # shared by every project (the cutout skill, markroom's Pillow)
 MODELS = ["ZhengPeng7/BiRefNet_HR"]          # HR-matting lost the side-by-side test; --model hr-matting fetches it on demand
 IS_MAC = sys.platform == "darwin"
@@ -510,7 +519,7 @@ def install_fetch():
     uvx = which("uvx") or which("uvx.exe")
     if not uvx: return "FAILED: uvx not found (install uv first)"
     run([uvx, "mcp-server-fetch", "--help"], timeout=600)                        # downloads it once
-    cl = which("claude")
+    cl = claude_exe()
     if cl:
         r = run([cl, "mcp", "add", "--scope", "user", "fetch", "--", uvx, "mcp-server-fetch"], timeout=120)
         if fetch_cfg(): return "added with `claude mcp add --scope user`"
@@ -695,6 +704,11 @@ def backup(p):
 
 def which(cmd):
     return shutil.which(cmd)
+
+def claude_exe():
+    """the claude command: on the PATH, or the desktop app's own, which it names for the commands it runs"""
+    app = os.environ.get("CLAUDE_CODE_EXECPATH", "")
+    return which("claude") or which("claude.cmd") or (app if Path(app).is_file() and Path(app).stem.lower() == "claude" else None)
 
 def run(cmd, **kw):
     try: return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -1017,11 +1031,11 @@ def cmd_check(project):
     print(f"TRANSCRIPTION LANGUAGES  {lang_choice() or 'not chosen yet'}")
     for g in OPTIONAL: print(f"OPTIONAL SKILLS  {g}: " + ("installed" if opt_on(g) else f"not installed (on a yes: install --{g} yes)"))
     plugins = plugin_tools()
-    print("THE THREE TOOLS  (optional; doesn't affect IN SYNC)")
-    for t in TOOLS: print(f"  {TOOL_NAMES[t]:10s} {tool_state(t, plugins)}")
+    print("MARKROOM AND PULSEWISE  (doesn't affect IN SYNC)")
+    for name, state in tool_rows(plugins): print(f"  {name:10s} {state}")
     if live_part() or live_version(): print(f"  PulseWise Live  {live_status()}")
     if TOOL_SOURCE and not OWNER_ED and any(tool_state(t, plugins) == "not installed" for t in TOOL_SOURCE.get("tools", [])):
-        print("  (this setup file installs them from GitHub on request: `sync.py tools --install <names>`)")
+        print("  (this setup installs them from GitHub: `sync.py tools --install pulsewise,markroom`)")
     print("\nTOOLS")
     rows = tool_report(project)
     for name, ok, note in rows: print(f"  [{'ok' if ok else '--'}] {name}" + (f"   {note}" if note and not ok else ""))
@@ -1175,15 +1189,14 @@ def live_update():
     if live_version() and not live_unfit() and live_newer(): print("PulseWise Live:", live_put() or f"updated to {live_offer()}")
 
 def cmd_tools(want, set_aside=False):
-    """the three tools: show where each comes from; with --install (git edition), put the ticked ones in from GitHub"""
+    """the tools: show where each comes from; with --install (git edition), put them in from GitHub"""
     plugins = plugin_tools()
-    print("THE THREE TOOLS")
-    for t in TOOLS: print(f"  {TOOL_NAMES[t]:10s} {tool_state(t, plugins)}")
+    print("MARKROOM AND PULSEWISE")
+    for name, state in tool_rows(plugins): print(f"  {name:10s} {state}")
     src = TOOL_SOURCE or {}
     if not want:
-        if src and not OWNER_ED:
-            print(f"\nThis setup file installs them from GitHub ({src['repo']}) on request: sync.py tools --install folio,pulsewise,markroom "
-                  "(any of them, comma-separated)")
+        if src and not OWNER_ED and any(tool_state(t, plugins) == "not installed" for t in src.get("tools", [])):
+            print(f"\nThis setup installs them from GitHub ({src['repo']}): sync.py tools --install {','.join(src.get('tools', []))}")
         return 0
     if OWNER_ED:
         print("\nThis is the owner's own edition: the tools stay the folders here (the working copies); nothing comes from GitHub."); return 1
@@ -1191,7 +1204,9 @@ def cmd_tools(want, set_aside=False):
         print("\nThis setup file carries the tools itself: nothing to install from GitHub."); return 1
     picked = [w.strip().lower() for w in want.split(",") if w.strip()]
     bad = [p for p in picked if p not in src.get("tools", [])]
-    if bad: print(f"\nnot one of the tools: {', '.join(bad)} (choose from {', '.join(src.get('tools', []))})"); return 2
+    if bad:
+        print(f"\nnot one of this setup's tools: {', '.join(bad)} (choose from {', '.join(src.get('tools', []))}; the others are "
+              f"installed on their own, from https://github.com/{src['repo']})"); return 2
     held = [t for t in picked if TOOLS[t][1].exists() and not untouched_tree(TOOLS[t][0], TOOLS[t][1])]
     if held and not set_aside:                                     # the person's fix may be in there: never install on top
         for t in held:
@@ -1199,7 +1214,7 @@ def cmd_tools(want, set_aside=False):
                   "GitHub on top of it (both would load). Ask whether to keep it, or to set it aside (to the backup, never deleted) "
                   f"and install from GitHub: sync.py tools --install {t} --set-aside")
         picked = [t for t in picked if t not in held]
-    exe = which("claude") or which("claude.cmd")
+    exe = claude_exe()
     done, failed = [], []
     for t in picked:
         if not exe: failed.append(t); continue
@@ -1282,8 +1297,8 @@ def refresh_tools():
     """the git edition: every tool installed as a plugin from GitHub is brought to the latest on claude-tools (its
     marketplace refreshed, then each tool updated), so a setup never leaves a tool behind the repo"""
     if OWNER_ED or not TOOL_SOURCE: return
-    have = [t for t in TOOL_SOURCE.get("tools", []) if t in plugin_tools()]
-    exe = which("claude") or which("claude.cmd")
+    have = [t for t in TOOLS if t in plugin_tools()]                # Folio too, where the person installed it
+    exe = claude_exe()
     if not have: return
     if not exe:
         print("THE TOOLS: couldn't check them against GitHub (the claude command isn't found here); to update them, follow "
@@ -1525,7 +1540,7 @@ if __name__ == "__main__":
     ap.add_argument("--verbose", action="store_true", help="list every missing/different file")
     ap.add_argument("--owner-code", help="the owner's code, exactly as they gave it: opens their own edition (owner.bin)")
     ap.add_argument("--zip", help="strip-owner: the setup zip this folder came from")
-    ap.add_argument("--install", help="tools: the tools to install from GitHub, comma-separated (folio, pulsewise, markroom)")
+    ap.add_argument("--install", help="tools: the tools to install from GitHub, comma-separated (pulsewise, markroom)")
     ap.add_argument("--live", choices=["yes", "no", "remove"], help="live: PulseWise Live, the optional pill on the screen (ask the user)")
     ap.add_argument("--move", action="append", default=[], help="cleanup: move this listed 'ask' item to the backup (only on the person's yes)")
     ap.add_argument("--set-aside", action="store_true", help="tools --install: also set aside a tool folder with the person's changes (only on their yes)")

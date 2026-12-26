@@ -13,7 +13,7 @@ says which, and settles where they disagree. Paths are relative to this skill's 
 1. What the person asks for, and the project's own design system and rules.
 2. The house rules for interfaces: every gap comes from one fixed scale, and gaps inside a group are clearly smaller than
    gaps between groups (two steps apart is a good start); real icons (SVG or an icon set, sized to the text and centred with
-   it) instead of emojis or symbols, unless the chosen look calls for them; outlined text when web text moves.
+   it) instead of emojis or symbols, unless the chosen look calls for them. Text on a live page stays real text, moving or not (outlining it is for renders).
 3. This file.
 4. The part files.
 
@@ -114,8 +114,8 @@ scores across them.
 
 ### Motion clean-up (part of a clean-up check)
 
-When a finished interface has motion, run these with the clean-up check: list the findings first, change only what the
-person picks.
+Run these when a clean-up check finds motion in the changed lines, or on an interface's first clean-up. List the findings
+first. Where the owner has a standing answer for clean-ups, follow it; otherwise change only what the person picks.
 
 | Check | Open |
 | --- | --- |
@@ -137,6 +137,8 @@ These settle it, also against a code example in a part file.
 - **Reduced motion:** remove movement, keep short opacity and colour changes; don't cut everything to 0.01 ms.
 - **Entrances:** in clean-up, a frequent one may become a plain fade; a popover or menu that comes from a control still
   grows from it.
+- **Decoration** (a badge, a background detail) may simply fade in.
+- **Shadows** aren't animated: fade a second, already drawn shadow in and out instead.
 - **Height** animates only for accordions and collapsibles. **Loops** run only for real waiting or a loop asked for.
 - **Swipe to dismiss:** 0.11 px/ms for hand-written gestures, Motion's own velocity (about 500 px/s) with Motion; tune on
   a device.
@@ -147,6 +149,9 @@ These settle it, also against a code example in a part file.
 - **Text:** 16 px for reading and for inputs; 13 to 14 px is fine in dense tools. Line length 45 to 75 characters, line
   height 1.4 to 1.65.
 - **Large text for contrast:** 24 px, or 18.66 px bold. Report compliance with WCAG ratios; APCA is extra.
+- **Contrast in the colour examples:** some fail 4.5:1 (`text-red-600/70`, `gray-400` for placeholders or secondary text).
+  Use the full red and `gray-500` or darker; `gray-400` is for decorative icons and borders.
+- **White:** a white page or input is fine. Avoid pure black text, and pure white text on dark.
 - **Zoom** is never disabled or capped. Stop phone input zoom with 16 px inputs.
 - **`overscroll-behavior: none` on the page** only for app-like phone pages; otherwise contain the scroll areas.
 - **Buttons:** judge the resulting target size, not the padding numbers.
@@ -158,6 +163,13 @@ These settle it, also against a code example in a part file.
 - Show a response within 100 ms; show progress for anything over 400 ms.
 - Five to seven menu items is a starting point; look again past ten. Don't hide main navigation behind a hamburger when
   three to five tabs fit.
+- **Forms:** check a field when it is left, never block typing, keep Submit enabled; on submit, show every error and focus the
+  first. An audit doesn't count that as a fault. Every field has a visible label; only a lone search box or an icon button
+  may rely on its accessible name.
+- **Focus ring:** `:focus-visible { outline: 2px solid <accent>; outline-offset: 2px }`. The `ring:` lines in an example are not CSS
+  and leave no ring at all.
+- **Dropdowns** open on Enter, Space or a click, never on focus; Tab moves on and closes them, Esc closes and returns focus.
+- **Delete dialogs:** the delete button is red and named for what it does; Cancel is plain and has the focus when it opens.
 - Never invent "was" prices, viewer counts, scarcity or countdowns, even as a persuasion law suggests; show only real data.
 
 ### Corrections
@@ -166,7 +178,10 @@ These settle it, also against a code example in a part file.
 - The 2 px focus-ring size belongs to 2.4.13 (AAA), not 2.4.7; it is good practice, not an AA requirement. The checklist
   covers A and AA, not the AAA additions.
 - The example scores in the UX rethink report template are placeholders; total from the rubric.
-- The design review rates its dimensions 0 to 10 (the 1 to 5 stars in its templates are placeholders).
+- The design review rates its dimensions 0 to 10 (the 1 to 5 stars in its templates are placeholders); its
+  overall score is their sum, out of 100.
+- The Laws of UX score counts only the laws that apply: points out of twice their number, as a percentage (A from 83, B 67,
+  C 50, D 33).
 - Minutes in the audits' steps are for people working by hand; ignore them.
 
 ## Ask first

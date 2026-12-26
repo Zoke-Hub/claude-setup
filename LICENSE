@@ -49,5 +49,5 @@ Third-party parts, under their own licences, not this one:
   (github.com/heygen-com/hyperframes), and the optional Higgsfield skills
   (github.com/higgsfield-ai/skills). Each comes from its maker under its
   maker's terms.
-- The three tools the setup can install (Folio, PulseWise and MarkRoom) come
+- The two tools the setup installs (PulseWise and MarkRoom) come
   from github.com/Zoke-Hub/claude-tools under their own licence.

@@ -1,6 +1,6 @@
 # Holds: frames of an After Effects comp at chosen moments, saved as PNGs and waited for (AE's script ends before they're written).
 # Needs: After Effects open with the project, and "Allow Scripts to Write Files" on. Runs through ae_run.sh / ae_run.ps1.
-# Gives: <out folder>/rNN_<comp>_f<frame>.png, their paths printed; nothing overwritten, nothing changed in the project.
+# Gives: <out folder>/rNN_<comp>_f<frame>.png (rNN_comp_… without --comp), their paths printed; nothing overwritten, nothing changed in the project.
 """ae_frames.py <out folder> --at 0 1.2 4.4 [--comp "Main"] [--timeout 120]
 
 Without --comp: the comp that is open in After Effects. Times are seconds, put on the comp's nearest frame.

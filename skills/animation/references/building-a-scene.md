@@ -36,7 +36,7 @@ House.scene("main", h => {
 ```
 
 Every call is `h.<move>(selector or element, start in seconds, options)` and returns the time it ends. `d` is the written length:
-on screen it is ×1.5 and at least 0.75 s; `exact: true` uses it as it is. `curve` is a name (`house`, `land` strong ease-out,
+on screen it is ×1.5 and at least 0.75 s (0.6 s for `draw`, and for a `slide` that isn't text); `exact: true` uses it as it is. `curve` is a name (`house`, `land` strong ease-out,
 `draw`, `camera`, `push`, `linear`) or `[x1, y1, x2, y2]`. Choose it for the move; the defaults are starting points.
 
 | Call | What it does | Options (defaults) |

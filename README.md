@@ -2,7 +2,7 @@
 
 A ready-made setup for Claude Code, by Zoke, for video and motion-graphics work on macOS or Windows. One message to
 Claude installs it: house rules and notes for how Claude works, a set of skills, local transcription, a cut-out tool,
-and, if you want them, three tools from [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools).
+and two tools, MarkRoom and PulseWise, from [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools).
 
 ## Install
 
@@ -13,7 +13,7 @@ Set up this computer with https://github.com/Zoke-Hub/claude-setup: read its PRO
 ```
 
 Claude downloads the pack, checks the computer's tools, asks a few questions (which languages to transcribe, whether you
-want the Higgsfield skills, which of the three tools to install), installs everything and ends with a report. Nothing
+want the Higgsfield skills and PulseWise Live, the small on-screen app), installs everything and ends with a report. Nothing
 is tied to a project folder: it all works in any project. Running it again later updates the setup and keeps any
 changes you've made.
 
@@ -35,8 +35,10 @@ changes you've made.
   - Parakeet speech-to-text, with Whisper large-v3 if you choose other languages;
   - video-use for editing raw footage;
   - the free Fetch MCP for reading web pages.
-- **Folio, PulseWise and MarkRoom**, if you pick them, installed from
-  [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools).
+- **MarkRoom** (a review room for images and videos) and **PulseWise** (a live progress bar), installed from
+  [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools). PulseWise Live, its small on-screen app, only if you want it.
+
+The same page has more tools: Folio, RollCall and Spine. They aren't part of this setup; install any of them from there.
 
 ## Where the skills come from
 
@@ -53,7 +55,7 @@ This repository carries the setup's own files and the third-party skills whose l
 ## What it needs
 
 - **A computer:** macOS or Windows 10/11.
-- **Claude Code:** the Claude desktop app for PulseWise and Folio.
+- **Claude Code:** the Claude desktop app for PulseWise.
 - **Internet and disk:** setup installs what's missing (Python 3.12, ffmpeg, Node, uv and a few more) with Homebrew or
   winget. The downloads come to a few GB, mostly the cut-out and speech models.
 
@@ -62,4 +64,4 @@ This repository carries the setup's own files and the third-party skills whose l
 The setup pack's own files are © 2026 Zoke under the [Use and Share Licence](LICENSE): free to use, paid work included,
 and to share unchanged; your installed copy is yours to adjust. The third-party skills keep their own licences.
 
-Pack version 2026-12-24.233717.
+Pack version 2026-12-26.082012.

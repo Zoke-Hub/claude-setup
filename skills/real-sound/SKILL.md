@@ -10,7 +10,8 @@ both must do. Read the chosen skill's own SKILL.md before running it; this file 
 
 ## Rules for both
 
-- **Real recorded files only.** Never synthesise sound effects or music in code. `real-sfx` always runs with
+- **Real recorded files only.** Never synthesise sound effects or music in code, and generate them with AI only when the
+  person asks for it. `real-sfx` always runs with
   `--ui library` (its UI pack is made in code). `sound-effects` downloads its runtime sounds and music into the project,
   never into a skill folder.
 - **A project's own sound rules decide where and what.** Where a skill or house note holds a project's sound rules

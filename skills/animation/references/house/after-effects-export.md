@@ -100,8 +100,9 @@ the letters really arrive at a steady rate. Linear was a workaround for messy ke
 rotation, a drift) is one key at the start and one at the end, linear. Never add a Posterize Time effect or bake stepped
 "on twos" motion into the keys unless the user asks: they add Posterize Time in After Effects themselves.
 
-**Expressions for ambient motion, always with sliders:** continuous motion the user won't usually retime (an idle sway,
-a small drift, a bob, a flowing line, a flicker, a size that stays constant on screen) is a native AE expression instead of
+**Expressions for ambient motion, always with sliders:** continuous motion the user won't usually retime, whose speed
+varies or that goes back and forth (an idle sway, a bob, waves, a flicker, a size that stays constant on screen; one constant
+rate is 2 linear keys, above) is a native AE expression instead of
 keys, e.g. `value + amount * Math.sin(time * speed + phase)`, `wiggle()`, `loopOut()`, `toComp()` / `createPath()`. Every
 number in such an expression comes from an Expression Controls Slider on the layer (or its controlling null), named
 plainly ("Sway amount", "Sway speed", "Sway phase"), so the user changes the motion without editing code. Export the

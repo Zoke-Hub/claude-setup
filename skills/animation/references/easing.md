@@ -51,7 +51,7 @@ Never use overshoot, bounce or elastic: the user rejected them, along with out-o
 ## 2. Timing
 
 - **25 fps, always.** Do not change the frame rate to get smoothness. Smoothness comes from the curve plus frame-exact rendering: seek the scene to `i / 25` for every output frame.
-- **Durations ×1.5, minimum 0.75 s.** The curve front-loads the move, so durations written for an in-out ease look rushed. **(helper)**
+- **Durations ×1.5, minimum 0.75 s** (photos, pieces and lines that draw on: 0.6 s; text always 0.75 s). The curve front-loads the move, so durations written for an in-out ease look rushed. **(helper)**
 
   Typical durations as written in scene code (×1.5 on screen):
 
@@ -143,13 +143,13 @@ box, opacity and blur don't change until it fades out, and in the last 1.6 s of 
 ## 5. Photos, pieces, lines and the camera
 
 Photos and pieces **slide in from some distance, often turning a little as they land, on a strong ease-out**
-(`cubic-bezier(0, 0, 0, 1)` or close: they leave at full speed and spend the move settling), about 15–30 frames. A
+(`cubic-bezier(0, 0, 0, 1)` or close: they leave at full speed and spend the move settling), in 15–30 frames. A
 fade on the same span is the base; a style may cut them in with the motion and no fade. **(helper)** Several pieces are staggered
 (background, then the main photo, then side pieces, then small props); the stagger and the length come from the
 voiceover and the time the frame has. Some can slide out from behind a photo. Photos may scale during a camera push.
 Grade each picture (curves, levels, tint) so pieces from different sources sit together on the paper.
 
-**Lines draw on** wherever there is a line (stems, rings, rules, routes, axes): a draw of 14–30 frames that eases into
+**Lines draw on** wherever there is a line (stems, rings, rules, routes, axes): a draw of 15–30 frames that eases into
 its end (about `cubic-bezier(0.4, 0, 0.2, 1)`; long routes can settle longer). **(helper)** An axis can grow in steps as the story
 covers more of it.
 

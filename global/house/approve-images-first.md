@@ -7,8 +7,8 @@ metadata:
 
 Before any sourced picture goes into an animation:
 
-- Source only Public Domain, CC0 or GODL-India images, with the licence checked on the source page, at the largest
-  file available. Keep a small sidecar (source URL, licence, size) with each file.
+- Source only Public Domain, CC0 or GODL-India pictures and footage, with the licence checked on the source page, at the
+  largest file available. YouTube clips and stock (Pexels, Mixkit and the like) only when the user asks for them. Keep a small sidecar (source URL, licence, size) with each file.
 - **Search narrowly.** Use narrow search terms and keep each tool output small: print only the few lines or the one
   section you need (the size, the licence, the date), and widen only if the first look misses. Give a search agent the
   same line. Checking facts is the exception: read as much as the fact needs.

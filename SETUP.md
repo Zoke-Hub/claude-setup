@@ -76,10 +76,10 @@ Mac (macOS's own `python3` is 3.9), `py -3.12` on Windows (or `python` if that i
    with a GPU memory cap on Apple silicon so a cut-out can never freeze the computer), saves them in the venv's
    `machine.json` and writes them as this machine's `# Cut-out settings` section of `~/.claude/CLAUDE.md`; installs
    Parakeet (and Whisper large-v3 for more languages), registers the **Fetch MCP** (a free, local web-page
-   reader; it loads in new sessions), and, when this setup file carries them (a zip setup file; see "The three tools"), installs **PulseWise**, the progress bar under the chat's task list: the mod in
+   reader; it loads in new sessions), and, when this setup file carries them (a zip setup file; see "The tools"), installs **PulseWise**, the progress bar under the chat's task list: the mod in
    `~/.claude/mods/pulsewise` (loaded in every chat of the Claude desktop app through two `env` lines in
    `~/.claude/settings.json`, plus a `local-mods` marketplace entry; it appears in new chats) and its helper
-   `~/.claude/progress/progress.py`, which long scripts report their counts through; and **Folio**, which keeps long
+   `~/.claude/progress/progress.py`, which long scripts report their counts through. The owner's edition also carries **Folio**, which keeps long
    chats light by folding their older chunks into an archive in a side panel that Claude can still look things up in,
    and packs a chat's study, rules and decisions into a FolioPack zip for starting the same work in a new chat on any
    computer (the mod in `~/.claude/mods/folio`, loaded the same way: its folder is added to the same `env` line, and the
@@ -209,17 +209,18 @@ and folders the user added are never moved; clean-up asks first. The tools' data
 jobs and history, MarkRoom boards in projects) is never touched. `install` prints "KEPT AS YOU HAD IT" with each such
 file; the report lists them, and Claude offers to merge any of them. The owner's edition updates as before.
 
-## The three tools
+## The tools
 
-MarkRoom (a skill), PulseWise and Folio (mods for the Claude desktop app) are optional, and each can be installed on
-its own. `PY sync.py tools` says where each one comes from on this computer: a folder from a setup file, a plugin from
+MarkRoom (a skill) and PulseWise (a mod for the Claude desktop app) go with every setup. Folio, RollCall and Spine don't:
+they are on the same page, https://github.com/Zoke-Hub/claude-tools, each installed on its own, so don't offer them here
+(only the owner's edition carries Folio). One already on this computer stays as it is. `PY sync.py tools` says where each one comes from on this computer: a folder from a setup file, a plugin from
 GitHub, or not installed.
 
 - **A zip setup file** carries the ones its maker had as folders, and `install` puts them in. A tool this computer
   already has as a GitHub plugin is skipped, and an older folder copy of it goes to the backup with its settings lines,
   so it never loads twice.
-- **The git edition** carries none. After `install`, ask the user one question that allows several answers: which of
-  Folio, PulseWise and MarkRoom to install (none is fine). Run `PY sync.py tools --install <picks, comma-separated>`. It
+- **The git edition** carries none. After `install`, run `PY sync.py tools --install pulsewise,markroom` without asking; leave
+  one out only if the user said they don't want it. It
   moves any older folder copy and its settings lines to the backup first, then installs each with
   `claude plugin install <tool> --marketplace Zoke-Hub/claude-tools --scope user -y` (Claude Code 2.1.292 or newer).
   Where the `claude` command isn't available, it prints the lines to type in a chat instead
@@ -271,7 +272,7 @@ install doesn't put it here, and clears the copy an older setup file left (one t
 ## The final report
 
 When everything is installed, end with exactly this report, filled in, and write nothing after it. Leave out the
-markroom row and the part of "How MarkRoom, PulseWise and Folio work" for any of the three tools that isn't
+markroom row and the part of "How MarkRoom, PulseWise and Folio work" for any of the tools that isn't
 installed (the whole section when none is), and keep the "From GitHub" section only when the tools were installed from
 GitHub. Print it as
 Markdown, laid out as it stands (headings, lists, the skills table), not inside a code block. It names no one except

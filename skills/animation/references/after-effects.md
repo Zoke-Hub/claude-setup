@@ -86,14 +86,15 @@ Read each move from the animation's own data (start, end, curve) and write exact
   real change of shape (e.g. a chart that squashes while its stroke keeps its width: 2 path keys).
 - **Never sample and fit, never a key per frame, never a key that doesn't start or finish a move.** A layer gets a key on its
   first frame only when a move starts the layer (its in point = the start of its fade or rise). A key on a layer's last
-  frame is a bug.
+  frame is a bug, except the end key of a steady move that runs to the end of the layer (section 5).
 - **Before handing over,** list every keyed property with its key times (the exporter's `--report`) and check each key
   starts or ends a move; more keys than moves is a fault to fix.
 
 ## 5. Steady and ambient motion
 
-- **Steady motion** (a constant drift, a flowing dash, a slow rotation, a steady slow push-in): 2 linear keys.
-- **Ambient motion the editor won't usually retime** (sway, bob, waves, flow, flicker, a size kept constant on screen): a
+- **Steady motion** (a constant drift, a flowing dash, a slow rotation, a steady slow push-in): 2 linear keys. One constant
+  rate always means keys, never an expression, even when the motion runs the whole shot.
+- **Ambient motion the editor won't usually retime,** whose speed varies or that goes back and forth (sway, bob, waves, flicker, a size kept constant on screen): a
   native expression (`value + amount*Math.sin(time*speed + phase)`, `wiggle()`, `loopOut()`, `toComp()`), every number from
   an Expression Controls Slider named plainly ("Sway amount", "Sway speed"). Export the authored keys with the ambient part
   switched off, so the keys hold only what was authored.

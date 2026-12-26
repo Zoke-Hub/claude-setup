@@ -15,8 +15,8 @@ project's names and story misleads work elsewhere and leaks that project's detai
   anecdotes ("this once produced N keys in the map comp"). State the rule and why it matters in general terms.
 - Use generic examples ("an idle sway, a drift, a flicker", "a jointed character", "a long timeline") instead of the
   project's own.
-- Put a one-line rule in `~/.claude/CLAUDE.md`, the full note in `~/.claude/house/` (plus a line in its `README.md`), or
-  a style-only note in `~/.claude/house-private/` when it is the user's personal look rather than a working rule.
+- Put a one-line rule in `~/.claude/CLAUDE.md` (a rule only for video work goes in `~/.claude/rules/video.md` instead), the
+  full note in `~/.claude/house/` (plus a line in its `README.md`, under the job that needs it), or a style-only note in `~/.claude/house-private/` when it is the user's personal look rather than a working rule.
 - What is true only for one project (its numbering, file locations, decisions on its shots) goes in that project's memory,
   never in the general rules.
 - **A rule or a check:** a written rule is still up to the model. When breaking it once can't be undone (something

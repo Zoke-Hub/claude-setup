@@ -1,6 +1,6 @@
 ---
 name: keep-every-render
-description: Never overwrite or delete renders or previews; number every output rNN_… and log it in renders/RENDERS.md; handoff notes get dated names and old ones are archived as superseded
+description: Never overwrite or delete renders or previews; number every output rNN_… and log it in the RENDERS.md of the folder it is in; handoff notes get dated names and old ones are archived as superseded
 metadata:
   type: feedback
 ---

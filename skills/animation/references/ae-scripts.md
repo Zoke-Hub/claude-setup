@@ -41,6 +41,7 @@ unguarded `alert()`, `confirm()` or `prompt()`, which nothing can suppress. It k
 script sent while one is waiting raises its own warning dialog. On exit 3 (not open, or an earlier script still running) or 4 (timed
 out), AE is waiting on something: stop, tell the editor exactly what to click or close, and wait. Never send AE anything more
 meanwhile. If any AE problem isn't fixed in 1–2 minutes, do the same.
+- **On Windows each run brings AE to the front** (AE does it itself when a script is handed to it), which can pull the editor out of another app or virtual desktop. Say so before the first run, and put several steps in one script.
 - **Never call `app.newProject()` on unsaved work:** AE opens a Save box that nothing suppresses. Use `$.global.__AE_NEW_PROJECT(/comp name pattern/)` from `ae_safe.jsx`; the runner refuses the raw call. `close(CloseOptions.DO_NOT_SAVE_CHANGES)` never asks.
 - Closing a project can hang for a long time while a frame renders in the viewer, and a heavy comp may never finish. Ask the editor
   to close it; don't wait on it.

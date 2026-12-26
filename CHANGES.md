@@ -3,6 +3,24 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-26.082012 · version 2026-12-26.082012
+
+- **Tools:** the setup installs MarkRoom and PulseWise, without a question; PulseWise Live stays a choice. Folio is no longer part of it: it is
+  installed on its own from the tools page, like RollCall and Spine. A Folio already on a computer stays.
+- **Install in the Claude app:** the setup finds the app's own `claude` command, so the tools go in without lines to type by hand.
+- **Owner's own computers:** the Full setup carries every tool: MarkRoom, PulseWise, Folio, the Adobe panels, and copies of RollCall and Spine.
+- **Owner's own computers:** the Full setup link opens a small window for the code first, so the code is never typed in a chat.
+- **Rules:** CLAUDE.md and the video rules are shorter, with the detail in the notes they name. New limits on other makers' skills: no
+  HyperFrames feedback reports, no AI-made music or sound unless asked, YouTube and stock footage only when asked.
+- **Animation:** photos and drawn lines may be as short as 0.6 s; text keeps 0.75 s. A steady move is always two keys in After Effects.
+- **Interfaces:** `ui-ux-design` settles 13 more points where its parts disagreed (forms, focus rings, contrast, delete dialogs, scores).
+
+## Build 2026-12-26.030232 · version 2026-12-26.030232
+
+- **Folio:** a very long chat keeps being saved and folded, whatever its length; one that had stopped catches up by itself. When a save fails,
+  the panel says so, and the panel draws much faster in a long chat.
+- **PulseWise:** Nudge renews the time left with the counts, for the whole list and each open point.
+
 ## Build 2026-12-24.233717 · version 2026-12-24.233717
 
 - **Transcripts:** `local-transcribe` reads a clip out, finds every take of a line with its cut points on the real sound, cuts a voiceover

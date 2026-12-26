@@ -4,7 +4,7 @@
 //
 // House.scene('main', async h => { h.title('#t', 0); h.draw('#axis', 0.4, {tip: '#dot'}); })
 // Every call is described in references/building-a-scene.md. Times in seconds; `d` is the written length: on screen it is
-// d x 1.5, at least 0.75 s, unless exact: true. Starts and ends snap to whole frames. A start before 0 is fine: the move is
+// d x 1.5, at least 0.75 s (0.6 s for a line drawn or a picture slid in), unless exact: true. Starts and ends snap to whole frames. A start before 0 is fine: the move is
 // then under way on frame 0.
 (function () {
   'use strict'
@@ -80,8 +80,8 @@
       return e
     }
     frame(t) { return Math.round(t * this.fps) / this.fps }
-    span(at, o, d) {
-      const len = o.exact ? (o.d ?? d) : Math.max((o.d ?? d) * 1.5, 0.75), a = this.frame(at)
+    span(at, o, d, least = 0.75) {
+      const len = o.exact ? (o.d ?? d) : Math.max((o.d ?? d) * 1.5, least), a = this.frame(at)
       return [a, Math.max(this.frame(a + len), a + 1 / this.fps)]
     }
     curve(o, name) {
@@ -187,7 +187,8 @@
 
     // ---- pieces, camera
     move(target, at, o = {}) {
-      const el = this.el(target), [a, b] = this.span(at, o, 0.6), curve = this.curve(o, 'house')
+      const el = this.el(target), picture = o.kind === 'slide' && !el.textContent.trim() && !el.closest('text') && !el.querySelector('.hw')
+      const [a, b] = this.span(at, o, 0.6, picture ? 0.6 : 0.75), curve = this.curve(o, 'house')
       const wide = v => { if (!v) return v; const { scale, ...r } = v; return scale === undefined ? r : { ...r, sx: scale, sy: scale } }
       const to = wide(o.to || {}), from = wide(o.from)
       for (const k of Object.keys(from || {})) if (!(k in to)) to[k] = NEUTRAL[k]
@@ -216,7 +217,7 @@
     // ---- lines, bars, numbers, highlights
     // The line itself, shorter: its cap sits on the moving tip, and `tip` (a head, a dot, drawn at 0,0 pointing right) rides it.
     draw(target, at, o = {}) {
-      const el = this.el(target), len = el.getTotalLength(), [a, b] = this.span(at, o, 0.6)
+      const el = this.el(target), len = el.getTotalLength(), [a, b] = this.span(at, o, 0.6, 0.6)
       const curve = this.curve(o, 'draw'), ease = bezier(curve), tip = o.tip && this.el(o.tip)
       this.draws.push(t => {
         const n = len * ease(Math.min(Math.max((t - a) / (b - a), 0), 1)), on = t >= a && n > 0

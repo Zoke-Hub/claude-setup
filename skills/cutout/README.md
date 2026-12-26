@@ -19,7 +19,7 @@ The default cut-out tool for every project, chosen on 2026-10-19 after a side-by
 (Windows: `~/.claude/venvs/cutout/Scripts/python.exe`.)
 
 - The output is the same width and height as the original: original pixels plus an alpha channel. Nothing is downscaled.
-- It takes 1–4 minutes per image on the Mac (MPS); on the Windows PC it uses CUDA.
+- How long it takes, and which device it uses: `SKILL.md` ("Device").
 - Options:
   - `--model hr-matting` for hair, fur or smoke;
   - `--mask m.png` to also save the matte;

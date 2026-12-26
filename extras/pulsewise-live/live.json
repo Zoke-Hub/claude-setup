@@ -5,8 +5,8 @@
   "sha256": "fd025ed53b18c265d80ba6e48bc69b173a4f370e5b2f379a2a0a0629377fc64f"
  },
  "windows": {
-  "version": "0.9.3",
+  "version": "0.9.4",
   "file": "PulseWise-Live-windows.zip",
-  "sha256": "b46165939475cad037ca5a4cdc0113ba3385cd84be54047961e37c9f45e6dd65"
+  "sha256": "8ac33f43cb7602be395dbb8316ac459a3e41c780b9f89c85cccd4bbfb161e198"
  }
 }

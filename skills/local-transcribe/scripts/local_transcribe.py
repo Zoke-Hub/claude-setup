@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Transcribe video or audio on this computer and write video-use's transcript format. Never calls a cloud service.
 
-  python3 local_transcribe.py <video|folder> [...] [--edit-dir DIR] [--language CODE]
+  python3.12 local_transcribe.py <video|folder> [...] [--edit-dir DIR] [--language CODE]
                               [--engine auto|parakeet|whisper] [--whisper-model large-v3] [--audio-track N] [--force]
                               [--read]      # also print what is said, as timed lines
                               [--from S --to S]   # only this stretch; times stay the file's own, saved as <stem>.S-S.json

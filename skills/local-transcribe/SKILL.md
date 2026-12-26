@@ -6,7 +6,7 @@ description: Transcribe video or audio on this computer with the best local engi
 # local-transcribe
 
 Everything runs on this machine; nothing is uploaded. Run the scripts in `~/.claude/skills/local-transcribe/scripts/` with
-`python3` (`py -3.12` on Windows).
+`python3.12` (`py -3.12` on Windows).
 
 | The job | Run |
 |---|---|

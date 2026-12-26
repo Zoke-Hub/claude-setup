@@ -1,8 +1,8 @@
 {
  "mac": {
-  "version": "0.9.2",
+  "version": "0.9.4",
   "file": "PulseWise-Live-mac.zip",
-  "sha256": "fd025ed53b18c265d80ba6e48bc69b173a4f370e5b2f379a2a0a0629377fc64f"
+  "sha256": "6cc353239d6be7bff6c1e8ba7469d64f5e394d32ef8df98068fe7dfaea752681"
  },
  "windows": {
   "version": "0.9.4",

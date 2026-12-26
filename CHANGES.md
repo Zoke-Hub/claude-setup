@@ -3,6 +3,22 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-26.105846 · version 2026-12-26.105846
+
+- **PulseWise:** with no time left to show, the % stands beside the bar.
+- **PulseWise Live on a Mac, 0.9.4:** the list shows every chat and scrolls, a finished chat goes when it is archived, and with the menu bar and Dock both hidden a zoomed
+  window no longer sends the pill to the corner.
+- **On a Mac:** the transcription notes name `python3.12`; the Mac's own `python3` is too old for the scripts.
+- **Owner's own computers:** no chat reports back to another chat unless asked; a sub-chat still may, to its main chat.
+
+## Build 2026-12-26.090050 · version 2026-12-26.090050
+
+- **PulseWise:** a truer time left, shown in the row over the bar; a click in its panel no longer makes scrolling jump.
+- **MarkRoom:** works in small windows, reads odd frame rates right, says when the last Send went, and saved copies are whole.
+- **Owner's own computers:** Folio keeps what was asked for in front of Claude after a fold, never loses one to a picture, and never shows a
+  password or key when it looks something up.
+- **Owner's own computers:** the Unfold panel works in Premiere Pro too; TaskPad and Toolbox are newer.
+
 ## Build 2026-12-26.082012 · version 2026-12-26.082012
 
 - **Tools:** the setup installs MarkRoom and PulseWise, without a question; PulseWise Live stays a choice. Folio is no longer part of it: it is

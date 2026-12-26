@@ -3,6 +3,20 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-26.222151 · version 2026-12-26.222151
+
+- **Big jobs:** with three or more separate pieces, the main chat plans and checks and one agent does each piece; smaller work stays in the chat.
+- **Owner's own computers:** Spine b54: safer wording for facts that aren't confirmed, a mark on facts that can go out of date, and a check for lines a
+  knowledgeable viewer would correct.
+- **Owner's own Windows computers:** the owner-code window says it is open only once it is really on the screen; otherwise the side panel opens.
+- **Owner's own Windows computers:** Second Cursor 0.4: an orange cursor shows where Claude clicks, the window Claude works in always comes to the
+  front of its part, and typing goes a sentence at a time. A Mac no longer gets it: a copy an earlier build put there is moved to the backup.
+
+## Build 2026-12-26.121130 · version 2026-12-26.121130
+
+- **Owner's own computers:** Second Cursor, for Windows: Claude works on the other monitor, or on half of the only one, while the owner goes on
+  working. It asks once which monitor is the owner's.
+
 ## Build 2026-12-26.120704 · version 2026-12-26.120704
 
 - **PulseWise Live on a Mac, 0.9.4 built again:** a click on the very top line of the screen opens the list after it was tucked away, and with the

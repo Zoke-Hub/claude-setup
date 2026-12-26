@@ -42,6 +42,7 @@ adding a note: under the group of the job that needs it.
 - [Answer buttons are complete](answer-buttons-complete.md) — a reply button sends at once, so its message is a whole answer; never a half-sentence for the user to finish
 - [Ask when stuck](ask-when-stuck.md) — a blocked step not fixed in 1–2 minutes: stop, say what's needed, ask, wait
 - [Ask before new sessions](ask-before-new-sessions.md) — keep work in the chat it was asked in; move a task to another session or sub-chat only when the user says so, or ask first
+- [Big jobs, one lead](big-jobs-one-lead.md) — three or more separate pieces: the main chat plans and checks, one agent does each piece, one layer only
 - [Small changes directly](small-changes-directly.md) — a few lines in a known place: make it in the chat with a quick check, not through a subagent
 - [No personal assumptions](no-personal-assumptions.md) — never infer the user's language, nationality, culture, beliefs or tastes from their work; suggestions come from what they asked for and said
 

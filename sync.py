@@ -54,6 +54,8 @@ What the pack holds (MANIFEST.json lists every file with its sha256):
   MANIFEST "retired_skills"       -> skills merged into others; `install` moves them to the backup
   MANIFEST "retired_house_notes"  -> notes older packs installed; on the owner's computers `install` moves them to
                                      ~/.claude/house-private/, elsewhere to the backup (from house-private too)
+  MANIFEST "windows_only"         -> files and folders only Windows computers get; elsewhere they are left out, and a copy an
+                                     earlier build installed goes to the backup
   MANIFEST "owner_only"           -> files only the owner's edition carries now (the builder, its notes); a general
                                      `install` moves the ones an older pack put here to the backup
   MANIFEST "replaced_house_notes" -> notes an older pack installed under an old name; `install` moves them to the backup
@@ -191,6 +193,11 @@ CUTOUT = CLAUDE / "venvs" / "cutout"           # shared by every project (the cu
 MODELS = ["ZhengPeng7/BiRefNet_HR"]          # HR-matting lost the side-by-side test; --model hr-matting fetches it on demand
 IS_MAC = sys.platform == "darwin"
 IS_WIN = os.name == "nt"
+# what only Windows computers get (MANIFEST "windows_only": folders ending in / and files): elsewhere this run works as if
+# the pack didn't ship it, and clean-up takes out a copy an earlier build put here
+WIN_ONLY = tuple(MANIFEST.get("windows_only", []))
+NOT_HERE = {} if IS_WIN else {r: h for r, h in MANIFEST["files"].items() if any(r == w or w.endswith("/") and r.startswith(w) for w in WIN_ONLY)}
+for r in NOT_HERE: del MANIFEST["files"][r]
 SECTIONS_MAC = "global/CLAUDE-sections-mac.md"
 SECTIONS_WIN = "global/CLAUDE-sections-windows.md"
 SECTION_FILES = {SECTIONS_MAC, SECTIONS_WIN}
@@ -244,10 +251,15 @@ def merged_json(pack, here, where=""):
         return pack + extra
     return pack
 
+def own_settings(rel):
+    """a settings file this computer may have entries of its own in: a house-private JSON, but not a file of the owner's
+    apps, which must be exactly the pack's"""
+    return rel.startswith("global/house-private/") and rel.endswith(".json") and not rel.startswith("global/house-private/apps/")
+
 def kept_json(rel, d):
     """a house-private JSON the pack ships, merged with this computer's copy: the text to write (the
     pack's own when this computer holds nothing more), or None to copy as usual"""
-    if not (rel.startswith("global/house-private/") and rel.endswith(".json") and d.exists()): return None
+    if not (own_settings(rel) and d.exists()): return None
     try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError): return None
     n0 = len(EXTRA_ENTRIES); out = merged_json(pack, here, f"{d}  ")
@@ -255,7 +267,7 @@ def kept_json(rel, d):
 
 def merged_already(rel, d):
     """a house-private JSON that already holds every value the pack ships (plus entries of its own): nothing to update"""
-    if not (rel.startswith("global/house-private/") and rel.endswith(".json")): return False
+    if not own_settings(rel): return False
     try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError): return False
     n0 = len(EXTRA_ENTRIES); same = merged_json(pack, here) == here; del EXTRA_ENTRIES[n0:]
@@ -579,6 +591,11 @@ def old_version_items():
         if p.exists():
             ok = untouched_tree(f"global/{rel}/", p)
             items.append((p, "folder an older setup file installed that this one no longer ships" + ("" if ok else " (has your changes)"), mine(ok)))
+    for rel in (() if IS_WIN else WIN_ONLY):                           # an earlier build put it on every system
+        p = CLAUDE / Path(rel).relative_to("global")
+        if p.exists():
+            ok = untouched_tree(rel, p) if p.is_dir() else known(rel, sha(p))
+            items.append((p, "for Windows computers only" + ("" if ok else " (has your changes)"), mine(ok)))
     for name in MANIFEST.get("retired_mods", []):                     # mods an older pack installed under an old name
         p = CLAUDE / "mods" / name
         if p.exists():

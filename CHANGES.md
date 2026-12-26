@@ -3,6 +3,17 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-26.120704 · version 2026-12-26.120704
+
+- **PulseWise Live on a Mac, 0.9.4 built again:** a click on the very top line of the screen opens the list after it was tucked away, and with the
+  menu bar and Dock both hidden a zoomed window leaves the pill in its place, while a game or a video player filling the screen sends it to the corner.
+
+## Build 2026-12-26.110538 · version 2026-12-26.110538
+
+- **Owner's own computers:** Unfold reads titles in Premiere Pro on a Mac; TaskPad no longer loses a note while After Effects is busy, and a
+  deleted note stays deleted.
+- **Owner's own computers:** the credits note names RollCall and Spine too.
+
 ## Build 2026-12-26.105846 · version 2026-12-26.105846
 
 - **PulseWise:** with no time left to show, the % stands beside the bar.

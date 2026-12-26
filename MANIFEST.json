@@ -1,7 +1,7 @@
 {
- "version": "2026-12-26.105846",
- "build": "2026-12-26.105846",
- "made": "2026-12-26 10:58",
+ "version": "2026-12-26.120704",
+ "build": "2026-12-26.120704",
+ "made": "2026-12-26 12:07",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "521661e7421663335a18755abf2c8886f11ce393",
+   "commit": "137cb8775d63ce05829cc7a11deb23cd90d5c0e1",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -7773,10 +7773,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1798261744,
-  "hyperframes-cli": 1798261744,
-  "hyperframes-registry": 1798261744,
-  "media-use": 1798261744,
+  "hyperframes": 1798265680,
+  "hyperframes-cli": 1798265680,
+  "hyperframes-registry": 1798265680,
+  "media-use": 1798265680,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7865,8 +7865,8 @@
  ],
  "files": {
   "extras/cutout-test.jpg": "bd9a78030f18d267ccc74dceec08b8e9b9d4bf8a1ccd0aca821d556b47e78b8b",
-  "extras/pulsewise-live/live.json": "96d695fb4b0baf144d5253aba2db8c318ee6fa6f8badcb7d66a346de51bb5174",
-  "extras/pulsewise-live/PulseWise-Live-mac.zip": "6cc353239d6be7bff6c1e8ba7469d64f5e394d32ef8df98068fe7dfaea752681",
+  "extras/pulsewise-live/live.json": "3e88801b8765f6eecded26b412a71a436f88d395f4c9eefe1ad6112634e4c776",
+  "extras/pulsewise-live/PulseWise-Live-mac.zip": "37741d74cf59938e59c3f0c3113971982887d6ceed49fd3e750263ce6a4fc841",
   "extras/pulsewise-live/PulseWise-Live-windows.zip": "8ac33f43cb7602be395dbb8316ac459a3e41c780b9f89c85cccd4bbfb161e198",
   "extras/video-use-windows-paths.patch": "6f48568d3d90079cb6d6df714d8055313791907e29d78e290329897400768145",
   "global/CLAUDE-sections-mac.md": "d964c428796097cd3b0e41e0c28602e4bf9857f7271780a8359592ab64f0bd60",

@@ -82,7 +82,7 @@ Follow the look that is there. A panel or page people work in needs the first ro
 | A web app that feels wrong on a phone | `references/interaction/mobile-native.md` |
 | Which UX laws apply while building a component | `references/audits/laws-of-ux.md` |
 
-`references/design/visual-design.md` is the first five rows' core idea, checklist and common mistakes.
+`references/design/visual-design.md` is the core idea, checklist and common mistakes of the `visual-design` rows and the brand page's.
 
 ### Checking by a named method
 

@@ -251,10 +251,12 @@ def merged_json(pack, here, where=""):
         return pack + extra
     return pack
 
+KEYS = "global/markroom/shortcuts.json"            # the owner's MarkRoom keys: an action already changed on this computer keeps its keys
+
 def own_settings(rel):
-    """a settings file this computer may have entries of its own in: a house-private JSON, but not a file of the owner's
-    apps, which must be exactly the pack's"""
-    return rel.startswith("global/house-private/") and rel.endswith(".json") and not rel.startswith("global/house-private/apps/")
+    """a settings file this computer may have entries of its own in: the owner's MarkRoom keys, or a house-private JSON,
+    but not a file of the owner's apps, which must be exactly the pack's"""
+    return rel == KEYS or rel.startswith("global/house-private/") and rel.endswith(".json") and not rel.startswith("global/house-private/apps/")
 
 def kept_json(rel, d):
     """a house-private JSON the pack ships, merged with this computer's copy: the text to write (the
@@ -262,6 +264,7 @@ def kept_json(rel, d):
     if not (own_settings(rel) and d.exists()): return None
     try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError): return None
+    if rel == KEYS: return json.dumps({**pack, **here}, indent=2, ensure_ascii=False) + "\n" if isinstance(here, dict) else None
     n0 = len(EXTRA_ENTRIES); out = merged_json(pack, here, f"{d}  ")
     return json.dumps(out, indent=2, ensure_ascii=False) + "\n" if len(EXTRA_ENTRIES) > n0 else (PACK / rel).read_text(encoding="utf-8")
 
@@ -270,6 +273,7 @@ def merged_already(rel, d):
     if not own_settings(rel): return False
     try: here, pack = json.loads(d.read_text(encoding="utf-8")), json.loads((PACK / rel).read_text(encoding="utf-8"))
     except (OSError, ValueError): return False
+    if rel == KEYS: return isinstance(here, dict) and set(pack) <= set(here)
     n0 = len(EXTRA_ENTRIES); same = merged_json(pack, here) == here; del EXTRA_ENTRIES[n0:]
     return same
 

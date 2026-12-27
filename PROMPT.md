@@ -120,6 +120,7 @@ In `~/.claude/skills`: abilities Claude loads when a task needs them.
 - On Windows, when a long job or the whole list finishes while the Claude app is behind other windows, its taskbar button flashes until you come back.
 - It runs by itself and uses very little Claude usage: a few short notes to Claude (its counts, a new list's estimate), and a Haiku call for a name too long for the bar.
 - **PulseWise Live** (optional app: <installed | not installed>): the same progress in a small pill on the screen, for every working chat at once; hover to see them all, click one to open it.
+- **PulseWise Go** (optional, not part of this setup): the same progress on a phone, with notifications when a chat needs you or is done. To get it, send Claude: "Install PulseWise Go from https://github.com/Zoke-Hub/claude-tools: read apps/pulsewise-go/README.md and follow its steps for Claude."
 
 ### From GitHub
 

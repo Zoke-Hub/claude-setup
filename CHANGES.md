@@ -3,30 +3,27 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
-## Build 2026-12-26.222151 · version 2026-12-26.222151
+## Build 2026-12-28.035646 · version 2026-12-28.035646
+
+- **PulseWise Go (new, optional):** PulseWise's progress on a phone, with notifications. It comes from the tools' own page, not with this setup; the
+  summary at the end says how to get it.
+- **PulseWise Live 0.9.5 for Windows:** its menu has "Open PulseWise Go" with the code to scan, where PulseWise Go is installed.
+- **PulseWise:** its chats' files now also say what an opened beat holds, for PulseWise Go.
+
+## Build 2026-12-27.130918 · version 2026-12-27.130918
+
+- **MarkRoom:** its keyboard shortcuts can be changed: ask Claude for the keys you want, and updates keep them. Fit is 0 again by default. N plays a video
+  at 2× only while it plays: a pause goes back to normal.
+- **Interfaces:** `ui-ux-design`'s page check no longer calls a button nameless when a label names it.
+
+## Build 2026-12-27.000820 · version 2026-12-27.000820
 
 - **Big jobs:** with three or more separate pieces, the main chat plans and checks and one agent does each piece; smaller work stays in the chat.
-- **Owner's own computers:** Spine b54: safer wording for facts that aren't confirmed, a mark on facts that can go out of date, and a check for lines a
-  knowledgeable viewer would correct.
-- **Owner's own Windows computers:** the owner-code window says it is open only once it is really on the screen; otherwise the side panel opens.
-- **Owner's own Windows computers:** Second Cursor 0.4: an orange cursor shows where Claude clicks, the window Claude works in always comes to the
-  front of its part, and typing goes a sentence at a time. A Mac no longer gets it: a copy an earlier build put there is moved to the backup.
-
-## Build 2026-12-26.121130 · version 2026-12-26.121130
-
-- **Owner's own computers:** Second Cursor, for Windows: Claude works on the other monitor, or on half of the only one, while the owner goes on
-  working. It asks once which monitor is the owner's.
 
 ## Build 2026-12-26.120704 · version 2026-12-26.120704
 
 - **PulseWise Live on a Mac, 0.9.4 built again:** a click on the very top line of the screen opens the list after it was tucked away, and with the
   menu bar and Dock both hidden a zoomed window leaves the pill in its place, while a game or a video player filling the screen sends it to the corner.
-
-## Build 2026-12-26.110538 · version 2026-12-26.110538
-
-- **Owner's own computers:** Unfold reads titles in Premiere Pro on a Mac; TaskPad no longer loses a note while After Effects is busy, and a
-  deleted note stays deleted.
-- **Owner's own computers:** the credits note names RollCall and Spine too.
 
 ## Build 2026-12-26.105846 · version 2026-12-26.105846
 
@@ -34,23 +31,17 @@ the entries newer than the build installed there, so this list works even when t
 - **PulseWise Live on a Mac, 0.9.4:** the list shows every chat and scrolls, a finished chat goes when it is archived, and with the menu bar and Dock both hidden a zoomed
   window no longer sends the pill to the corner.
 - **On a Mac:** the transcription notes name `python3.12`; the Mac's own `python3` is too old for the scripts.
-- **Owner's own computers:** no chat reports back to another chat unless asked; a sub-chat still may, to its main chat.
 
 ## Build 2026-12-26.090050 · version 2026-12-26.090050
 
 - **PulseWise:** a truer time left, shown in the row over the bar; a click in its panel no longer makes scrolling jump.
 - **MarkRoom:** works in small windows, reads odd frame rates right, says when the last Send went, and saved copies are whole.
-- **Owner's own computers:** Folio keeps what was asked for in front of Claude after a fold, never loses one to a picture, and never shows a
-  password or key when it looks something up.
-- **Owner's own computers:** the Unfold panel works in Premiere Pro too; TaskPad and Toolbox are newer.
 
 ## Build 2026-12-26.082012 · version 2026-12-26.082012
 
 - **Tools:** the setup installs MarkRoom and PulseWise, without a question; PulseWise Live stays a choice. Folio is no longer part of it: it is
   installed on its own from the tools page, like RollCall and Spine. A Folio already on a computer stays.
 - **Install in the Claude app:** the setup finds the app's own `claude` command, so the tools go in without lines to type by hand.
-- **Owner's own computers:** the Full setup carries every tool: MarkRoom, PulseWise, Folio, the Adobe panels, and copies of RollCall and Spine.
-- **Owner's own computers:** the Full setup link opens a small window for the code first, so the code is never typed in a chat.
 - **Rules:** CLAUDE.md and the video rules are shorter, with the detail in the notes they name. New limits on other makers' skills: no
   HyperFrames feedback reports, no AI-made music or sound unless asked, YouTube and stock footage only when asked.
 - **Animation:** photos and drawn lines may be as short as 0.6 s; text keeps 0.75 s. A steady move is always two keys in After Effects.

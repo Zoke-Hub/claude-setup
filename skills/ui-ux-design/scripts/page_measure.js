@@ -255,7 +255,7 @@ async function measurePage({ touch = false, structure = false } = {}) {
   // ---- how it is built (the same at every size, so asked for once)
   if (structure) {
     once = true;
-    const label = (e) => (e.getAttribute("aria-label") || (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => document.getElementById(i)?.innerText || "").join("") || e.innerText || e.title || [...e.querySelectorAll("img[alt], svg title, svg[aria-label]")].map((x) => x.alt || x.textContent || x.getAttribute("aria-label")).join("")).trim();
+    const label = (e) => (e.getAttribute("aria-label") || (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => document.getElementById(i)?.innerText || "").join("") || [...(e.labels || [])].map((l) => l.innerText).join(" ").trim() || e.innerText || e.title || [...e.querySelectorAll("img[alt], svg title, svg[aria-label]")].map((x) => x.alt || x.textContent || x.getAttribute("aria-label")).join("")).trim();
     for (const e of controls) if (!e.matches("input, select, textarea") && !label(e)) add("no name", e, `${e.outerHTML.replace(/\s+/g, " ").slice(0, 70)}: a screen reader has nothing to say`);
     for (const e of [...fields, ...all.filter((x) => x.matches("[type=checkbox], [type=radio], [type=range]"))]) if (![...(e.labels || [])].some((l) => l.innerText.trim()) && !e.getAttribute("aria-label") && !e.getAttribute("aria-labelledby") && !e.title) add("no label", e, e.placeholder ? "only a placeholder, which goes as soon as someone types" : "no label");
     for (const e of all) {

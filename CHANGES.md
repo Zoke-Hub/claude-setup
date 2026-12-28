@@ -3,6 +3,11 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-29.014356 · version 2026-12-29.014356
+
+- **PulseWise Live 0.9.8 for Windows:** where it is set up, it opens by itself when a chat begins to work, and closes when you quit the Claude app. Quit it yourself and it stays closed until you open it, or until Claude has been restarted. The Mac keeps 0.9.7 for now.
+- **PulseWise Go 0.9.3:** set up for away from home, Tailscale opens and closes with PulseWise Live. One you opened yourself is left alone. When a phone can't reach a computer, it says that Claude may be closed there.
+
 ## Build 2026-12-28.223424 · version 2026-12-28.223424
 
 - **PulseWise Go 0.9.2:** in the phone's settings, all three squares of the Colour choice can be seen in light mode.

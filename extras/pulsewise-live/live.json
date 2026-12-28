@@ -1,12 +1,12 @@
 {
  "mac": {
-  "version": "0.9.4",
+  "version": "0.9.7",
   "file": "PulseWise-Live-mac.zip",
-  "sha256": "37741d74cf59938e59c3f0c3113971982887d6ceed49fd3e750263ce6a4fc841"
+  "sha256": "ec2f3d5a4484d11b3ccb3fbe7ac1d3b3606a933bc80dd5b73637d42bb385d9b0"
  },
  "windows": {
-  "version": "0.9.6",
+  "version": "0.9.7",
   "file": "PulseWise-Live-windows.zip",
-  "sha256": "fea56051efc5ab6fa0c25ddaf70c651121a1d809ef3d4c1af74dd5f1caca9864"
+  "sha256": "d7e907367b65e43a518952e93caeec267c6f22daf34ca5e6d659c2679319dcea"
  }
 }

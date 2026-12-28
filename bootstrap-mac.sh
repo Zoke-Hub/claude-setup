@@ -52,7 +52,7 @@ else
 fi
 
 # ---------------------------------------------------------------- 2. the tools (name | check | brew formula | why)
-FORMULAE=""; CASKS=""
+FORMULAE=""
 need() { FORMULAE="$FORMULAE $1"; }
 ffmpeg_full_ok() { local f="$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg"; [ -x "$f" ] && "$f" -hide_banner -filters 2>/dev/null | grep -q drawtext && "$f" -hide_banner -filters 2>/dev/null | grep -q subtitles; }
 
@@ -69,32 +69,29 @@ check "jq"                       "command -v jq"                  jq           "
 check "ffmpeg + ffprobe"         "command -v ffmpeg && command -v ffprobe" ffmpeg "renders, frame checks, transcription audio"
 check "ffmpeg-full (keg-only)"   "ffmpeg_full_ok"                 ffmpeg-full  "drawtext, subtitles, zscale for video-use renders"
 check "yt-dlp (+ deno)"          "command -v yt-dlp"              yt-dlp       "watch skill: downloading videos"
-if [ -d "/Applications/Google Chrome.app" ] || [ -d "$HOME/Applications/Google Chrome.app" ]; then ok "Google Chrome" "headless stills, logo PNGs"
-else no "Google Chrome" "brew install --cask google-chrome   (headless stills, logo PNGs)"; CASKS="google-chrome"; fi
+browser() {  # any of these will do for still pictures; without one, sync.py install gets a private copy by itself
+  local a t
+  for a in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do for t in "" "$HOME"; do
+    [ -x "$t/Applications/$a.app/Contents/MacOS/$a" ] && { echo "$a"; return; }; done; done
+  [ -d "$HOME/.cache/hyperframes/chrome" ] && { echo "a private copy"; return; }
+  echo "none here; setup gets a private copy by itself (nothing to install or ask)"
+}
+printf '  [ok] %-34s %s\n' "browser for still pictures" "$(browser)"
 
-if [ -z "$FORMULAE$CASKS" ]; then
+if [ -z "$FORMULAE" ]; then
   say ""; say "READY: Homebrew and every tool are installed. Next: ask which languages to transcribe, then python3.12 sync.py install (SETUP.md steps 3-4)"
   exit 0
 fi
 
 say ""
 if [ $INSTALL -eq 0 ]; then
-  say "MISSING:${FORMULAE}${CASKS:+ (cask) $CASKS}"
+  say "MISSING:${FORMULAE}"
   say "Run  bash bootstrap-mac.sh --install  to install them with Homebrew (a few minutes; no password for formulae)."
   exit 1
 fi
 
 # ---------------------------------------------------------------- 3. install
 [ -n "$FORMULAE" ] && { say "Installing:$FORMULAE"; brew install $FORMULAE || say "brew install reported an error (see above)."; }
-if [ -n "$CASKS" ]; then
-  say "Installing Google Chrome"
-  if ! brew install --cask $CASKS; then
-    say ""
-    say "Chrome didn't install from here (it may need the user's password). Ask the user to either:"
-    say "  - run  brew install --cask google-chrome  in Terminal and type their password, or"
-    say "  - download it from https://www.google.com/chrome/ and drag it into Applications."
-  fi
-fi
 say ""
 say "Re-checking..."
 exec bash "$0"

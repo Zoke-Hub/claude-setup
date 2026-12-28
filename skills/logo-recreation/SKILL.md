@@ -27,7 +27,7 @@ Everything is in this folder. `$SK` below means this skill's folder.
 - `examples/northfield/`: a finished case on a made-up logo (spec, blurry 300 px source crop, outputs). Use it as
   the pattern and the quality bar.
 
-Scripts need Python 3.10+ with `pillow` and `numpy`, and Chrome or Chromium for rendering. If no Python on the
+Scripts need Python 3.10+ with `pillow` and `numpy`, and a browser for rendering (Chrome, Edge, Brave, Chromium or a private copy: `scripts/find_browser.py --ensure`). If no Python on the
 machine has those two packages, make one: `uv venv .logo-venv && uv pip install --python .logo-venv/bin/python pillow numpy`.
 Work in a `logo-work/` folder next to the user's file, and put the deliverables where they asked.
 

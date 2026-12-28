@@ -1,5 +1,5 @@
 // Holds: starting Chrome or Edge without a window and talking to it (used by check_page.mjs).
-// Needs: Node 22 or newer, and Chrome, Edge, Chromium or a chrome-headless-shell; set CHROME to name one.
+// Needs: Node 22 or newer, and Chrome, Edge, Brave, Chromium or a chrome-headless-shell; set CHROME to name one.
 // Gives: openBrowser() -> { page(): { send, evaluate, goto, shot, close }, close() }.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -18,6 +18,12 @@ function shellIn(folder, depth = 4) {
   return null;
 }
 
+// The browser list (one list everywhere: the setup pack's tests/test_browsers.py compares every copy).
+const BROWSERS = [["Google Chrome", "Google/Chrome/Application/chrome.exe"], ["Microsoft Edge", "Microsoft/Edge/Application/msedge.exe"],
+  ["Brave Browser", "BraveSoftware/Brave-Browser/Application/brave.exe"], ["Chromium", "Chromium/Application/chrome.exe"]];
+const BROWSER_COMMANDS = ["google-chrome", "google-chrome-stable", "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chromium", "chromium-browser"];
+const BROWSER_COPIES = [".cache/hyperframes/chrome", ".cache/puppeteer", ".cache/ms-playwright", "Library/Caches/ms-playwright", "AppData/Local/ms-playwright"];
+
 /** A headless-only build first: it can never show a window or an Alt+Tab entry. */
 export function findBrowser() {
   const home = os.homedir(), env = process.env;
@@ -25,22 +31,22 @@ export function findBrowser() {
     if (fs.existsSync(env.CHROME)) return env.CHROME;
     throw new Error(`CHROME names a file that isn't there: ${env.CHROME}`);
   }
-  for (const f of [".cache/hyperframes/chrome", ".cache/puppeteer/chrome-headless-shell", ".cache/ms-playwright", "Library/Caches/ms-playwright", "AppData/Local/ms-playwright"]) {
+  for (const f of BROWSER_COPIES) {
     const found = shellIn(path.join(home, f));
     if (found) return found;
   }
   const spots = [];
   for (const base of [env.ProgramFiles, env["ProgramFiles(x86)"], env.LOCALAPPDATA]) {
-    if (base) spots.push(path.join(base, "Google/Chrome/Application/chrome.exe"), path.join(base, "Microsoft/Edge/Application/msedge.exe"));
+    if (base) for (const [, exe] of BROWSERS) spots.push(path.join(base, exe));
   }
-  for (const app of ["Google Chrome", "Microsoft Edge", "Chromium"]) {
+  for (const [app] of BROWSERS) {
     for (const root of ["/", home]) spots.push(path.join(root, "Applications", `${app}.app`, "Contents/MacOS", app));
   }
   for (const dir of (env.PATH || "").split(path.delimiter)) {
-    for (const n of ["google-chrome", "chromium", "chromium-browser", "microsoft-edge"]) spots.push(path.join(dir, n));
+    for (const n of BROWSER_COMMANDS) spots.push(path.join(dir, n));
   }
   const hit = spots.find((s) => fs.existsSync(s));
-  if (!hit) throw new Error("no Chrome, Edge or Chromium found; set CHROME to the browser's program file");
+  if (!hit) throw new Error("no browser found for drawing pages. Get a private copy: npx --yes hyperframes browser ensure");
   return hit;
 }
 

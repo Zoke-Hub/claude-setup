@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Holds: one call that shows a page at several widths, light and dark, and measures what can be measured on it.
-// Needs: Node 22+, Chrome, Edge or Chromium (run without a window); headless_browser.mjs and page_measure.js beside it.
+// Needs: Node 22+, Chrome, Edge, Brave, Chromium or a private copy (run without a window); headless_browser.mjs and page_measure.js beside it.
 // Gives: rNN_sheet*.png (all views), rNN_<view>.png (full page), rNN_measured.json, and the faults in the terminal.
 import fs from "node:fs";
 import path from "node:path";

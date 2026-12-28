@@ -13,9 +13,9 @@ Set up this computer with https://github.com/Zoke-Hub/claude-setup: read its PRO
 ```
 
 Claude downloads the pack, checks the computer's tools, asks a few questions (which languages to transcribe, whether you
-want the Higgsfield skills and PulseWise Live, the small on-screen app), installs everything and ends with a report. Nothing
-is tied to a project folder: it all works in any project. Running it again later updates the setup and keeps any
-changes you've made.
+want the Higgsfield skills, and PulseWise Live with PulseWise Go: the progress on your screen and on your phone),
+installs everything and ends with a report. Nothing is tied to a project folder: it all works in any project. Running
+it again later updates the setup and keeps any changes you've made.
 
 ## What it sets up
 
@@ -36,7 +36,8 @@ changes you've made.
   - video-use for editing raw footage;
   - the free Fetch MCP for reading web pages.
 - **MarkRoom** (a review room for images and videos) and **PulseWise** (a live progress bar), installed from
-  [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools). PulseWise Live, its small on-screen app, only if you want it.
+  [Zoke-Hub/claude-tools](https://github.com/Zoke-Hub/claude-tools). Only if you want them: PulseWise Live, its small on-screen
+  app, and with it PulseWise Go, the same progress on your phone.
 
 The same page has more tools: Folio, RollCall and Spine. They aren't part of this setup; install any of them from there.
 
@@ -64,4 +65,4 @@ This repository carries the setup's own files and the third-party skills whose l
 The setup pack's own files are © 2026 Zoke under the [Use and Share Licence](LICENSE): free to use, paid work included,
 and to share unchanged; your installed copy is yours to adjust. The third-party skills keep their own licences.
 
-Pack version 2026-12-28.193729.
+Pack version 2026-12-28.212048.

@@ -43,10 +43,12 @@ function FfmpegFullOk {
   $f = (& ffmpeg -hide_banner -filters 2>$null) -join "`n"
   return ($f -match "drawtext") -and ($f -match "subtitles")
 }
-function ChromeOk {
-  foreach ($p in @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
-                   "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")) { if (Test-Path $p) { return $true } }
-  return $false
+function BrowserHere {   # any of these will do for still pictures; without one, sync.py install gets a private copy by itself
+  foreach ($e in "Google\Chrome\Application\chrome.exe", "Microsoft\Edge\Application\msedge.exe", "BraveSoftware\Brave-Browser\Application\brave.exe", "Chromium\Application\chrome.exe") {
+    foreach ($t in $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) { if ($t -and (Test-Path "$t\$e")) { return "$t\$e" } }
+  }
+  if (Test-Path "$HOME\.cache\hyperframes\chrome") { return "a private copy" }
+  return "none here; setup gets a private copy by itself (nothing to install or ask)"
 }
 $tools = @(
   @{ n = "git (+ Git Bash)";            t = { Has "git" };                         id = "Git.Git";            why = "video-use clone; Claude Code's Bash tool" },
@@ -55,8 +57,7 @@ $tools = @(
   @{ n = "uv + uvx";                    t = { (Has "uv") -and (Has "uvx") };      id = "astral-sh.uv";       why = "venvs (cut-out, video-use), the Fetch MCP" },
   @{ n = "ffmpeg full build";           t = { FfmpegFullOk };                      id = "Gyan.FFmpeg";        why = "renders, drawtext + subtitles, transcription audio" },
   @{ n = "yt-dlp";                      t = { Has "yt-dlp" };                      id = "yt-dlp.yt-dlp";      why = "watch skill: downloading videos"; skipDeps = $true },  # its package pulls a second FFmpeg; the full build above serves it
-  @{ n = "deno";                        t = { Has "deno" };                        id = "DenoLand.Deno";      why = "yt-dlp's JavaScript runtime for YouTube" },
-  @{ n = "Google Chrome";               t = { ChromeOk };                          id = "Google.Chrome";      why = "headless stills, logo PNGs" }
+  @{ n = "deno";                        t = { Has "deno" };                        id = "DenoLand.Deno";      why = "yt-dlp's JavaScript runtime for YouTube" }
 )
 Say ""
 Say "TOOLS"
@@ -64,6 +65,7 @@ $missing = @()
 foreach ($x in $tools) {
   if (& $x.t) { Ok $x.n $x.why } else { No $x.n ("winget install --id {0} -e{2}   ({1})" -f $x.id, $x.why, $(if ($x.skipDeps) { " --skip-dependencies" } else { "" })); $missing += $x }
 }
+Ok "browser for still pictures" (BrowserHere)
 
 # Bonjour's name-lookup add-in (mdnsNSP.dll) with Windows' LSA protection on: Windows blocks the add-in inside lsass
 # and shows a "Local Security Authority" pop-up at start-up and during some downloads. Every Bonjour version does this:

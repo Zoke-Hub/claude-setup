@@ -16,7 +16,8 @@
   python3 sync.py unlock --owner-code '<code>'    # open the owner's edition right after unzipping (OWNER.md says what next)
   python3 sync.py strip-owner --zip "<the zip>"   # after a general install: take owner.bin out of the zip and this folder
   python3 sync.py tools                    # MarkRoom and PulseWise here: from this pack's folders, from GitHub, or not installed
-  python3 sync.py live --live yes|no|remove             # PulseWise Live, the optional app that shows PulseWise on the screen
+  python3 sync.py live --live yes|no|remove             # PulseWise Live (a pill on the screen) with PulseWise Go (a phone)
+  python3 sync.py live --away yes|no                    # PulseWise Go away from home too (Tailscale); --go remove takes it out
   python3 sync.py tools --install pulsewise,markroom   # the git edition: install them from GitHub
 Everything is machine-wide (~/.claude); no project folder is needed. --project "<folder>" is optional: it adds that
 folder's leftovers to the cleanup and lets --cutout-env reuse an old <folder>/.cutout venv.
@@ -862,6 +863,42 @@ def mods_off(s):
     have = s.get("env", {}).get("CLAUDE_CODE_PLUGIN_DIRS", "").split(os.pathsep)
     return [m.name for m in MODS if str(m) not in have]
 
+# ---------------------------------------------------------------- the browser that draws still pictures
+# the browser list (one list everywhere: the setup pack's tests/test_browsers.py compares every copy)
+BROWSERS = (("Google Chrome", "Google/Chrome/Application/chrome.exe"), ("Microsoft Edge", "Microsoft/Edge/Application/msedge.exe"),
+            ("Brave Browser", "BraveSoftware/Brave-Browser/Application/brave.exe"), ("Chromium", "Chromium/Application/chrome.exe"))
+BROWSER_COMMANDS = ("google-chrome", "google-chrome-stable", "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chromium", "chromium-browser")
+BROWSER_COPIES = (".cache/hyperframes/chrome", ".cache/puppeteer", ".cache/ms-playwright", "Library/Caches/ms-playwright", "AppData/Local/ms-playwright")
+
+def find_browser():
+    """the program file of a browser for drawing without a window, or '': named in CHROME, an installed one, then a tool's private copy"""
+    home = Path.home()
+    named = os.environ.get("CHROME") or os.environ.get("CHROMIUM_PATH") or ""
+    if named and Path(named).is_file(): return named
+    if sys.platform == "darwin":
+        spots = [top / "Applications" / f"{app}.app/Contents/MacOS/{app}" for app, _ in BROWSERS for top in (Path("/"), home)]
+    else:
+        tops = [os.environ[k] for k in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") if os.environ.get(k)]
+        spots = [Path(top) / exe for _, exe in BROWSERS for top in tops]
+    for p in spots:
+        if p.is_file(): return str(p)
+    for c in BROWSER_COMMANDS:
+        if shutil.which(c): return shutil.which(c)
+    number = lambda p: [int(x) for x in re.findall(r"\d+", str(p))]
+    for folder in BROWSER_COPIES:
+        for name in ("chrome-headless-shell", "chrome-headless-shell.exe", "headless_shell", "Google Chrome for Testing", "Chromium", "chrome", "chrome.exe"):
+            found = sorted((p for p in (home / folder).rglob(name) if p.is_file() and os.access(p, os.X_OK)), key=number)
+            if found: return str(found[-1])
+    return ""
+# end of the browser list
+
+def browser_copy():
+    """an install run on a computer with no browser at all: HyperFrames' private copy, in its own cache. Never an app the person removed"""
+    if find_browser(): return
+    npx = which("npx") or which("npx.cmd")
+    if npx: run([npx, "--yes", "hyperframes", "browser", "ensure"], timeout=900, cwd=str(HOME))
+    print("browser for still pictures:", "a private copy was put in (nothing was added to Applications)" if find_browser() else "none yet; setup tries again next time")
+
 # ---------------------------------------------------------------- checks
 def tool_report(project):
     rows = []
@@ -878,11 +915,6 @@ def tool_report(project):
             r = run([cand, "-hide_banner", "-filters"])
             if r and "drawtext" in r.stdout and "subtitles" in r.stdout: ff = cand; break
     add("ffmpeg with drawtext + subtitles (ffmpeg-full)", bool(ff), ff or ("winget install --id Gyan.FFmpeg -e" if IS_WIN else "brew install ffmpeg-full (keg-only, put it first on PATH)"))
-    chrome = [p for p in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-                          os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
-                          os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"),
-                          os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")] if Path(p).exists()] or [which("google-chrome") or which("chromium")]
-    add("Google Chrome (still renders, headless)", bool(chrome and chrome[0]), "")
     vu = CLAUDE / "skills/video-use"
     add("video-use skill (git clone)", (vu / ".git").exists(), VIDEO_USE + "  - then `uv sync` in it; never run its transcribe helpers")
     ps = patch_state()
@@ -1055,11 +1087,14 @@ def cmd_check(project):
     print("MARKROOM AND PULSEWISE  (doesn't affect IN SYNC)")
     for name, state in tool_rows(plugins): print(f"  {name:10s} {state}")
     if live_part() or live_version(): print(f"  PulseWise Live  {live_status()}")
+    if go_version(): print(f"  PulseWise Go    {go_status()}")
     if TOOL_SOURCE and not OWNER_ED and any(tool_state(t, plugins) == "not installed" for t in TOOL_SOURCE.get("tools", [])):
         print("  (this setup installs them from GitHub: `sync.py tools --install pulsewise,markroom`)")
     print("\nTOOLS")
     rows = tool_report(project)
     for name, ok, note in rows: print(f"  [{'ok' if ok else '--'}] {name}" + (f"   {note}" if note and not ok else ""))
+    if not find_browser():
+        print("  [..] no browser for still pictures yet (doesn't affect IN SYNC, nothing to ask): npx --yes hyperframes browser ensure  gets a private copy")
     st = stale_paths()
     if st:
         print("\nHOUSE NOTES NAMING PATHS NOT ON THIS MACHINE (review; add where the tool lives here)")
@@ -1191,23 +1226,127 @@ def live_status():
 
 def cmd_live(want):
     """PulseWise Live: its state; yes puts it in and opens it, no is remembered, remove takes it out (to the backup folder)"""
-    if want == "no": live_save(choice="no"); print("PulseWise Live: left out, and not asked again. To get it later: sync.py live --live yes"); return 0
+    if want == "no": live_save(choice="no"); print("PulseWise Live: left out, and PulseWise Go with it, and not asked again. To get it later: sync.py live --live yes"); return 0
     if want == "remove":
         if not LIVE_APP.exists(): live_save(choice="no"); print("PulseWise Live: not installed here"); return 0
         if not live_quit(): print("PulseWise Live didn't close: quit it from its menu, then run this again"); return 1
         if IS_WIN: live_start("--uninstall-login"); time.sleep(2)
         top = LIVE_APP if IS_MAC else LIVE_APP.parent
         b = BACKUP / "pulsewise-live"; b.mkdir(parents=True, exist_ok=True); shutil.move(str(top), str(b / top.name))
-        live_save(choice="no", version=""); print(f"PulseWise Live: removed (moved to {b})"); return 0
+        live_save(choice="no", version=""); print(f"PulseWise Live: removed (moved to {b})")
+        if go_version(): print("PulseWise Go (the same progress on a phone) is still here. Ask the user whether it goes too; on a yes: sync.py live --go remove")
+        return 0
     if want == "yes":
         why = live_unfit() or ("" if not live_version() or live_newer() else "already here, as new as this setup file's")
         why = why or live_put()
-        if why: print("PulseWise Live:", why); return 0 if live_version() else 1
-    print("PulseWise Live:", live_status()); return 0
+        if why: print("PulseWise Live:", why)
+        if not live_version(): return 1
+        print("PulseWise Live:", live_status())
+        return cmd_go("yes")
+    print("PulseWise Live:", live_status())
+    if go_part(): print("PulseWise Go:  ", go_status())
+    return 0
 
 def live_update():
     """an install run: a copy put in on a yes follows the pack's newer version"""
     if live_version() and not live_unfit() and live_newer(): print("PulseWise Live:", live_put() or f"updated to {live_offer()}")
+    go_update()
+
+# ---------------------------------------------------------------- PulseWise Go (comes with PulseWise Live: the same progress on a phone)
+# extras/pulsewise-go/ holds the program itself (plain Python); its number is VERSION in go/__init__.py
+GO_DIR = PACK / "extras" / "pulsewise-go"
+GO_HOME = CLAUDE / "pulsewise-go"
+
+def go_number(app):
+    """VERSION of a copy of PulseWise Go, or '' where there is none ('0' for one from before it had a number)"""
+    if not (app / "pulsewise_go.py").exists(): return ""
+    try: return (re.search(r'VERSION = "([\d.]+)"', (app / "go/__init__.py").read_text(encoding="utf-8")) or [0, "0"])[1]
+    except OSError: return "0"
+
+def go_part(): return go_number(GO_DIR)
+def go_version(): return go_number(GO_HOME / "app")
+
+def go_newer():
+    num = lambda v: [int(x) for x in re.findall(r"\d+", v or "")]
+    return num(go_part()) > num(go_version())
+
+def go_run(script, *args):
+    """run PulseWise Go's own command: (whether it went well, what it said). On Windows outside the Claude app's own bubble, as its Start menu
+    entry and sign-in task have to land where Windows reads them"""
+    cmd = [sys.executable, str(script), "--home", str(GO_HOME), *args]
+    if not IS_WIN:
+        r = run(cmd, timeout=300)
+        return bool(r and r.returncode == 0), ((r.stdout + r.stderr).strip() if r else "it didn't answer")
+    log = GO_HOME.parent / "pulsewise-go-setup.log"; log.unlink(missing_ok=True)
+    line = "cmd /v:on /c \"" + " ".join(f'"{x}"' for x in cmd) + f' > "{log}" 2>&1 & echo exit !errorlevel!>> "{log}""'
+    run(["powershell", "-NoProfile", "-Command",
+         "$s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}; Invoke-CimMethod Win32_Process Create "
+         "-Arguments @{CommandLine='" + line.replace("'", "''") + "'; ProcessStartupInformation=$s} | Out-Null"])
+    said = ""
+    for _ in range(600):
+        time.sleep(0.5)
+        said = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+        if re.search(r"(?m)^exit -?\d+\s*$", said): break
+    try: log.unlink(missing_ok=True)
+    except OSError: pass
+    code = re.search(r"(?m)^exit (-?\d+)\s*$", said)
+    return bool(code and code[1] == "0"), re.sub(r"(?m)^exit -?\d+\s*$", "", said).strip() or "it didn't answer"
+
+def go_put():
+    """put the pack's copy in, over an older one (its code, phones and names stay): '' when done, else what went wrong"""
+    if tool_state("pulsewise") == "not installed": return "it needs PulseWise, which isn't installed"
+    ready = CLAUDE / "apps" / "pulsewise-go-setup"                 # the pack may sit where only the Claude app sees it
+    shutil.rmtree(ready, ignore_errors=True); shutil.copytree(GO_DIR, ready)
+    good, said = go_run(ready / "pulsewise_go.py", "install")
+    shutil.rmtree(ready, ignore_errors=True)
+    if good and go_version(): live_save(go="yes")
+    return "" if good and go_version() else f"it didn't go in: {said[-400:]}"
+
+def go_away():
+    """whether it works away from home, or what the person said to that"""
+    if load_json(GO_HOME / "settings.json", {}).get("public"): return "away from home: set up"
+    if load_json(LIVE_REC, {}).get("away") == "no": return "away from home: the person said no (it can be set up later from the pill's menu)"
+    return "away from home: not asked yet (ask the user, then sync.py live --away yes|no)"
+
+def go_status():
+    if go_version(): return f"installed ({go_version()})" + (f"; this setup file has {go_part()}" if go_part() and go_newer() else "") + f"; {go_away()}"
+    if load_json(LIVE_REC, {}).get("go") == "no": return "not installed (taken out here; to get it again: sync.py live --go yes)"
+    return "not installed (it comes with PulseWise Live)"
+
+def cmd_go(want):
+    """PulseWise Go by itself: yes puts it in (PulseWise Live's yes does this too), no is remembered, remove takes it out"""
+    if want == "no": live_save(go="no")
+    elif want == "remove":
+        if not go_version(): live_save(go="no"); print("PulseWise Go: not installed here"); return 0
+        b = BACKUP / "pulsewise-go"; b.mkdir(parents=True, exist_ok=True)       # its code, phones and names, for one put in again
+        for f in GO_HOME.glob("*.json"): shutil.copy2(f, b / f.name)
+        good, said = go_run(GO_HOME / "app" / "pulsewise_go.py", "uninstall")
+        if go_version(): print("PulseWise Go didn't go:", said[-400:]); return 1
+        live_save(go="no"); print(f"PulseWise Go: removed (its settings are kept in {b})"); return 0
+    elif want == "yes" and go_part():
+        why = go_put() if go_newer() else ""
+        if why: print("PulseWise Go:", why); return 1
+    if go_part() or go_version(): print("PulseWise Go:  ", go_status())
+    return 0
+
+def cmd_away(want):
+    """whether PulseWise Go also works away from home: yes starts its own steps on the screen, no is remembered"""
+    if not go_version(): print("PulseWise Go isn't installed here"); return 1
+    live_save(away=want)
+    if want == "yes":
+        r = run([sys.executable, str(GO_HOME / "app" / "pulsewise_go.py"), "--home", str(GO_HOME), "away"], timeout=60)
+        if not r or r.returncode: print("PulseWise Go:", ((r.stdout + r.stderr).strip() if r else "it didn't answer")[-400:]); return 1
+        print("PulseWise Go: its steps are on the screen now"); return 0
+    print("PulseWise Go:  ", go_status()); return 0
+
+def go_update():
+    """an install run: a copy here follows the pack's newer version, and PulseWise Live without one gets it, unless it was taken out here"""
+    if not go_part() or not go_newer() or tool_state("pulsewise") == "not installed": return
+    had = go_version()
+    if not had and (not live_version() or load_json(LIVE_REC, {}).get("go") == "no"): return
+    why = go_put()
+    print("PulseWise Go:", why or (f"updated to {go_part()}" if had else "new, it comes with PulseWise Live now: Claude's progress on a phone. "
+                                   "Tell the user in one line; the code to scan is in the pill's menu (right-click)"))
 
 def cmd_tools(want, set_aside=False):
     """the tools: show where each comes from; with --install (git edition), put them in from GitHub"""
@@ -1418,6 +1557,7 @@ def cmd_install(project, cutout_env, parakeet, transcription=None):
     if OWNER_PC and EARLIER.get("files"): hp.write_text(json.dumps(hist, indent=0), encoding="utf-8", newline="\n")
     print(f"installed/updated {n} files (backups: {BACKUP if BACKUP.exists() else 'none needed'})")
     refresh_tools()
+    browser_copy()
     live_update()
     kept_report()
     only_here_report(old)
@@ -1562,7 +1702,9 @@ if __name__ == "__main__":
     ap.add_argument("--owner-code", help="the owner's code, exactly as they gave it: opens their own edition (owner.bin)")
     ap.add_argument("--zip", help="strip-owner: the setup zip this folder came from")
     ap.add_argument("--install", help="tools: the tools to install from GitHub, comma-separated (pulsewise, markroom)")
-    ap.add_argument("--live", choices=["yes", "no", "remove"], help="live: PulseWise Live, the optional pill on the screen (ask the user)")
+    ap.add_argument("--live", choices=["yes", "no", "remove"], help="live: PulseWise Live, the optional pill on the screen, with PulseWise Go for a phone (ask the user)")
+    ap.add_argument("--go", choices=["yes", "no", "remove"], help="live: PulseWise Go by itself, the same progress on a phone")
+    ap.add_argument("--away", choices=["yes", "no"], help="live: PulseWise Go away from home too, through Tailscale (ask the user)")
     ap.add_argument("--move", action="append", default=[], help="cleanup: move this listed 'ask' item to the backup (only on the person's yes)")
     ap.add_argument("--set-aside", action="store_true", help="tools --install: also set aside a tool folder with the person's changes (only on their yes)")
     a = ap.parse_args()
@@ -1572,7 +1714,7 @@ if __name__ == "__main__":
     if a.mode == "unlock": sys.exit(0 if MANIFEST.get("edition") == "personal" else 1)   # the message above says which
     if a.mode == "strip-owner": sys.exit(cmd_strip_owner(a.zip))
     if a.mode == "tools": sys.exit(cmd_tools(a.install, a.set_aside))
-    if a.mode == "live": sys.exit(cmd_live(a.live))
+    if a.mode == "live": sys.exit(cmd_go(a.go) if a.go else cmd_away(a.away) if a.away else cmd_live(a.live))
     if a.mode == "earshot": sys.exit(cmd_earshot())
     if a.mode == "news": sys.exit(cmd_news())
     if a.higgsfield: OPT_CHOICE["higgsfield"] = a.higgsfield == "yes"

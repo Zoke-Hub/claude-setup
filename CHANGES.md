@@ -3,6 +3,15 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-28.212048 · version 2026-12-28.212048
+
+- **PulseWise Go comes with PulseWise Live:** one yes installs both, and updates keep both new: the progress in a pill on the screen and on your phone.
+  Right after the install the code to scan is in the pill's menu, for a phone on the same Wi-Fi. Setup then asks once whether it should also
+  work away from home. Whoever has PulseWise Live already gets PulseWise Go with this update.
+- **PulseWise Live 0.9.7 for Mac and Windows:** the menu always has PulseWise Go, and its code page opens in a window of its own instead of the browser.
+- **No more questions about Chrome:** still pictures are drawn with Chrome, Edge, Brave or Chromium, wherever it is installed. Where there is none, setup
+  gets a private copy by itself, outside Applications. A browser you removed is never asked for or put back.
+
 ## Build 2026-12-28.193729 · version 2026-12-28.193729
 
 - **PulseWise Live 0.9.6 for Windows:** the pill stays on the taskbar while the Start menu or the menu of its button is open.

@@ -1,8 +1,10 @@
-"""Shared helpers for the logo-recreation scripts. Needs only pillow + numpy (+ Chrome for rendering).  (logo-recreation by Zoke)"""
-import math, os, shutil, subprocess, sys
+"""Shared helpers for the logo-recreation scripts. Needs only pillow + numpy (+ a browser for rendering: find_browser.py).  (logo-recreation by Zoke)"""
+import math, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, PngImagePlugin
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from find_browser import NONE, find_browser
 
 CREDIT = "Rebuilt with logo-recreation by Zoke"   # watermark: SVG <metadata> and PNG text fields, never drawn
 
@@ -43,13 +45,7 @@ def symmetrise(im, cx, cy, R, order, N, half):
     return acc / order
 
 def chrome():
-    win = [os.path.join(os.environ[v], "Google", "Chrome", "Application", "chrome.exe")
-           for v in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA") if os.environ.get(v)]   # Windows keeps Chrome off PATH
-    for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
-              *win, "google-chrome", "chromium", "chromium-browser", "chrome"):
-        p = c if os.path.exists(c) else shutil.which(c)
-        if p: return p
-    sys.exit("Chrome or Chromium is needed to render the SVG with its fonts, and was not found.")
+    return find_browser() or sys.exit(NONE)
 
 def render_svg(svg, png, w, h, scale=1.0, transparent=True):
     args = [chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",

@@ -3,6 +3,10 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-28.223424 · version 2026-12-28.223424
+
+- **PulseWise Go 0.9.2:** in the phone's settings, all three squares of the Colour choice can be seen in light mode.
+
 ## Build 2026-12-28.212048 · version 2026-12-28.212048
 
 - **PulseWise Go comes with PulseWise Live:** one yes installs both, and updates keep both new: the progress in a pill on the screen and on your phone.

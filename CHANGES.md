@@ -3,6 +3,12 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-28.193729 · version 2026-12-28.193729
+
+- **PulseWise Live 0.9.6 for Windows:** the pill stays on the taskbar while the Start menu or the menu of its button is open.
+- **PulseWise:** a chat that waits for your answer says so everywhere until you answer, with a row of its own, "Waiting for your answer". Claude is told
+  the bar is on screen only while it really is.
+
 ## Build 2026-12-28.035646 · version 2026-12-28.035646
 
 - **PulseWise Go (new, optional):** PulseWise's progress on a phone, with notifications. It comes from the tools' own page, not with this setup; the

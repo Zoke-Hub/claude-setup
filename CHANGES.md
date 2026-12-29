@@ -3,6 +3,12 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-29.220337 · version 2026-12-29.220337
+
+- **MarkRoom** has a new window: a bigger picture, two rounds of a file compared with a slider or side by side, a timeline with the sound and the cuts that zooms down to single frames, guides, copying or saving a frame, and a window to change its shortcuts.
+- **PulseWise:** a list no longer stays on the bar, "waiting for your reply", after you have answered.
+- **PulseWise Go 0.9.5:** where you also use Tailscale for other things, PulseWise Go can keep it open when PulseWise Live closes (`pulsewise_go.py keep-tailscale on`); off unless you switch it on. Taking PulseWise Go off a Windows computer gives Tailscale its own start at the sign-in back.
+
 ## Build 2026-12-29.173729 · version 2026-12-29.173729
 
 - **PulseWise Live 0.9.9 for Windows:** it brings PulseWise Go with it, and that brings Tailscale, so none of them has to open when you sign in. "Open at login" is still in its menu, and off unless you turned it on. The Mac keeps 0.9.7 for now.

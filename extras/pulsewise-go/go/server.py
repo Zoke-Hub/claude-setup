@@ -175,6 +175,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path == "/code/address" and server.away:
                 server.away.follow_name(is_sure=True)
                 return self._state()
+            if path in ("/code/keep-tailscale/on", "/code/keep-tailscale/off"):
+                server.settings.keep_tailscale(path.endswith("/on"))
+                server.feed.on_live(server.feed.is_on)   # (beside.py does at once what follows from it)
+                return self._state()
             if path == "/code/on":
                 return self._state() if server.feed.turn_on() else self._answer(503)
             if path == "/code/new":

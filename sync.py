@@ -1299,8 +1299,14 @@ def go_put():
     shutil.rmtree(ready, ignore_errors=True); shutil.copytree(GO_DIR, ready)
     good, said = go_run(ready / "pulsewise_go.py", "install")
     shutil.rmtree(ready, ignore_errors=True)
-    if good and go_version(): live_save(go="yes")
+    if good and go_version(): live_save(go="yes"); go_own()
     return "" if good and go_version() else f"it didn't go in: {said[-400:]}"
+
+def go_own():
+    """PulseWise Go's settings of the computer's owner, as its own commands: from the owner's settings only, so a general setup changes none"""
+    for words in load_json(CLAUDE / "house-private/setup-pack-owner.json", {}).get("go_commands", []):
+        good, said = go_run(GO_HOME / "app" / "pulsewise_go.py", *words.split())
+        if not good: print(f"PulseWise Go: \"{words}\" didn't work: {said[-200:]}")
 
 def go_away():
     """whether it works away from home, or what the person said to that"""
@@ -1341,6 +1347,7 @@ def cmd_away(want):
 
 def go_update():
     """an install run: a copy here follows the pack's newer version, and PulseWise Live without one gets it, unless it was taken out here"""
+    if go_version() and not (go_part() and go_newer()): return go_own()
     if not go_part() or not go_newer() or tool_state("pulsewise") == "not installed": return
     had = go_version()
     if not had and (not live_version() or load_json(LIVE_REC, {}).get("go") == "no"): return

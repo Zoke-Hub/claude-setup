@@ -1272,7 +1272,7 @@ def go_newer():
 
 def go_run(script, *args):
     """run PulseWise Go's own command: (whether it went well, what it said). On Windows outside the Claude app's own bubble, as its Start menu
-    entry and sign-in task have to land where Windows reads them"""
+    entry and background task have to land where Windows reads them"""
     cmd = [sys.executable, str(script), "--home", str(GO_HOME), *args]
     if not IS_WIN:
         r = run(cmd, timeout=300)

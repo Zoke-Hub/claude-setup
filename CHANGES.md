@@ -3,6 +3,11 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-29.173729 · version 2026-12-29.173729
+
+- **PulseWise Live 0.9.9 for Windows:** it brings PulseWise Go with it, and that brings Tailscale, so none of them has to open when you sign in. "Open at login" is still in its menu, and off unless you turned it on. The Mac keeps 0.9.7 for now.
+- **PulseWise Go 0.9.4:** no longer starts at every sign-in, once PulseWise Live is 0.9.9 or newer. On Windows, where PulseWise Go installed Tailscale, Tailscale's own start at the sign-in goes too; taking PulseWise Go off the computer puts it back.
+
 ## Build 2026-12-29.014356 · version 2026-12-29.014356
 
 - **PulseWise Live 0.9.8 for Windows:** where it is set up, it opens by itself when a chat begins to work, and closes when you quit the Claude app. Quit it yourself and it stays closed until you open it, or until Claude has been restarted. The Mac keeps 0.9.7 for now.

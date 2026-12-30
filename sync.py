@@ -78,7 +78,7 @@ owner.json) is merged: the person's extra keys and list entries stay. Every inst
 (Folio's ~/.claude/folio, PulseWise's jobs and history, MarkRoom boards in projects) is never touched. The owner's
 edition updates as before: there the setup's files are the owner's own working copies.
 """
-import argparse, difflib, hashlib, hmac, io, json, os, platform, re, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse, atexit, difflib, hashlib, hmac, io, json, os, platform, re, shutil, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 
 PACK = Path(__file__).resolve().parent
@@ -506,7 +506,7 @@ def whisper_prefetch():
 def short_patch():
     """the patch copied to a short path (under a long unzip folder, git apply failed with 'Filename too long'), with LF
     line ends: video-use's files are LF, and a patch saved with Windows line ends matches none of their lines"""
-    q = Path(tempfile.gettempdir()) / "csp-video-use.patch"
+    q = Path(tempfile.gettempdir()) / "csp-video-use.patch"; atexit.register(q.unlink, missing_ok=True)
     q.write_bytes((PACK / PATCH).read_bytes().replace(b"\r\n", b"\n"))
     return q
 
@@ -870,11 +870,24 @@ BROWSERS = (("Google Chrome", "Google/Chrome/Application/chrome.exe"), ("Microso
 BROWSER_COMMANDS = ("google-chrome", "google-chrome-stable", "microsoft-edge", "microsoft-edge-stable", "brave-browser", "chromium", "chromium-browser")
 BROWSER_COPIES = (".cache/hyperframes/chrome", ".cache/puppeteer", ".cache/ms-playwright", "Library/Caches/ms-playwright", "AppData/Local/ms-playwright")
 
+def private_copy(names):
+    """the newest of these programs in the folders where HyperFrames, puppeteer and Playwright keep their own browsers, or ''"""
+    number = lambda p: [int(x) for x in re.findall(r"\d+", str(p))]
+    for folder in BROWSER_COPIES:
+        found = [p for name in names for p in (Path.home() / folder).rglob(name) if p.is_file() and os.access(p, os.X_OK)]
+        if found: return str(max(found, key=number))
+    return ""
+
+def windowless():
+    """a build that can't open a window (no Dock icon while it starts, no taskbar button), or ''"""
+    return private_copy(("chrome-headless-shell", "chrome-headless-shell.exe", "headless_shell", "headless_shell.exe"))
+
 def find_browser():
-    """the program file of a browser for drawing without a window, or '': named in CHROME, an installed one, then a tool's private copy"""
+    """the program file of a browser for drawing without a window, or '': named in CHROME, a windowless build, an installed one, another private copy"""
     home = Path.home()
     named = os.environ.get("CHROME") or os.environ.get("CHROMIUM_PATH") or ""
     if named and Path(named).is_file(): return named
+    if shell := windowless(): return shell
     if sys.platform == "darwin":
         spots = [top / "Applications" / f"{app}.app/Contents/MacOS/{app}" for app, _ in BROWSERS for top in (Path("/"), home)]
     else:
@@ -884,20 +897,19 @@ def find_browser():
         if p.is_file(): return str(p)
     for c in BROWSER_COMMANDS:
         if shutil.which(c): return shutil.which(c)
-    number = lambda p: [int(x) for x in re.findall(r"\d+", str(p))]
-    for folder in BROWSER_COPIES:
-        for name in ("chrome-headless-shell", "chrome-headless-shell.exe", "headless_shell", "Google Chrome for Testing", "Chromium", "chrome", "chrome.exe"):
-            found = sorted((p for p in (home / folder).rglob(name) if p.is_file() and os.access(p, os.X_OK)), key=number)
-            if found: return str(found[-1])
-    return ""
+    return private_copy(("Google Chrome for Testing", "Chromium", "chrome", "chrome.exe"))
+
+def copy_wanted():
+    """is a windowless build still to be got: no browser at all, or a Mac, whose Dock moves each time an installed one starts"""
+    return not find_browser() or (sys.platform == "darwin" and not windowless() and not os.environ.get("CHROME"))
 # end of the browser list
 
 def browser_copy():
-    """an install run on a computer with no browser at all: HyperFrames' private copy, in its own cache. Never an app the person removed"""
-    if find_browser(): return
+    """an install run on a computer with no browser at all, or a Mac without a windowless one: HyperFrames' copy, in its own cache. Never an app the person removed"""
+    if not copy_wanted(): return
     npx = which("npx") or which("npx.cmd")
     if npx: run([npx, "--yes", "hyperframes", "browser", "ensure"], timeout=900, cwd=str(HOME))
-    print("browser for still pictures:", "a private copy was put in (nothing was added to Applications)" if find_browser() else "none yet; setup tries again next time")
+    print("browser for still pictures:", "a private copy was put in (nothing was added to Applications)" if windowless() else "an installed one, until the next setup gets a windowless one" if find_browser() else "none yet; setup tries again next time")
 
 # ---------------------------------------------------------------- checks
 def tool_report(project):
@@ -1425,6 +1437,8 @@ def fetch_downloads():
     """the git edition's third-party skills: each from its own repo, at the commit this pack was built and checked with,
     into the pack folder; every file is checked against MANIFEST before install copies it. Returns report lines."""
     lines = []
+    for old in Path(tempfile.gettempdir()).glob("csp-fetch-*"):       # left by a setup that was stopped, a day ago or more
+        if old.is_dir() and not old.is_symlink() and time.time() - old.stat().st_mtime > 86400: rmtree_force(old)
     for dl in DOWNLOADS:
         names = list(dl["skills"].values())
         if dl.get("group") and not opt_on(dl["group"]):
@@ -1432,7 +1446,7 @@ def fetch_downloads():
         want = {r: h for r, h in MANIFEST["files"].items() if r.startswith("skills/") and Path(r).parts[1] in names}
         if all((PACK / r).is_file() and sha(PACK / r) == h for r, h in want.items()):
             lines.append(f"{dl['label']}: ready ({len(want)} files)"); continue
-        err, tmp = None, Path(tempfile.mkdtemp(prefix="csp-fetch-"))
+        err, tmp = None, Path(tempfile.mkdtemp(prefix="csp-fetch-")); atexit.register(rmtree_force, tmp)     # gone also when this is stopped
         if not which("git"): err = "git not found"
         for step in ([] if err else [["init", "-q", str(tmp)], ["-C", str(tmp), "remote", "add", "origin", dl["repo"]],
                      ["-C", str(tmp), "sparse-checkout", "set", *dl["skills"]],

@@ -20,7 +20,7 @@ Mac (macOS's own `python3` is 3.9), `py -3.12` on Windows (or `python` if that i
    `SETUP.md`). A long path can break `git` on Windows. The folder is only needed during setup; delete it at the end.
    Don't ask the user for a project folder: none is needed.
 2. **The package manager first, then the tools.** Run the bootstrap for this OS (neither needs Python). A browser is no part of what
-   can be missing: still pictures take Chrome, Edge, Brave or Chromium, and where none is there the install gets a private copy by itself,
+   can be missing: still pictures take a windowless browser first, then Chrome, Edge, Brave or Chromium, and where none is there (on a Mac: where there is no windowless one) the install gets a private copy by itself,
    outside Applications. Never install or reinstall a browser, and never ask about one:
    - **macOS:** `bash bootstrap-mac.sh`. It checks, in this order:
      - **Homebrew.** If missing, it stops with exit code 2 and prints the steps for the user: open Terminal, paste

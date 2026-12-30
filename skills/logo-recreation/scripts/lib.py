@@ -1,5 +1,5 @@
 """Shared helpers for the logo-recreation scripts. Needs only pillow + numpy (+ a browser for rendering: find_browser.py).  (logo-recreation by Zoke)"""
-import math, subprocess, sys
+import math, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 from PIL import Image, PngImagePlugin
@@ -51,5 +51,11 @@ def render_svg(svg, png, w, h, scale=1.0, transparent=True):
     args = [chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
             f"--force-device-scale-factor={scale}", f"--window-size={int(w)},{int(h)}", f"--screenshot={png}"]
     if transparent: args.append("--default-background-color=00000000")
-    subprocess.run(args + [Path(svg).resolve().as_uri()], check=True, capture_output=True)
+    profile = Path(tempfile.mkdtemp(prefix="logo-recreation-"))                  # never the person's own browser profile
+    try: subprocess.run(args + [f"--user-data-dir={profile}", "--no-first-run", Path(svg).resolve().as_uri()], check=True, capture_output=True)
+    finally:
+        for _ in range(20):                                                       # the browser's helpers let go of it a moment later
+            shutil.rmtree(profile, ignore_errors=True)
+            if not profile.exists(): break
+            time.sleep(.3)
     return stamp_png(png)

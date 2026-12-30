@@ -1,3 +1,4 @@
+// Changed from HeyGen's copy (2026-12-30): which browser it takes, a windowless build first, and how that one is started.
 // bake-basemap.mjs — canonical basemap-lane helper for the `maps` skill.
 //
 // WHAT IT DOES (and why baking at all): drives MapLibre in headless Chrome to record ONLY the
@@ -29,23 +30,26 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // --- resolve Chrome dynamically (no hardcoded machine path) ---
 function resolveChrome() {
   if (process.env.CHROME && existsSync(process.env.CHROME)) return process.env.CHROME;
-  const exe = process.platform === "win32" ? "chrome-headless-shell.exe" : "chrome-headless-shell";
-  const base = join(homedir(), ".cache", "puppeteer", "chrome-headless-shell");
-  if (existsSync(base)) {
-    for (const v of readdirSync(base).sort().reverse()) {
-      // lexical sort; any working binary is fine
-      try {
-        for (const inner of readdirSync(join(base, v))) {
-          const bin = join(base, v, inner, exe);
-          if (existsSync(bin)) return bin;
-        }
-      } catch {
-        /* skip */
-      }
-    }
+  // a windowless build first (HyperFrames', puppeteer's or Playwright's own copy, newest version first): it can't open a window
+  const shell = /^(chrome-headless-shell|headless_shell)(\.exe)?$/;
+  const find = (dir, depth) => {
+    let items = [];
+    try { items = readdirSync(dir, { withFileTypes: true }); } catch { return null; }
+    const hit = items.find((e) => e.isFile() && shell.test(e.name));
+    if (hit) return join(dir, hit.name);
+    if (!depth) return null;
+    items.sort((x, y) => y.name.localeCompare(x.name, undefined, { numeric: true }));
+    for (const e of items) { const bin = e.isDirectory() && find(join(dir, e.name), depth - 1); if (bin) return bin; }
+    return null;
+  };
+  for (const base of [".cache/hyperframes/chrome", ".cache/puppeteer", ".cache/ms-playwright", "Library/Caches/ms-playwright", "AppData/Local/ms-playwright"]) {
+    const bin = find(join(homedir(), base), 4);
+    if (bin) return bin;
   }
   for (const c of [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ...["PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"].filter((k) => process.env[k]).flatMap((k) =>
+      ["Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"].map((exe) => join(process.env[k], exe))),
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
@@ -53,7 +57,7 @@ function resolveChrome() {
     if (existsSync(c)) return c;
   throw new Error(
     "Chrome not found. Set CHROME=/path/to/chrome-headless-shell, or install one:\n" +
-      "  npx puppeteer browsers install chrome-headless-shell",
+      "  npx --yes hyperframes browser ensure",
   );
 }
 
@@ -182,9 +186,10 @@ window.__project=function(){ return {
 </script></body></html>`;
 
 // --no-sandbox is intentional: trusted Source-time bake, headless, often root/CI; deps are version-pinned above.
+const chrome = resolveChrome();
 const browser = await puppeteer.launch({
-  executablePath: resolveChrome(),
-  headless: true,
+  executablePath: chrome,
+  headless: /headless[-_]shell/.test(chrome) ? "shell" : true,
   args: [
     "--no-sandbox",
     "--hide-scrollbars",

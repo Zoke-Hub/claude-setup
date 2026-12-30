@@ -13,7 +13,8 @@ const within = (ms, promise) => Promise.race([promise, new Promise((r) => setTim
 function shellIn(folder, depth = 4) {
   let names = [];
   try { names = fs.readdirSync(folder, { withFileTypes: true }); } catch { return null; }
-  for (const n of names) if (n.isFile() && /^chrome-headless-shell(\.exe)?$/.test(n.name)) return path.join(folder, n.name);
+  names.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));          // the newest version last
+  for (const n of names) if (n.isFile() && /^(chrome-headless-shell|headless_shell)(\.exe)?$/.test(n.name)) return path.join(folder, n.name);
   if (depth) for (const n of names.reverse()) if (n.isDirectory()) { const f = shellIn(path.join(folder, n.name), depth - 1); if (f) return f; }
   return null;
 }

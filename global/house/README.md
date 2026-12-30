@@ -60,4 +60,5 @@ adding a note: under the group of the job that needs it.
 **Code, tests and releases (finishing a round, packing, pushing)**
 - [Test once](test-once.md) — checks by risk: what changed once, the full suite once at the end; briefs give the goal, not every step; visual rounds and release tests keep their own rules
 - [Clean-up check](cleanup-check.md) — after a feature or a finished round, once per round before any push: the nine-step check (scope since the code's ledger, baseline tests, script pass, read only the changed parts for nine kinds of problem, confirm, fix in order, prove against the baseline, ledger line); code kept in area files with a MAP.md
+- [Hold until approved](hold-until-approved.md) — nothing of a piece is packed, sent, published or pushed while it still waits for the person's answer or approval
 - [Releases reach every package](release-every-package.md) — a change several packages or editions share goes into every one that carries it, in the same release, each tested with a first install and an update over edited, deleted and added files; a package left out is named and asked about; ask when unsure

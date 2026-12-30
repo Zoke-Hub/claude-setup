@@ -24,7 +24,7 @@ it again later updates the setup and keeps any changes you've made.
 - **A safety hook** that stops speech from being sent to ElevenLabs for transcription: speech is turned into text on
   your own computer.
 - **Skills:**
-  - **animation, logo-recreation, cutout, chat-archive, local-transcribe and earshot**, by Zoke;
+  - **animation, logo-recreation, cutout, chat-archive, local-transcribe, earshot and first-cut**, by Zoke;
   - **HeyGen's hyperframes skills and media-use**, for videos made from code;
   - **motion-broll, object-separation, three explainer styles and sound-effects**;
   - **real-sfx**, for real recorded sound effects;
@@ -65,4 +65,4 @@ This repository carries the setup's own files and the third-party skills whose l
 The setup pack's own files are © 2026 Zoke under the [Use and Share Licence](LICENSE): free to use, paid work included,
 and to share unchanged; your installed copy is yours to adjust. The third-party skills keep their own licences.
 
-Pack version 2026-12-29.220337.
+Pack version 2026-12-30.054126.

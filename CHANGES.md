@@ -3,6 +3,13 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2026-12-30.054126 · version 2026-12-30.054126
+
+- **New skill first-cut:** makes the first cut of a raw talking recording, in any language: pauses, breaths and clear "um"s come out, and it points out lines that were said again. It cuts by the sound, not by a transcript, and gives you a list to decide in, a preview and a file for Premiere. Ask for "a first cut of this recording".
+- **MarkRoom:** compare any two rounds, the one you selected always on the left; move a whole range on the timeline by its middle; and each action has one key, with + to add a second. Some keys changed: V picks Move and Space plays, H and K no longer do, and a tap on E switches the marks on or off. Keys you changed yourself stay. "Notes on the whole image" is now "Overall notes".
+- **PulseWise and PulseWise Go 0.9.7:** answer Claude's question from your phone, with the same options as on the computer. The page now fits a tablet, upright or on its side, and in a notification a stopped beat shows as stopped. Both parts are needed: updating the setup brings them together. The Android app is 0.7.
+- **PulseWise:** a chat where Claude only stopped, without asking anything, says "Needs you" for 5 minutes, then leaves the bar quietly.
+
 ## Build 2026-12-29.220337 · version 2026-12-29.220337
 
 - **MarkRoom** has a new window: a bigger picture, two rounds of a file compared with a slider or side by side, a timeline with the sound and the cuts that zooms down to single frames, guides, copying or saving a frame, and a window to change its shortcuts.

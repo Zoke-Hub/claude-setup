@@ -1,7 +1,7 @@
 {
- "version": "2026-12-30.230830",
- "build": "2026-12-30.230830",
- "made": "2026-12-30 23:08",
+ "version": "2027-01-01.005257",
+ "build": "2027-01-01.005257",
+ "made": "2027-01-01 00:52",
  "retired_skills": [
   "review-dashboard",
   "redline",
@@ -82,7 +82,7 @@
   {
    "label": "HeyGen's hyperframes skills",
    "repo": "https://github.com/heygen-com/hyperframes",
-   "commit": "3b5bc008dc0c3aff147bbbc1361c3169923760cc",
+   "commit": "55c9292a833dfe36bfc8c906b252c5450185b479",
    "skills": {
     "skills/hyperframes": "hyperframes",
     "skills/hyperframes-cli": "hyperframes-cli",
@@ -4207,7 +4207,8 @@
    "d418b3df6f053cac8baf910e4f615cbeacb8e41d": 1794422836,
    "a44c3e21745adfd9fcece88ca5c69ae673d8ac1d": 1794792309,
    "fa53597c225420f3d09ed255bfe39751cc3af10a": 1794934375,
-   "8fc13ea40048f0aec4e055131ef2c1304687bef6": 1795613420
+   "8fc13ea40048f0aec4e055131ef2c1304687bef6": 1795613420,
+   "a347dca8b5a7d6a81253e3efada97dc0cf1f132a": 1798657962
   },
   "skills/media-use/audio/scripts/lib/concurrency.mjs": {
    "4988b619202f15a6002be7475bc80408f8b0c0f2": 1783395665
@@ -4319,7 +4320,8 @@
   "skills/media-use/audio/scripts/lyria-recipe.py": {
    "c28cba8f7340c82bb3945597ce242d3d9718f039": 1783395665,
    "5fdf7d3df13346a1dc1ee06ef1b87a3439bf0507": 1787017448,
-   "b9d533b4e82470e9bf50181a97d884cf65b52956": 1795609093
+   "b9d533b4e82470e9bf50181a97d884cf65b52956": 1795609093,
+   "24d600a164971eaaaa4f13b758d342cfca78c533": 1798657962
   },
   "skills/media-use/audio/scripts/wait-bgm.mjs": {
    "aa9cc19361444b0c95e5dcfb507f0c7105eae53e": 1783395665,
@@ -4659,7 +4661,8 @@
    "e27b1d6390f22de04c8f77ad81cb19d2a90add67": 1794792309,
    "593d4251d1609c616a3b3f852da1694d015bc0b5": 1794934375,
    "f54bdcf15d186005dcc56d071d197aa08dec0196": 1795613420,
-   "9b45deadf05a203c3fe560eda74ef329e0baa513": 1796596019
+   "9b45deadf05a203c3fe560eda74ef329e0baa513": 1796596019,
+   "d1a5edb4e574b472b7efe3a680a61d548f625bf1": 1798657962
   },
   "skills/media-use/scripts/lib/bundled-sfx-provider.mjs": {
    "7f11f420de706ecae067a306fdd40aa8b2f4e462": 1783909072,
@@ -5734,11 +5737,13 @@
   },
   "skills/media-use/audio/scripts/lyria-recipe.test.mjs": {
    "d3db05dd36064d49da52bd157cc08fdd046006c6": 1795609093,
-   "304b0af85259223e4f85f65ef32abd336544ed35": 1796596019
+   "304b0af85259223e4f85f65ef32abd336544ed35": 1796596019,
+   "dcedf63b450172b0b9ee6ff296a5fd1bd7ee496f": 1798657962
   },
   "skills/media-use/audio/scripts/lib/bgm.launch.test.mjs": {
    "3032d5702d689d66acdb1ce6bc106e8755d9e346": 1795613420,
-   "c05fe0c5397cc0e5da5f531cb514bc28ef04dbf9": 1796596019
+   "c05fe0c5397cc0e5da5f531cb514bc28ef04dbf9": 1796596019,
+   "46245e21de6e661be51f83be7a319f0b30caf596": 1798657962
   },
   "skills/media-use/scripts/lib/walk-budget.mjs": {
    "0c221ae1456fcaa20f871fa7fbf59456a884059b": 1796403159
@@ -7822,10 +7827,10 @@
  },
  "upstream_pins": {
   "real-sfx": 1792576847,
-  "hyperframes": 1798650083,
-  "hyperframes-cli": 1798650083,
-  "hyperframes-registry": 1798650083,
-  "media-use": 1798650083,
+  "hyperframes": 1798732245,
+  "hyperframes-cli": 1798732245,
+  "hyperframes-registry": 1798732245,
+  "media-use": 1798732245,
   "higgsfield-brandkit": 1793843003,
   "higgsfield-faceless-video": 1793843003,
   "higgsfield-generate": 1793843003,
@@ -7914,7 +7919,7 @@
  ],
  "files": {
   "extras/cutout-test.jpg": "bd9a78030f18d267ccc74dceec08b8e9b9d4bf8a1ccd0aca821d556b47e78b8b",
-  "extras/pulsewise-go/go/__init__.py": "fa09c0893eae137a1536f37a5b077d49f89ecc6a3f5d8dde998eb28e6949fe16",
+  "extras/pulsewise-go/go/__init__.py": "9aad0d53278d2522f710ba066fabc85a56e5d57ec3e0cd69f8e110660a2d4cce",
   "extras/pulsewise-go/go/app.py": "728ea4fb485575a2c0e27f4c95a5b0c10147aedaf791fb1ec57cc2d2361733d6",
   "extras/pulsewise-go/go/around.py": "25177a0797c3947c046a8be2f24d9e2cb3b731637a689eda34cc6b6f3f18a420",
   "extras/pulsewise-go/go/away.py": "4229ea09ee693180a95356c28bafbaf7926d00e824808a96bdf734fd9e610fa2",
@@ -7940,7 +7945,7 @@
   "extras/pulsewise-go/page/code.js": "b6c436b7f411e8821dff8627b695b0c28cea68f59c976e6dc2fdaf428f7e6966",
   "extras/pulsewise-go/page/computers.js": "daf00237bb7246fab308f93ae1b609f965e3d5afc007e270794cc821f2d017f3",
   "extras/pulsewise-go/page/detail.js": "45cb3a11f61ac571e5d50afc443d5f024e243f65adbe994793e95a485174acc7",
-  "extras/pulsewise-go/page/draw.js": "9ed9a1a75417291ffcf3fbd579940cde01e03dee30295c5ea9be5d6ff9d5f4f3",
+  "extras/pulsewise-go/page/draw.js": "d1a2fe4e4c413107435d87177c2dfc7aa878b4a35939b3258a0c83c86d82127a",
   "extras/pulsewise-go/page/icon-180.png": "593339e674c8ae4eef630e5405d98150fed9e744650a24c76b218fe5c7662579",
   "extras/pulsewise-go/page/icon-192.png": "4c6b16d18a9b4192f5bfc03a8beeea86719a06c070f3a6a977a09bd51f175a23",
   "extras/pulsewise-go/page/icon-512.png": "8679c9ff8631243d48bde9e3416123c9f16ef3676d23806170eafc3c1ef10211",
@@ -7950,7 +7955,7 @@
   "extras/pulsewise-go/page/icon.svg": "476714c4cfd183848835da9cf2f3b2734986739b04d09cbf53d033e5263cf57a",
   "extras/pulsewise-go/page/index.html": "2e188dad77bb0f53da9f4aec0aeb7ee0a4a55a7007123701115a7b2a33e5f7b6",
   "extras/pulsewise-go/page/link.js": "2696e5d0fe704f773931e7507a366dde155edcd13b17592d4eed89051c9e709d",
-  "extras/pulsewise-go/page/main.js": "4a28f664684516c34da4588319af3c306d1f69c6c19707a9db2e5f43443a8f66",
+  "extras/pulsewise-go/page/main.js": "98b6461abf3e87c714d129fa127fc0d424304fc367b2f386d8666b153b108820",
   "extras/pulsewise-go/page/notify.js": "f87e0e19a7898495fe1870ce25fc66ec8351539681067efaae49a772299927fb",
   "extras/pulsewise-go/page/picture.js": "046c991617c41d208a27163ef7bb53e826947b6545a884a71067f3433b3ec077",
   "extras/pulsewise-go/page/pieces.js": "1bda7d402fe7404a09bf68b81e4d9a0254933c9f6e82b4c317749e38ecc7d9bb",
@@ -7958,7 +7963,7 @@
   "extras/pulsewise-go/page/pulsewise-go.version": "973b372a514f91db8219fef585cdf81b09196afd7948f5fb1e29c2016dd995a0",
   "extras/pulsewise-go/page/settings.js": "0c2c3830bb6dedc3c17a93ee8da0dab3153b6031f63513cb9a786ee5884c519a",
   "extras/pulsewise-go/page/slide.js": "7b6a70635cdf0b4ecab4ce964fa75c5b49db43b19468b9b920aa7c94bb6be3a3",
-  "extras/pulsewise-go/page/style.css": "35212d1cd15374658980f357d27b4bb336b75d94f5f4353a5466a16f969cd489",
+  "extras/pulsewise-go/page/style.css": "3920780160cc7e53f9b2005d0d26cb979c0d1beeea69c7fcd654ba9f45ef0274",
   "extras/pulsewise-go/page/theme.js": "8b3fd08b6317ce0b751301fd50bef5642e2a3cedebd1529a72fbc0eae3a01094",
   "extras/pulsewise-go/page/worker.js": "929eaa95c9e985c0a486e190d00c423999490a6bf0087a7cd66bebf2b7a3f039",
   "extras/pulsewise-go/pulsewise_go.py": "77659ac959e18d14e6f2d931ccee1f27e56206d9e75f1f94cc85b54aaeaea1c6",
@@ -8807,9 +8812,9 @@
   "skills/media-use/audio/scripts/lib/audio-meta.mjs": "94e1b4cf242362eeb52bb8a5665b5b50fe4ffdc7854f4366b82e290c33d03890",
   "skills/media-use/audio/scripts/lib/audio-meta.test.mjs": "e6627824e12aec0c19c7d6f28cd8445ed6a341c846b873f467337e1af96e0e7a",
   "skills/media-use/audio/scripts/lib/bgm-volume.mjs": "bb9debebdbd09724f6d07cd10b3982a076639664420ff8caf5f5a36ae7429a8c",
-  "skills/media-use/audio/scripts/lib/bgm.launch.test.mjs": "a8445f4631563c1728c8e94049bef86ef5ea3152b079d0cd151275b7042a5a60",
-  "skills/media-use/audio/scripts/lib/bgm.mjs": "5ca10156135e61de142bc6ab517652076e840acfec0392e77fde22ec6dc6de10",
-  "skills/media-use/audio/scripts/lib/bgm.test.mjs": "c1d226f0891ad066745c3f6e44b9e101c89f9d06bebe45512250cac5e7530155",
+  "skills/media-use/audio/scripts/lib/bgm.launch.test.mjs": "9f14e90a04ba7b88a28e57525dac133b89d74b302ecbc4f7b8c7f523e90d90a9",
+  "skills/media-use/audio/scripts/lib/bgm.mjs": "85baf67809e27d989c2aea2a4e5dd8f513c3c75bd7dc5e1280a43de2f175b4d6",
+  "skills/media-use/audio/scripts/lib/bgm.test.mjs": "7e57b6e7a50cbd3607e4f19b34b167fa3af74aad167c1c068f5a87689d189ec5",
   "skills/media-use/audio/scripts/lib/concurrency.mjs": "36a28dc1a0528b5605cba29a593dd54a786ad6283611b09a634946b12a5ed32e",
   "skills/media-use/audio/scripts/lib/concurrency.test.mjs": "daf0b162a9c3fc1a20cc22dff19566530e198459a10afcdf42ad39bec2426f55",
   "skills/media-use/audio/scripts/lib/gemini-auth.mjs": "e549d41642c0e13881d70fccb885ca0bf9a41e4db53a29a7d12443ef6413503f",
@@ -8838,8 +8843,8 @@
   "skills/media-use/audio/scripts/lib/tts.test.mjs": "91713e4eea55f1cb595039bae29a483614f88f9a87d266ea278c590a76188525",
   "skills/media-use/audio/scripts/lib/voice-credit.mjs": "16a45db14f36ba557654f8104df09481e9d34234aebcb4cdc1ff5213bed3d4e5",
   "skills/media-use/audio/scripts/lib/voice-credit.test.mjs": "c7f3fccb3767b702ee3e99643fe8a44fa255c5a95999aef1535be6455cd2bd5a",
-  "skills/media-use/audio/scripts/lyria-recipe.py": "69ee05c2072732b2523a097306550591ffd6df9d2c7b870a1ca10bebc3f20533",
-  "skills/media-use/audio/scripts/lyria-recipe.test.mjs": "27594d5fb15781a98c2a98f4dab6fa5d5cbd5bb2ee8d1cad92b58797d1a973c0",
+  "skills/media-use/audio/scripts/lyria-recipe.py": "feea18b76fd5d7291960e692626cc9bfb004d014f569dfa683f4d83a63d9e047",
+  "skills/media-use/audio/scripts/lyria-recipe.test.mjs": "46ff98309cab405582d8f01243a27285a204d88bf473c45997f4f33b0d816dfd",
   "skills/media-use/audio/scripts/media-input.test.mjs": "86629a7b03b2ceab1137457aa310c506ade174dbf5b7ad61bebb32ec061b4f50",
   "skills/media-use/audio/scripts/recording.test.mjs": "754a1ca2507ccae30840c931468f905fd9da25de76743cc85fdfa6d53bf5c91d",
   "skills/media-use/audio/scripts/trusted-program.test.mjs": "00187804c173b1325ac1a7c30e3834bb9fe73d0f75f9516d3de4abb5f201baea",

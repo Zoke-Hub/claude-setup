@@ -3,16 +3,21 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2027-01-01.005257 · version 2027-01-01.005257
+
+- **MarkRoom:** a tidier player with a Mute button (Shift + M: it stays muted until you press it again) and the speed in its own menu. The notes panel keeps your choice of Open, Done or All and This tab or All tabs, also when the board loads again, and lists the last round's notes too. All tabs shows the newest notes first.
+- **PulseWise Go 0.9.8:** when the app opens straight on one computer, a swipe from the edge goes back to all computers.
+
 ## Build 2026-12-30.230830 · version 2026-12-30.230830
 
 - **MarkRoom:** an animation's file is named A19_r12, and a storyboard shares one tab with its animation; Claude can't post a new version while a note of yours has no answer; a clearer window, with Claude's answers as message bubbles, and the notes and the timeline can be made larger by dragging their edge. "This tab" lists the notes of all its versions, and Send takes every open note shown. Boards you have go on as they are.
 - **PulseWise:** a chat goes by its project's folder, never by a name like "spare-StqQQZ".
 - **Folio:** ask Claude to make a setting your default, and every new chat starts with it.
 - **The setup cleans up after itself:** what it downloads to a temp folder is deleted at the end, also when it is stopped halfway.
-- **Pictures are drawn by a windowless browser first:** the skills that draw pages (logos, page checks, maps) use a build that can't open a window, so nothing shows in the Dock or the taskbar while they work. An installed Chrome, Edge, Brave or Chromium is only used where there is none, always with a temporary profile, never yours. On a Mac the setup gets the windowless build by itself.
+- **Pictures are drawn by a windowless browser first:** the skills that draw pages (logos, brand identity, page checks, maps) use a build that can't open a window, so nothing shows in the Dock or the taskbar while they work. An installed Chrome, Edge, Brave or Chromium is only used where there is none, always with a temporary profile, never yours. On a Mac the setup gets the windowless build by itself.
 - **New rule, hold until approved:** while a piece of work still waits for your answer or approval, Claude packs, sends, publishes or pushes nothing of it.
 
-## Build 2026-12-30.054126 · version 2026-12-30.054126
+## Build 2026-12-30.060014 · version 2026-12-30.060014
 
 - **New skill first-cut:** makes the first cut of a raw talking recording, in any language: pauses, breaths and clear "um"s come out, and it points out lines that were said again. It cuts by the sound, not by a transcript, and gives you a list to decide in, a preview and a file for Premiere. Ask for "a first cut of this recording".
 - **MarkRoom:** compare any two rounds, the one you selected always on the left; move a whole range on the timeline by its middle; and each action has one key, with + to add a second. Some keys changed: V picks Move and Space plays, H and K no longer do, and a tap on E switches the marks on or off. Keys you changed yourself stay. "Notes on the whole image" is now "Overall notes".

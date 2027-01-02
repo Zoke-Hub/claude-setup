@@ -20,6 +20,9 @@ script, a rule file, a shared library, a template) goes into every package that 
   each of them too.
 - **Nothing is left behind quietly.** If a package isn't rebuilt or released with the others (it waits for a go, or
   for a later round), name it, say what it is missing, and ask; never just mention it at the end as something for later.
+- **After publishing, wait for the host.** Its answer can run a minute or more behind, and a test then fetches the old
+  version. Ask for the latest release every 10 seconds, for up to 3 minutes, until it names the new one; only then test
+  the download or the update.
 - **Version numbers** follow what the person asked for each package; rebuilding to carry a change doesn't by itself
   mean a new number.
 - **When unsure** whether a change belongs in a package, or whether a package needs a rebuild, ask before releasing.

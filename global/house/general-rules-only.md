@@ -24,4 +24,7 @@ project's names and story misleads work elsewhere and leaks that project's detai
   runs by itself (a hook, a deny rule, a test, a step in the script) and keep one plain sentence here. What can be undone
   or needs judgement stays a rule.
 - Say why the rule is there, in normal sentences: no capitals for weight, no step-by-step where the goal is enough.
+- **A rule or a principle:** ask "when is this not true?" With a real case, it is a rule: give its number or limit, and the principle it serves. Without one,
+  it is a principle: it stands above its rules. Keep both: the rule is followed where it fits, the principle decides where none fits or two pull apart.
+  For video work the principles are at the top of `~/.claude/rules/video.md`; a new rule goes under one of them, never beside a second copy.
 - After writing, search the rule files for the project's names to make sure nothing slipped in.

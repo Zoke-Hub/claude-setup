@@ -40,6 +40,9 @@ fixes them, once per round, without losing anything that works.
    - **loose ends:** something started and not stopped on every path; an error nobody catches;
    - **leftovers with a date:** one-time moves, old-version fallbacks, test hooks, traces: each gets the version it
      can go in;
+   - **unfinished or dropped plans:** a greyed or "coming soon" item, a setting nothing uses, a program installed for a
+     plan that changed. Read the keep list again each time: is its reason still true? Before a release, each one is
+     connected, removed or asked about. Large tools are installed only after a small proof that the plan works;
    - **stale words:** comments, help, docs and names that no longer match; private details in anything that ships;
    - **tests:** stale, flaky, testing what was removed, or missing for a changed behaviour.
    For an interface, also run the `ui-ux-design` skill's motion clean-up, but only when the script found motion in the

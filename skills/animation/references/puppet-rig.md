@@ -21,6 +21,7 @@ Scripts (Python 3.10+ with numpy, OpenCV and Pillow; the cut-out venv has them):
 - `scripts/pieces_sheet.py` - the cut-out pieces sheet for review before animating (reads the rig, changes nothing).
 - `scripts/rest_match.py` - trims any limb filler that would show at rest past the drawn outline or over cloth (thin
   pale lines inside the figure are left alone: trimming along them cuts a notch that shows once the limb moves).
+- `scripts/joint_limits.py` - finds joints bent further than a person's can, one-frame jumps and sliding feet (section 6).
 - `scripts/puppet.py` - draw a rig in any pose (`Puppet`, with the hem matte and the paper edge), a planted-feet walk with
   two-bone IK (`Gait`), cloth nudged by the limb under it (`push_cloth`), the frame checks (`qa`) and the rest-pose
   comparison with the drawing (`rest_compare`).
@@ -177,7 +178,14 @@ never by eye:
    The automatic check finds gaps; only looking finds knobs, notches, steps, pokes past cloth and tone changes.
 3. Put the new render beside the previous round at every noted frame, crop by crop, before posting: fixed where noted,
    and nothing else worse.
-4. Review renders at 1080p; log every render (keep-every-render rule).
+4. `joint_limits.py <rig> <pose.py> --frames N --marks <folder>` on every character seen **from the side**: it reads each joint on every frame against
+   how far a person's can go, and prints the joint, how far past and when ("front elbow: bends backwards, 38 past, 1.20 to 1.60 s"), with a still
+   of each. It also finds a joint that jumps off its path for a frame and a planted foot that slides. `pose.py` holds the render's own `pose(f)`.
+   - **Repair from the middle outwards:** first ask whether the body's lean or the hip is what forced it, then the upper limb, and the bent joint last.
+     Turning only the elbow back hides the cause, and the hand misses what it was reaching for.
+   - **It points, it doesn't decide.** A comic or broken pose on purpose stays (`--allow elbowF`). A few degrees past in a fast move is fine.
+   - Not for front or three-quarter views: an arm pointing at the viewer looks too bent and is right.
+5. Review renders at 1080p; log every render (keep-every-render rule).
 
 ## 7. After Effects
 

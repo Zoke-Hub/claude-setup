@@ -3,6 +3,17 @@
 Each build of the setup pack has its own stamp, in its heading here. On a computer that has the pack, `sync.py news` lists
 the entries newer than the build installed there, so this list works even when the version number stays the same.
 
+## Build 2027-01-02.134609 · version 2027-01-02.134609
+
+- **Folio:** the saved chat now holds the whole chat: messages you send while Claude is still working, and the pictures you send (kept small). Custom can fold from 100k up, a chat you come back to after a long break folds first, and keep-warm also works while a question waits for you.
+- **MarkRoom:** in a narrow window the picture can be made bigger: drag its lower edge, or scroll up over the notes.
+- **Animation, two drawn styles:** scribbly (crayon shapes, words written on by hand) and storybook (printed paper, an object that opens), each with working scenes to start from. They are used only when you ask for one or pick it.
+- **Animation, two checks:** one reads every joint of a puppet on every frame and says which bends too far, and when; one measures whether the background stays quieter than the text and whether a cut flashes.
+- **The video rules** start with seven principles, with the rules grouped under them.
+- **New rule, check what was reported:** before Claude calls a visible fix done, it makes the fault happen the way you described it, changes it, and looks at the real result.
+- **New rule, look, then say:** how your computer, app or settings are is looked up before it is stated, and a guess is called a guess.
+- **Clearer messages:** a longer job opens with how long it will take, and whatever is left open is written in everyday words.
+
 ## Build 2027-01-01.005257 · version 2027-01-01.005257
 
 - **MarkRoom:** a tidier player with a Mute button (Shift + M: it stays muted until you press it again) and the speed in its own menu. The notes panel keeps your choice of Open, Done or All and This tab or All tabs, also when the board loads again, and lists the last round's notes too. All tabs shows the newest notes first.

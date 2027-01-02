@@ -13,6 +13,19 @@ or After Effects. They load by themselves when a file of that kind is opened; re
 behind them are in `~/.claude/house/`. The rules in `~/.claude/CLAUDE.md` count here too: transcribing, keeping every version,
 spacing, icons, credits, review pages.
 
+## What every rule is for
+
+1. **Time to take it in.** The viewer can take in what matters before the next thing comes.
+2. **The voice leads.** Where someone speaks, picture, sound and music follow the voice and never fight it.
+3. **Everything earns its place.** A picture, move or sound is there because it helps this line.
+4. **Nothing shows by accident.** What the viewer notices is what was meant.
+5. **Things behave as they would.** Inside its own world, a thing moves, turns, holds and sounds like what it is.
+6. **Keep the thread.** The viewer always knows where they are and why they are still watching.
+7. **Promise only what is true, and pay it.** In a title, a thumbnail, a hook, a figure, a quote.
+
+Where a rule or a skill's number fits, follow it: that is the tested way. Where none fits, or two pull apart, choose what serves
+these and say so in one line. They are never a reason to skip a rule quietly.
+
 ## Which skill wins
 
 - House rules win. `animation` overrides every other skill's easing, motion and frame-rate defaults, including motion-broll, the `explainer-*` skills and hyperframes-animation.
